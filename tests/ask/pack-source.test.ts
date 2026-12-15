@@ -32,7 +32,7 @@ let pack: KnowledgePack;
 let fallback: KnowledgePack;
 let json: string;
 let pin: PackPin;
-/** A second published version (other content date). */
+/** A second published version: its content date sits after any facts `asOf`, since `packDate` is the later of the two. */
 let json2: string;
 let version2: string;
 
@@ -43,7 +43,7 @@ beforeAll(() => {
   json = artifacts.json;
   pin = artifacts.meta;
   fallback = buildFallbackPack(pack);
-  const other = buildRepoPack("2026-12-01");
+  const other = buildRepoPack("2099-12-31");
   json2 = buildPackArtifacts(other.pack).json;
   version2 = other.pack.packVersion;
 });
@@ -129,7 +129,7 @@ describe("pack source", () => {
     // A value whose bytes hash right but are not a servable StoredPack.
     const bad = JSON.stringify({ schema: 1, pack: { packVersion: version2 } });
     const sha = createHash("sha256").update(bad).digest("hex");
-    const { source, env } = setup({ pointer: JSON.stringify({ schema: 1, version: version2, packDate: "2026-12-01", sha256: sha, bytes: bad.length }), values: { [packKey(pin.version)]: json, [packKey(version2)]: bad } });
+    const { source, env } = setup({ pointer: JSON.stringify({ schema: 1, version: version2, packDate: "2099-12-31", sha256: sha, bytes: bad.length }), values: { [packKey(pin.version)]: json, [packKey(version2)]: bad } });
     expect((await source.load(env)).tier).toBe("pin");
   });
 
@@ -193,7 +193,7 @@ describe("pack source", () => {
   it("dates the status from the pointer, else the pin", async () => {
     const { kv, source, env } = setup({ pointer: pointerFor(json2), values: { [packKey(version2)]: json2 } });
     expect(await source.packDate(env)).toBe(JSON.parse(json2).pack.packDate);
-    expect(await source.packDate(env)).toBe("2026-12-01");
+    expect(await source.packDate(env)).toBe("2099-12-31");
     expect(kv.count(POINTER_KEY)).toBe(1);
     const failing = setup();
     failing.kv.failing = true;
