@@ -2,13 +2,34 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "@/content/locales";
-import { buildFrom, defaultCurrency, formatCompact, formatExact, getPricing, paymentSplit, runningFrom } from "@/content/pricing";
+import {
+  buildFrom,
+  defaultCurrency,
+  formatCompact,
+  formatExact,
+  getOfferings,
+  getPricing,
+  getPricingData,
+  monthly,
+  paymentSplit,
+  priorities,
+  runningFrom,
+  savings,
+  scheduleView,
+  setupCost,
+  totalFor,
+  totalHours,
+  tr,
+} from "@/content/pricing";
+import { offeringTexts, PRIVATE_RATES } from "@/content/pricing-data";
 import { collectStrings, findForbiddenPatterns } from "@/content/safety";
 import { titleCase } from "@/content/title-case";
 import { hasFirstPerson } from "@/lib/first-person";
+import { safetyProblems, scrub } from "../../scripts/pricing-sync";
 
 const root = process.cwd();
-const rawJson = readFileSync(path.join(root, "content", "pricing.json"), "utf8");
+const read = (...p: string[]) => readFileSync(path.join(root, ...p), "utf8");
+const translations = JSON.parse(read("content", "pricing-id.json")) as Record<string, string>;
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -17,10 +38,12 @@ function files(dir: string): string[] {
   });
 }
 
-/** Example pricing (content/pricing.json, owner decision 2026-12-15): money only as numbers, computed at build time. */
-describe("example pricing page", () => {
+/** Example pricing (owner decision 2026-12-15): money only as numbers, computed at build time at the public rates. */
+describe("example pricing pages", () => {
   const page = getPricing();
-  const poc = page.offerings[0];
+  const data = getPricingData();
+  const offerings = getOfferings();
+  const poc = offerings[0];
 
   it("keeps every title in Title Case and free of the first person", () => {
     const titles = [page.title, ...page.offerings.map((o) => o.title), ...page.method.map((m) => m.title)];
@@ -32,43 +55,97 @@ describe("example pricing page", () => {
     }
   });
 
-  it("stores money only as numbers: no string in the file passes the public-copy lint's money rule", () => {
-    const hits = collectStrings(JSON.parse(rawJson)).flatMap(({ path: at, value }) => findForbiddenPatterns(value).map((name) => `${at}: ${name}`));
+  it("joins every page offering with its synced model data", () => {
+    expect(offerings.map((o) => o.id)).toEqual(data.offerings.map((o) => o.slug));
+  });
+
+  it("stores money only as numbers: no string of the copy, the model data or the translations passes the money lint", () => {
+    const strings = [...collectStrings(JSON.parse(read("content", "pricing.json"))).map((s) => s.value), ...offeringTexts(data), ...Object.values(translations)];
+    const hits = strings.flatMap((s) => findForbiddenPatterns(s).map((name) => `${name}: ${s}`));
     expect(hits).toEqual([]);
+    expect(safetyProblems(data)).toEqual([]);
   });
 
   it("publishes the owner's starting rates, never the private negotiated or list rates", () => {
     expect(page.rates).toEqual({ usd: 30, idr: 300000 });
-    expect(rawJson).not.toMatch(/\b4[05]0000\b/);
+    for (const file of [read("content", "pricing.json"), read("content", "generated", "pricing-offerings.json"), read("content", "pricing-id.json")]) {
+      for (const rate of PRIVATE_RATES) expect(file).not.toMatch(new RegExp(`(?<![\\d.])${rate}(?![\\d.])`));
+    }
   });
 
-  it("computes hours x rate + contingency, and running cost from at-cost items plus maintenance hours", () => {
+  it("translates every shown model string, and keeps no translation the model no longer uses", () => {
+    const shown = new Set(offeringTexts(data, { translatable: true }));
+    expect([...shown].filter((t) => !(t in translations))).toEqual([]);
+    expect(Object.keys(translations).filter((t) => !shown.has(t))).toEqual([]);
+    expect(tr(poc.data.brief.problem, "id")).not.toBe(poc.data.brief.problem);
+  });
+
+  it("reconciles with the workbook when fed its own rate: build price, monthly costs and multi-month totals", () => {
+    const at400 = { ...page, rates: { usd: 30, idr: 400000 } };
+    expect(buildFrom(at400, poc, "idr")).toBeCloseTo(19038800, 0);
+    const lean = monthly(at400, data, poc, "lean", "idr");
+    expect(lean.infra).toBeCloseTo(355833.33, 1);
+    expect(lean.ai).toBeCloseTo(75000, 1);
+    expect(lean.maintenance).toBe(1600000);
+    expect(setupCost(at400, poc, "standard", "idr")).toBeCloseTo(315313.5, 0);
+    expect(totalFor(at400, data, poc, "standard", 3, "idr")).toBeCloseTo(24712279.7, 0);
+    expect(totalFor(at400, data, poc, "production", 12, "idr")).toBeCloseTo(82265734.63, 0);
+    const voice = offerings.find((o) => o.id === "voice-agent")!;
+    expect(totalFor(at400, data, voice, "standard", 3, "idr")).toBeCloseTo(82798056.99, 0);
+  });
+
+  it("prices at the public rates and formats rounded 'from' amounts per currency and locale", () => {
+    expect(totalHours(poc)).toBeCloseTo(43.27, 6);
     expect(buildFrom(page, poc, "usd")).toBeCloseTo(43.27 * 30 * 1.1, 6);
-    expect(buildFrom(page, poc, "idr")).toBeCloseTo(43.27 * 300000 * 1.1, 6);
-    expect(runningFrom(page, poc, "usd")).toBe(poc.monthly.atCostUsd + poc.monthly.maintenanceHours * 30);
-    expect(runningFrom(page, poc, "idr")).toBe(poc.monthly.atCostUsd * page.fxIdrPerUsd + poc.monthly.maintenanceHours * 300000);
-  });
-
-  it("formats rounded 'from' amounts: USD the same in both locales, IDR per locale", () => {
     expect(formatCompact(buildFrom(page, poc, "usd"), "usd", "en")).toBe("$1.4K");
-    expect(formatCompact(buildFrom(page, poc, "usd"), "usd", "id")).toBe("$1.4K");
     expect(formatCompact(buildFrom(page, poc, "idr"), "idr", "id")).toMatch(/^Rp\s14\sjt$/);
     expect(formatCompact(buildFrom(page, poc, "idr"), "idr", "en")).toMatch(/^IDR\s14M$/);
     expect(formatExact(page.rates.idr, "idr", "id")).toMatch(/^Rp\s300\.000$/);
-    expect(formatExact(page.rates.usd, "usd", "en")).toBe("$30");
-  });
-
-  it("shows USD first in English and IDR first in Indonesian, with a 30 / 40 / 30 split", () => {
+    expect(runningFrom(page, poc, "idr", data)).toBeCloseTo(430833.33 + 4 * 300000, 1);
     expect(defaultCurrency("en")).toBe("usd");
     expect(defaultCurrency("id")).toBe("idr");
     expect(paymentSplit(page)).toBe("30 / 40 / 30");
   });
 
-  it("renders prices on /pricing only: no other module imports the pricing data, and Ask's pack never reads it", () => {
+  it("derives savings, the MoSCoW split and the schedule from the model", () => {
+    const s = savings(poc);
+    expect(s.manualHours).toBe(70);
+    expect(s.final).toBeCloseTo(43.27, 6);
+    const p = priorities(page, poc, "usd");
+    expect(p.map((x) => x.priority)).toEqual(["Must", "Should", "Could"]);
+    expect(p[1].cumulativePrice).toBeCloseTo(buildFrom(page, poc, "usd"), 6);
+    expect(p[2].cumulativePrice).toBeNull();
+    const view = scheduleView(poc);
+    expect(view.weeks).toBe(3);
+    expect(view.phases.every((ph) => ph.finish > ph.start)).toBe(true);
+    expect(view.milestones.at(-1)!.week).toBe(3);
+  });
+
+  it("scrubs unit prices and workbook references from model text", () => {
+    expect(scrub("PostgreSQL container on a Biznet elastic volume (Rp1.500/GB). Prod: managed")).toBe("PostgreSQL container on a Biznet elastic volume. Prod: managed");
+    expect(scrub("Billed at the Rate Card hourly rate.")).toBe("Billed at the hourly rate.");
+    expect(scrub("Driven by query volume; see usage drivers.")).toBe("Driven by query volume.");
+  });
+
+  it("renders prices on the pricing pages only: no other module reads the data, and Ask's pack never does", () => {
+    const allowed = new Set([
+      "src/app/[locale]/pricing/page.tsx",
+      "src/app/[locale]/pricing/[offering]/page.tsx",
+      "src/components/pricing/Money.tsx",
+      "src/components/pricing/ScheduleBars.tsx",
+      "src/content/pricing.ts",
+      "src/content/pricing-data.ts",
+      // Titles and summaries only, for the sitemap, search metadata, breadcrumbs and the 404 index:
+      "src/lib/routes.ts",
+      "src/lib/seo.ts",
+      "src/lib/jsonld.ts",
+      "src/lib/route-index.ts",
+      "scripts/pricing-sync.ts",
+    ]);
     const importers = [...files(path.join(root, "src")), ...files(path.join(root, "functions")), ...files(path.join(root, "scripts"))]
-      .filter((file) => /@\/content\/pricing|content\/pricing(\.json)?["']/.test(readFileSync(file, "utf8")))
-      .map((file) => path.relative(root, file))
-      .filter((file) => file !== path.join("src", "content", "pricing.ts"));
-    expect(importers).toEqual([path.join("src", "app", "[locale]", "pricing", "page.tsx")]);
+      .filter((file) => /@\/content\/pricing|content\/pricing(-data|-id)?(\.json)?["']|generated\/pricing-offerings/.test(readFileSync(file, "utf8")))
+      .map((file) => path.relative(root, file).split(path.sep).join("/"));
+    expect(importers.filter((f) => !allowed.has(f))).toEqual([]);
+    expect(importers.some((f) => f.startsWith("functions/") || f.startsWith("src/ask/"))).toBe(false);
   });
 });

@@ -8,6 +8,7 @@ import { createTranslator } from "next-intl";
 import { postUpdated } from "@/content/blog";
 import { getContent, getPod, getPost, getProfile, getTimeline, getTimelineEntry } from "@/content/load";
 import type { Locale, Pod, PostRef, Result, TimelineEntry } from "@/content/schema";
+import { getPricing } from "@/content/pricing";
 import { isImpact, leadResult } from "@/content/selectors";
 import { hasFirstPerson } from "@/lib/first-person";
 import type { Metadata } from "next";
@@ -258,6 +259,16 @@ export function seoFor(locale: Locale, path: string): SeoPage {
   if (section === "journey") {
     const entry = getTimelineEntry(slug);
     if (entry) return entrySeo(entry, locale, name);
+  }
+  if (section === "pricing") {
+    const offering = getPricing().offerings.find((o) => o.id === slug);
+    if (offering) {
+      const title = t("pricingOfferingTitle", { title: offering.title[locale], name });
+      const searchTitle = fitTitle([title, t("pricingOfferingTitle", { title: offering.title[locale], name: firstName(name) }), offering.title[locale]]);
+      const tails = (["1", "2", "3"] as const).map((k) => t(`pricingOfferingTails.${k}`));
+      const description = fitDescription(offering.summary[locale], [tails, [t("byName", { name }), t("pricingOfferingShort")]]);
+      return { title, searchTitle, description, image: { kind: "page", locale, page: "pricing" }, imageAlt: title, type: "website" };
+    }
   }
   throw new Error(`No search metadata for ${path}`);
 }

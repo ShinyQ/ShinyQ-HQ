@@ -1,0 +1,4880 @@
+{
+  "source": "Freelance_AI_Proposal_Financial_Model.xlsx",
+  "packages": [
+    {
+      "name": "Basic",
+      "hours": 4,
+      "response": "Next business day",
+      "bestFor": "PoCs and low-change systems"
+    },
+    {
+      "name": "Standard",
+      "hours": 8,
+      "response": "4 business hours (P1), next day (P2)",
+      "bestFor": "MVPs in active use"
+    },
+    {
+      "name": "Extended",
+      "hours": 16,
+      "response": "2 business hours (P1), same day (P2)",
+      "bestFor": "Production systems with ongoing tuning"
+    }
+  ],
+  "packageNote": "Unused hours do not roll over. Work beyond the package is billed at the hourly rate after written approval. Response targets are business-hours (Mon-Fri, 09:00-17:00 WIB) best-effort targets, not contractual SLAs.",
+  "inclusions": [
+    {
+      "service": "Bug fixes",
+      "basic": "Included",
+      "standard": "Included",
+      "extended": "Included",
+      "definition": "Defects against accepted behaviour, including regressions caused by provider changes."
+    },
+    {
+      "service": "Dependency & security updates",
+      "basic": "Quarterly",
+      "standard": "Monthly",
+      "extended": "Monthly + critical CVE patching",
+      "definition": "Python / Node packages, base images, model API version updates."
+    },
+    {
+      "service": "Monitoring & health checks",
+      "basic": "Monthly review",
+      "standard": "Weekly review",
+      "extended": "Daily alerts triage",
+      "definition": "Uptime, error rates, latency, token cost anomalies, backup verification."
+    },
+    {
+      "service": "Minor improvements",
+      "basic": "N/A",
+      "standard": "Up to 2 per month",
+      "extended": "Up to 4 per month",
+      "definition": "Prompt tweaks, copy changes, threshold tuning, small UI adjustments (< 2 h each)."
+    },
+    {
+      "service": "Incident response",
+      "basic": "Best effort",
+      "standard": "Business hours",
+      "extended": "Business hours + on-call for P1",
+      "definition": "Diagnosis and restoration of service; root-cause note for P1 incidents."
+    },
+    {
+      "service": "AI quality review",
+      "basic": "N/A",
+      "standard": "Quarterly evaluation run",
+      "extended": "Monthly evaluation run",
+      "definition": "Re-run golden set / scenario suite and report drift."
+    },
+    {
+      "service": "New features & integrations",
+      "basic": "Excluded",
+      "standard": "Excluded",
+      "extended": "Excluded",
+      "definition": "Estimated as new development via change request at the hourly rate."
+    },
+    {
+      "service": "Infrastructure & API costs",
+      "basic": "Excluded",
+      "standard": "Excluded",
+      "extended": "Excluded",
+      "definition": "Pass-through costs billed separately."
+    }
+  ],
+  "offerings": [
+    {
+      "slug": "rag-chatbot-poc",
+      "tier": "Proof of concept",
+      "brief": {
+        "problem": "Teams spend hours searching SOPs, policies and product manuals spread across PDFs and shared drives. Answers are inconsistent and leadership needs evidence that generative AI can answer reliably on its own documents before approving a larger investment.",
+        "solution": "A time-boxed proof of concept: upload a representative corpus (up to ~1,000 pages), ask questions in Bahasa Indonesia or English and receive grounded answers with page-level citations. The PoC ends with a quantified evaluation report and a go / no-go recommendation.",
+        "users": "Business sponsor, 5 to 20 pilot users (operations, customer service, compliance) and an IT reviewer.",
+        "architecture": "Next.js chat UI -> FastAPI (async) -> Qdrant (self-hosted vectors) + PostgreSQL 16 (sessions, metadata) -> Jina embeddings -> OpenAI GPT-6 Luna (high reasoning) via a provider-agnostic client. Docker Compose on a single VPS behind Nginx with Let's Encrypt TLS. Original files on object storage.",
+        "scope": "IN: digital PDF / DOCX / TXT, single tenant, ID + EN, short session memory, one environment. OUT: SSO / RBAC, scanned-document OCR, SharePoint / Drive connectors, high availability, production SLA, mobile app.",
+        "assumptions": "Client provides 30 to 50 representative documents and 30 golden Q&A pairs in week 1. OpenAI and Jina API keys are provided by the client or billed as pass-through. One structured feedback round is included.",
+        "deliverables": "Deployed PoC URL, source repository, evaluation report, architecture note, deployment runbook and a recorded demo session.",
+        "acceptance": ">= 80% of golden questions answered correctly with valid citations (judged by client SME); first streamed token < 3 s at p95; a 50-page PDF searchable within 2 minutes of upload; environment reproducible from the README."
+      },
+      "stack": {
+        "frontend": "Next.js + Tailwind chat",
+        "backend": "FastAPI async, Docker Compose",
+        "data": "Qdrant (self-hosted) + PostgreSQL",
+        "ai": "GPT-6 Luna (high), Jina embeddings"
+      },
+      "contingency": 0.1,
+      "savings": {
+        "manualHours": 70,
+        "reuseSavedHours": 7.2,
+        "aiSavedHours": 19.53,
+        "aiAssisted": true
+      },
+      "epics": [
+        {
+          "id": "E01",
+          "name": "Discovery"
+        },
+        {
+          "id": "E02",
+          "name": "Architecture"
+        },
+        {
+          "id": "E03",
+          "name": "Ingestion"
+        },
+        {
+          "id": "E04",
+          "name": "Processing"
+        },
+        {
+          "id": "E05",
+          "name": "Retrieval"
+        },
+        {
+          "id": "E06",
+          "name": "Generation"
+        },
+        {
+          "id": "E07",
+          "name": "Interface"
+        },
+        {
+          "id": "E08",
+          "name": "QA"
+        },
+        {
+          "id": "E09",
+          "name": "Deployment"
+        },
+        {
+          "id": "E10",
+          "name": "Handover"
+        }
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "name": "Discovery & Design"
+        },
+        {
+          "id": "P2",
+          "name": "Core Build"
+        },
+        {
+          "id": "P3",
+          "name": "Integration & QA"
+        },
+        {
+          "id": "P4",
+          "name": "Deployment & Handover"
+        }
+      ],
+      "features": [
+        {
+          "id": "POC-01",
+          "epic": "Discovery",
+          "name": "Kickoff & requirement workshop",
+          "implementation": "Stakeholder session, success metrics, sample-document review, question taxonomy",
+          "deliverable": "Signed-off PoC requirement brief",
+          "priority": "Must",
+          "hours": 4,
+          "phase": "Discovery & Design",
+          "baselineHours": 4,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "POC-02",
+          "epic": "Architecture",
+          "name": "Solution architecture & repo scaffolding",
+          "implementation": "FastAPI + Qdrant reference design, Docker Compose, env/secrets layout, lint + test harness",
+          "deliverable": "Architecture note and repository skeleton",
+          "priority": "Must",
+          "hours": 1.56,
+          "phase": "Discovery & Design",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "POC-01"
+          ]
+        },
+        {
+          "id": "POC-03",
+          "epic": "Ingestion",
+          "name": "Document upload API",
+          "implementation": "Async FastAPI multipart endpoint, object-storage write, document record + status",
+          "deliverable": "POST /documents endpoint",
+          "priority": "Must",
+          "hours": 1.17,
+          "phase": "Core Build",
+          "baselineHours": 3,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "POC-02"
+          ]
+        },
+        {
+          "id": "POC-04",
+          "epic": "Ingestion",
+          "name": "File validation",
+          "implementation": "MIME sniffing, size and page limits, SHA-256 duplicate detection, typed error responses",
+          "deliverable": "Validation rules + error catalogue",
+          "priority": "Must",
+          "hours": 1.3,
+          "phase": "Core Build",
+          "baselineHours": 2,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-03"
+          ]
+        },
+        {
+          "id": "POC-05",
+          "epic": "Ingestion",
+          "name": "Document parsing & text normalization",
+          "implementation": "PyMuPDF / python-docx extraction, page mapping, unicode and whitespace normalization",
+          "deliverable": "Clean text per page",
+          "priority": "Must",
+          "hours": 3.25,
+          "phase": "Core Build",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-04"
+          ]
+        },
+        {
+          "id": "POC-06",
+          "epic": "Processing",
+          "name": "Chunking strategy",
+          "implementation": "Recursive token-based chunking (~500 tokens, 15% overlap) with page and heading metadata",
+          "deliverable": "Chunk records with metadata",
+          "priority": "Must",
+          "hours": 1.95,
+          "phase": "Core Build",
+          "baselineHours": 3,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-05"
+          ]
+        },
+        {
+          "id": "POC-07",
+          "epic": "Retrieval",
+          "name": "Embedding generation",
+          "implementation": "Batched Jina embedding calls (multilingual), retry with backoff, idempotent re-embedding",
+          "deliverable": "Embedding job",
+          "priority": "Must",
+          "hours": 1.95,
+          "phase": "Core Build",
+          "baselineHours": 3,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-06"
+          ]
+        },
+        {
+          "id": "POC-08",
+          "epic": "Retrieval",
+          "name": "Vector indexing & semantic search",
+          "implementation": "Qdrant collection with HNSW index, payload filters by document, cosine top-k",
+          "deliverable": "Search service + index",
+          "priority": "Must",
+          "hours": 2.6,
+          "phase": "Core Build",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-07"
+          ]
+        },
+        {
+          "id": "POC-09",
+          "epic": "Generation",
+          "name": "Prompt & context assembly",
+          "implementation": "Grounded system prompt, token-budgeted context packing, refusal policy for out-of-scope questions",
+          "deliverable": "Prompt template v1",
+          "priority": "Must",
+          "hours": 1.95,
+          "phase": "Core Build",
+          "baselineHours": 3,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-08"
+          ]
+        },
+        {
+          "id": "POC-10",
+          "epic": "Generation",
+          "name": "LLM integration & streaming",
+          "implementation": "OpenAI GPT-6 Luna (reasoning effort high), SSE streaming, timeout/retry, token usage logging",
+          "deliverable": "POST /chat streaming endpoint",
+          "priority": "Must",
+          "hours": 3.25,
+          "phase": "Core Build",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-09"
+          ]
+        },
+        {
+          "id": "POC-11",
+          "epic": "Generation",
+          "name": "Citation generation",
+          "implementation": "Chunk-ID markers mapped to document name + page, citation validation",
+          "deliverable": "Source references in every answer",
+          "priority": "Must",
+          "hours": 1.95,
+          "phase": "Core Build",
+          "baselineHours": 3,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-10"
+          ]
+        },
+        {
+          "id": "POC-12",
+          "epic": "Interface",
+          "name": "Conversation session handling",
+          "implementation": "Session table, last-N-turn memory, session list endpoint",
+          "deliverable": "Session API",
+          "priority": "Should",
+          "hours": 1.95,
+          "phase": "Core Build",
+          "baselineHours": 3,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-11"
+          ]
+        },
+        {
+          "id": "POC-13",
+          "epic": "Interface",
+          "name": "Chat web interface",
+          "implementation": "Next.js + Tailwind chat page, upload screen, citation side panel, streaming render",
+          "deliverable": "Responsive PoC UI",
+          "priority": "Must",
+          "hours": 3.38,
+          "phase": "Integration & QA",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "Component",
+          "dependsOn": [
+            "POC-11"
+          ]
+        },
+        {
+          "id": "POC-14",
+          "epic": "QA",
+          "name": "Evaluation set & quality scoring",
+          "implementation": "30-question golden set, groundedness / correctness scoring script, results table",
+          "deliverable": "Evaluation report v1",
+          "priority": "Must",
+          "hours": 3.25,
+          "phase": "Integration & QA",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-13",
+            "POC-12"
+          ]
+        },
+        {
+          "id": "POC-15",
+          "epic": "Deployment",
+          "name": "Containerized deployment",
+          "implementation": "Docker images, VPS provisioning, Nginx reverse proxy, TLS, secrets, backups",
+          "deliverable": "PoC environment live",
+          "priority": "Must",
+          "hours": 1.56,
+          "phase": "Deployment & Handover",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "POC-14"
+          ]
+        },
+        {
+          "id": "POC-16",
+          "epic": "QA",
+          "name": "Client review & feedback round",
+          "implementation": "Guided pilot with users, feedback capture, issue triage (client testing time)",
+          "deliverable": "Feedback log",
+          "priority": "Must",
+          "hours": 3,
+          "phase": "Integration & QA",
+          "baselineHours": 3,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-15"
+          ]
+        },
+        {
+          "id": "POC-17",
+          "epic": "QA",
+          "name": "Bug fixing & refinement",
+          "implementation": "Resolve feedback items, prompt and retrieval tuning, re-run evaluation",
+          "deliverable": "Resolved issue list + evaluation v2",
+          "priority": "Must",
+          "hours": 2.6,
+          "phase": "Integration & QA",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-16"
+          ]
+        },
+        {
+          "id": "POC-18",
+          "epic": "Handover",
+          "name": "Documentation, demo & handover",
+          "implementation": "README, runbook, architecture note, go / no-go recommendation, recorded demo",
+          "deliverable": "Handover pack",
+          "priority": "Must",
+          "hours": 2.6,
+          "phase": "Deployment & Handover",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "POC-17"
+          ]
+        }
+      ],
+      "schedule": [
+        {
+          "id": "POC-01",
+          "allocation": 1,
+          "start": 0,
+          "duration": 1,
+          "finish": 1
+        },
+        {
+          "id": "POC-02",
+          "allocation": 1,
+          "start": 1,
+          "duration": 0.5,
+          "finish": 1.5
+        },
+        {
+          "id": "POC-03",
+          "allocation": 1,
+          "start": 1.5,
+          "duration": 0.5,
+          "finish": 2
+        },
+        {
+          "id": "POC-04",
+          "allocation": 1,
+          "start": 2,
+          "duration": 0.5,
+          "finish": 2.5
+        },
+        {
+          "id": "POC-05",
+          "allocation": 1,
+          "start": 2.5,
+          "duration": 1,
+          "finish": 3.5
+        },
+        {
+          "id": "POC-06",
+          "allocation": 1,
+          "start": 3.5,
+          "duration": 0.5,
+          "finish": 4
+        },
+        {
+          "id": "POC-07",
+          "allocation": 1,
+          "start": 4,
+          "duration": 0.5,
+          "finish": 4.5
+        },
+        {
+          "id": "POC-08",
+          "allocation": 1,
+          "start": 4.5,
+          "duration": 1,
+          "finish": 5.5
+        },
+        {
+          "id": "POC-09",
+          "allocation": 1,
+          "start": 5.5,
+          "duration": 0.5,
+          "finish": 6
+        },
+        {
+          "id": "POC-10",
+          "allocation": 1,
+          "start": 6,
+          "duration": 1,
+          "finish": 7
+        },
+        {
+          "id": "POC-11",
+          "allocation": 1,
+          "start": 7,
+          "duration": 0.5,
+          "finish": 7.5
+        },
+        {
+          "id": "POC-12",
+          "allocation": 0.5,
+          "start": 7.5,
+          "duration": 1,
+          "finish": 8.5
+        },
+        {
+          "id": "POC-13",
+          "allocation": 0.5,
+          "start": 7.5,
+          "duration": 2,
+          "finish": 9.5
+        },
+        {
+          "id": "POC-14",
+          "allocation": 1,
+          "start": 9.5,
+          "duration": 1,
+          "finish": 10.5
+        },
+        {
+          "id": "POC-15",
+          "allocation": 1,
+          "start": 10.5,
+          "duration": 0.5,
+          "finish": 11
+        },
+        {
+          "id": "POC-16",
+          "allocation": 0.25,
+          "start": 11,
+          "duration": 3,
+          "finish": 14
+        },
+        {
+          "id": "POC-17",
+          "allocation": 1,
+          "start": 14,
+          "duration": 1,
+          "finish": 15
+        },
+        {
+          "id": "POC-18",
+          "allocation": 1,
+          "start": 15,
+          "duration": 1,
+          "finish": 16
+        }
+      ],
+      "milestones": [
+        {
+          "name": "Discovery complete",
+          "anchor": "POC-01",
+          "finish": 1
+        },
+        {
+          "name": "Architecture approved",
+          "anchor": "POC-02",
+          "finish": 1.5
+        },
+        {
+          "name": "Core implementation complete",
+          "anchor": "POC-11",
+          "finish": 7.5
+        },
+        {
+          "name": "Feature freeze",
+          "anchor": "POC-14",
+          "finish": 10.5
+        },
+        {
+          "name": "UAT",
+          "anchor": "POC-16",
+          "finish": 14
+        },
+        {
+          "name": "Production deployment",
+          "anchor": "POC-15",
+          "finish": 11
+        },
+        {
+          "name": "Final handover",
+          "anchor": "POC-18",
+          "finish": 16
+        }
+      ],
+      "calendarDays": 16,
+      "weeks": 3,
+      "infra": [
+        {
+          "type": "Required",
+          "category": "Compute",
+          "component": "Application server (API + UI + worker)",
+          "note": "Single node is adequate for <= 20 pilot users.",
+          "provider": "Biznet Gio NEO Lite / DigitalOcean",
+          "configuration": "4 vCPU / 8 GB Jakarta (Lean, Std); 4 vCPU / 8 GB DO (Prod)",
+          "purpose": "Runs FastAPI, Next.js, Nginx and Postgres containers",
+          "lean": 245000,
+          "standard": 245000,
+          "production": 883200
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "PostgreSQL (sessions, metadata)",
+          "note": "Lean & Std: N/A as a separate cost, database runs on the app server disk. Prod: managed node with daily backups.",
+          "provider": "Self-hosted / DigitalOcean Managed",
+          "configuration": "Self-hosted container (Lean, Std); managed 1 GiB (Prod)",
+          "purpose": "Documents, sessions, users",
+          "lean": null,
+          "standard": null,
+          "production": 276000
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "Vector database: Qdrant (self-hosted)",
+          "note": "Lean & Std: N/A as a separate cost, Qdrant runs as a container on the app server (< 50k chunks needs < 0.5 GB RAM). Prod: dedicated node.",
+          "provider": "Qdrant OSS on DigitalOcean",
+          "configuration": "Container on app server (Lean, Std); dedicated 2 vCPU / 4 GB (Prod)",
+          "purpose": "Chunk vectors + payload filters",
+          "lean": null,
+          "standard": null,
+          "production": 441600
+        },
+        {
+          "type": "Optional",
+          "category": "Database",
+          "component": "Redis cache",
+          "note": "N/A in all scenarios: ingestion runs in-process; no queue needed at PoC volume.",
+          "provider": "N/A",
+          "configuration": "Not used",
+          "purpose": "Caching / queues",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Storage",
+          "component": "Object storage (original documents)",
+          "note": "Lean: N/A, files kept on the app server volume. Std / Prod: Spaces bundle.",
+          "provider": "DigitalOcean Spaces",
+          "configuration": "250 GB bundle",
+          "purpose": "Original files, exports",
+          "lean": null,
+          "standard": 92000,
+          "production": 92000
+        },
+        {
+          "type": "Required",
+          "category": "Storage",
+          "component": "Backup storage",
+          "note": "Lean/Std: daily DB dump + volume snapshots on 60 GB elastic storage. Prod: weekly Droplet backups.",
+          "provider": "Biznet Gio / DigitalOcean",
+          "configuration": "60 GB snapshot volume (Lean, Std); Droplet backups (Prod)",
+          "purpose": "Disaster recovery",
+          "lean": 90000,
+          "standard": 90000,
+          "production": 176640
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Domain & DNS",
+          "note": "Annual fee / 12.",
+          "provider": "Local registrar",
+          "configuration": "1 domain, annualised",
+          "purpose": "Public URL",
+          "lean": 20833.33,
+          "standard": 20833.33,
+          "production": 20833.33
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "SSL / TLS certificate",
+          "note": "N/A in all scenarios: free automated certificates via certbot.",
+          "provider": "Let's Encrypt",
+          "configuration": "Let's Encrypt, auto-renew",
+          "purpose": "HTTPS",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Optional",
+          "category": "Operations",
+          "component": "Monitoring & logging",
+          "note": "Lean: N/A, container logs + free uptime ping are sufficient for a PoC.",
+          "provider": "Grafana Cloud",
+          "configuration": "Uptime checks + log retention",
+          "purpose": "Availability and error visibility",
+          "lean": null,
+          "standard": 184000,
+          "production": 184000
+        },
+        {
+          "type": "Optional",
+          "category": "Operations",
+          "component": "CI/CD",
+          "note": "N/A in all scenarios: GitHub Actions free monthly minutes cover PoC build frequency.",
+          "provider": "GitHub",
+          "configuration": "GitHub Actions",
+          "purpose": "Build & deploy",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Network & bandwidth",
+          "note": "N/A in all scenarios: 4 TB/month transfer is bundled with the Droplet.",
+          "provider": "DigitalOcean",
+          "configuration": "Included transfer",
+          "purpose": "Egress",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "LLM API (answer generation)",
+          "note": "Driven by query volume and tokens per query.",
+          "provider": "OpenAI API",
+          "configuration": "GPT-6 Luna, reasoning high",
+          "purpose": "Grounded answers",
+          "lean": 50000,
+          "standard": 62555.4,
+          "production": 166814.4
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "Embedding API",
+          "note": "New pages/month and query embeddings; planning floor applies. Self-host alternative: bge-m3 on the app server.",
+          "provider": "Jina AI API",
+          "configuration": "Jina embeddings (multilingual)",
+          "purpose": "Document + query embeddings",
+          "lean": 25000,
+          "standard": 25000,
+          "production": 25000
+        },
+        {
+          "type": "Optional",
+          "category": "AI Services",
+          "component": "Reranking API",
+          "note": "N/A in all scenarios: reranking is an Enterprise RAG feature.",
+          "provider": "N/A",
+          "configuration": "Not in PoC scope",
+          "purpose": "Result reranking",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Optional",
+          "category": "AI Services",
+          "component": "OCR API",
+          "note": "N/A in all scenarios: PoC accepts digital (text-layer) documents only.",
+          "provider": "N/A",
+          "configuration": "Not in PoC scope",
+          "purpose": "Scanned documents",
+          "lean": null,
+          "standard": null,
+          "production": null
+        }
+      ],
+      "setup": [
+        {
+          "item": "Build-period hosting (staging environment)",
+          "basis": "Calendar weeks / weeks per month x Lean monthly infrastructure",
+          "lean": 246535.8,
+          "standard": 246535.8,
+          "production": 246535.8
+        },
+        {
+          "item": "AI API usage during development & evaluation",
+          "basis": "Planned months x Standard monthly AI API budget (prompt tuning, evaluation runs, test traffic)",
+          "lean": 43777.7,
+          "standard": 43777.7,
+          "production": 43777.7
+        },
+        {
+          "item": "Initial corpus embedding (one-time)",
+          "basis": "One-time embedding of the initial corpus; planning floor applies.",
+          "lean": 25000,
+          "standard": 25000,
+          "production": 25000
+        },
+        {
+          "item": "Pre-production load & security test environment",
+          "basis": "Production only: Planned months x Production monthly infrastructure. N/A for Lean and Standard (tests run on staging).",
+          "lean": null,
+          "standard": null,
+          "production": 518568.33
+        }
+      ],
+      "maintenance": {
+        "lean": "Basic",
+        "standard": "Basic",
+        "production": "Standard"
+      },
+      "payments": [
+        {
+          "name": "Initial payment",
+          "trigger": "Contract signature / kickoff",
+          "week": "W1",
+          "share": 0.3
+        },
+        {
+          "name": "Development milestone",
+          "trigger": "Core implementation complete and UAT started",
+          "week": "W2",
+          "share": 0.4
+        },
+        {
+          "name": "Final delivery",
+          "trigger": "Final acceptance, production deployment and handover",
+          "week": "W3",
+          "share": 0.3
+        }
+      ],
+      "assumptions": [
+        "Single-engineer estimate covering architecture, backend, AI integration, basic frontend, testing and deployment.",
+        "Excludes SSO / RBAC, OCR for scanned files, external connectors, high availability, penetration testing and 24/7 SLA.",
+        "OpenAI (GPT-6 Luna) and Jina spend is pass-through and depends on actual query volume; usage is estimated from expected volumes.",
+        "One feedback round included. Additional iterations or scope changes are handled via change request at the hourly rate.",
+        "PoC infrastructure is not designed for production data volumes or uptime commitments.",
+        "AI-assisted estimate assumes the client provides and pays for an AI coding subscription (e.g. Claude Max) for the engineer for the whole project. Without it, the manual baseline hours apply and price and timeline increase accordingly.",
+        "Delivery capacity is capped at the maximum freelance hours per week (30 h, scheduled across 7 days including weekends).",
+        "Estimates assume timely client feedback (<= 2 business days), access to environments and credentials, and representative test data.",
+        "Third-party prices exclude PPN / VAT and are planning estimates; confirm before contract.",
+        "Scope changes after Architecture approved are handled through change requests at the hourly rate."
+      ]
+    },
+    {
+      "slug": "enterprise-rag-mvp",
+      "tier": "Production MVP",
+      "brief": {
+        "problem": "Knowledge is spread across thousands of documents with department-level access restrictions. Generic chatbots either leak restricted content or hallucinate, and IT cannot audit what was answered, from which source, at what cost.",
+        "solution": "A multi-user knowledge assistant with an asynchronous ingestion pipeline, hybrid keyword + semantic retrieval with reranking, document-level access control enforced at retrieval time, inline citations, an automated evaluation gate in CI and full request tracing.",
+        "users": "50 to 500 employees across departments, knowledge administrators who manage document collections, IT / security operations.",
+        "architecture": "Next.js (App Router) -> FastAPI async API (OIDC JWT: Keycloak, Google or Entra ID) -> Redis queue + Python workers (parsing, chunking, embeddings) -> Qdrant self-hosted (dense + sparse BM25 vectors, hybrid via RRF) -> Jina Reranker -> OpenAI GPT-6 Luna (high reasoning) through a self-hosted LiteLLM gateway. PostgreSQL for users, ACLs and conversations. Mistral OCR for scanned pages. Langfuse + OpenTelemetry to Grafana. GitHub Actions to Jakarta VPS.",
+        "scope": "IN: PDF / DOCX / PPTX / HTML, up to ~50k pages, one external integration (REST/webhook or SharePoint), 3 roles + department ACL, staging + production. OUT: multi-tenant SaaS, fine-tuning, more than one connector, DLP / eDiscovery, formal penetration test, 24/7 support.",
+        "assumptions": "An OIDC identity provider (Keycloak, Google Workspace or Entra ID) is available; client defines the access matrix by week 2; a 100-question golden set is supplied by week 4; hosting in Indonesia / SEA region is acceptable.",
+        "deliverables": "Staging and production deployments, source code, CI/CD pipeline with evaluation gate, evaluation report, OpenAPI documentation, runbook, admin guide and a knowledge-transfer session.",
+        "acceptance": "Retrieval hit@8 >= 85% on golden set; answer correctness >= 85% with a citation on every factual claim; zero unauthorized document exposure across the RBAC test matrix; p95 first token < 2.5 s at 20 concurrent users; ingestion >= 500 pages/hour; CI blocks release if evaluation score drops > 5 points."
+      },
+      "stack": {
+        "frontend": "Next.js App Router, admin views",
+        "backend": "FastAPI, Redis/arq workers, OIDC, LiteLLM gateway",
+        "data": "Qdrant dense + sparse (BM25) hybrid via RRF; PostgreSQL app data",
+        "ai": "GPT-6 Luna (high), Jina embeddings + reranker, Mistral OCR, Langfuse"
+      },
+      "contingency": 0.1,
+      "savings": {
+        "manualHours": 271,
+        "reuseSavedHours": 27.2,
+        "aiSavedHours": 78.33,
+        "aiAssisted": true
+      },
+      "epics": [
+        {
+          "id": "E01",
+          "name": "Discovery"
+        },
+        {
+          "id": "E02",
+          "name": "Architecture"
+        },
+        {
+          "id": "E03",
+          "name": "Foundation"
+        },
+        {
+          "id": "E04",
+          "name": "Ingestion"
+        },
+        {
+          "id": "E05",
+          "name": "Processing"
+        },
+        {
+          "id": "E06",
+          "name": "Retrieval"
+        },
+        {
+          "id": "E07",
+          "name": "RAG"
+        },
+        {
+          "id": "E08",
+          "name": "Security"
+        },
+        {
+          "id": "E09",
+          "name": "Frontend"
+        },
+        {
+          "id": "E10",
+          "name": "Integration"
+        },
+        {
+          "id": "E11",
+          "name": "Observability"
+        },
+        {
+          "id": "E12",
+          "name": "QA"
+        },
+        {
+          "id": "E13",
+          "name": "DevOps"
+        },
+        {
+          "id": "E14",
+          "name": "Documentation"
+        },
+        {
+          "id": "E15",
+          "name": "Handover"
+        }
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "name": "Discovery & Design"
+        },
+        {
+          "id": "P2",
+          "name": "Core Build"
+        },
+        {
+          "id": "P3",
+          "name": "Integration & QA"
+        },
+        {
+          "id": "P4",
+          "name": "Deployment & Handover"
+        }
+      ],
+      "features": [
+        {
+          "id": "ER-01",
+          "epic": "Discovery",
+          "name": "Requirement & stakeholder analysis",
+          "implementation": "Workshops with business, IT and security; use-case catalogue; NFRs; access matrix draft",
+          "deliverable": "Requirements specification",
+          "priority": "Must",
+          "hours": 8,
+          "phase": "Discovery & Design",
+          "baselineHours": 8,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ER-02",
+          "epic": "Architecture",
+          "name": "System architecture & security design",
+          "implementation": "C4 diagrams, data flow, threat model (STRIDE-lite), ADRs for retrieval and hosting",
+          "deliverable": "Architecture design + ADRs",
+          "priority": "Must",
+          "hours": 6.5,
+          "phase": "Discovery & Design",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-01"
+          ]
+        },
+        {
+          "id": "ER-03",
+          "epic": "Foundation",
+          "name": "API foundation & scaffolding",
+          "implementation": "FastAPI async, SQLAlchemy 2 + Alembic, settings, error model, Docker, pre-commit, pytest",
+          "deliverable": "Service skeleton + migrations",
+          "priority": "Must",
+          "hours": 3.12,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "ER-02"
+          ]
+        },
+        {
+          "id": "ER-04",
+          "epic": "Ingestion",
+          "name": "Document upload API",
+          "implementation": "Multipart + batch upload, object storage write, job creation, status endpoint",
+          "deliverable": "Upload & status endpoints",
+          "priority": "Must",
+          "hours": 2.34,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "ER-03"
+          ]
+        },
+        {
+          "id": "ER-05",
+          "epic": "Ingestion",
+          "name": "File validation",
+          "implementation": "MIME/extension checks, size and page limits, duplicate hash, malware-scan hook",
+          "deliverable": "Validation layer",
+          "priority": "Must",
+          "hours": 2.6,
+          "phase": "Core Build",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-04"
+          ]
+        },
+        {
+          "id": "ER-06",
+          "epic": "Ingestion",
+          "name": "Document parsing",
+          "implementation": "PDF / DOCX / PPTX / HTML parsers, table extraction, Mistral OCR fallback for scanned pages",
+          "deliverable": "Parser service",
+          "priority": "Must",
+          "hours": 7.8,
+          "phase": "Core Build",
+          "baselineHours": 12,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-05"
+          ]
+        },
+        {
+          "id": "ER-07",
+          "epic": "Processing",
+          "name": "Text normalization",
+          "implementation": "Unicode cleanup, header/footer stripping, hyphenation repair, language detection",
+          "deliverable": "Normalized document text",
+          "priority": "Must",
+          "hours": 2.6,
+          "phase": "Core Build",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-06"
+          ]
+        },
+        {
+          "id": "ER-08",
+          "epic": "Processing",
+          "name": "Chunking strategy",
+          "implementation": "Structure-aware chunking by heading and token budget, configurable size/overlap, parent-child links",
+          "deliverable": "Chunking module + config",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-07"
+          ]
+        },
+        {
+          "id": "ER-09",
+          "epic": "Processing",
+          "name": "Metadata extraction",
+          "implementation": "Title, department, document type, effective date, ACL tags; LLM-assisted where missing",
+          "deliverable": "Metadata schema populated",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-08"
+          ]
+        },
+        {
+          "id": "ER-10",
+          "epic": "Processing",
+          "name": "Background worker & job orchestration",
+          "implementation": "Redis-backed queue (arq), retries, dead-letter, progress tracking, re-index command",
+          "deliverable": "Async ingestion worker",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-08"
+          ]
+        },
+        {
+          "id": "ER-11",
+          "epic": "Retrieval",
+          "name": "Embedding generation",
+          "implementation": "Batched embeddings with rate-limit handling, idempotent re-embedding on change",
+          "deliverable": "Embedding pipeline",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-09",
+            "ER-10"
+          ]
+        },
+        {
+          "id": "ER-12",
+          "epic": "Retrieval",
+          "name": "Vector indexing",
+          "implementation": "Qdrant collections (HNSW), ACL tags as payload indexes, snapshot + migration scripts",
+          "deliverable": "Vector index",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-11"
+          ]
+        },
+        {
+          "id": "ER-13",
+          "epic": "Retrieval",
+          "name": "Keyword retrieval",
+          "implementation": "Qdrant sparse vectors (BM25 / IDF modifier) for keyword matching incl. Indonesian terms",
+          "deliverable": "Keyword search service",
+          "priority": "Must",
+          "hours": 3.25,
+          "phase": "Core Build",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-12"
+          ]
+        },
+        {
+          "id": "ER-14",
+          "epic": "Retrieval",
+          "name": "Semantic retrieval",
+          "implementation": "Qdrant dense top-k with ACL and metadata payload pre-filters",
+          "deliverable": "Semantic search service",
+          "priority": "Must",
+          "hours": 3.25,
+          "phase": "Core Build",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-12"
+          ]
+        },
+        {
+          "id": "ER-15",
+          "epic": "Retrieval",
+          "name": "Hybrid search",
+          "implementation": "Qdrant Query API prefetch + RRF fusion of dense and sparse results, tunable top-k per collection",
+          "deliverable": "Hybrid retrieval API",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-13",
+            "ER-14"
+          ]
+        },
+        {
+          "id": "ER-16",
+          "epic": "Retrieval",
+          "name": "Reranking",
+          "implementation": "Jina Reranker v3 on top-50 candidates -> top-8, timeout fallback to hybrid order",
+          "deliverable": "Reranking stage",
+          "priority": "Should",
+          "hours": 3.25,
+          "phase": "Core Build",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-15"
+          ]
+        },
+        {
+          "id": "ER-17",
+          "epic": "RAG",
+          "name": "Context assembly",
+          "implementation": "Deduplication, parent-chunk expansion, token budgeting, source ordering",
+          "deliverable": "Context builder",
+          "priority": "Must",
+          "hours": 3.25,
+          "phase": "Core Build",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-16"
+          ]
+        },
+        {
+          "id": "ER-18",
+          "epic": "RAG",
+          "name": "Prompt management",
+          "implementation": "Versioned prompt templates in DB, variables, per-collection overrides, change log",
+          "deliverable": "Prompt registry",
+          "priority": "Should",
+          "hours": 3.25,
+          "phase": "Core Build",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-17"
+          ]
+        },
+        {
+          "id": "ER-19",
+          "epic": "RAG",
+          "name": "LLM integration",
+          "implementation": "GPT-6 Luna (reasoning high) via LiteLLM gateway: streaming, Terra fallback, retries, token + cost accounting",
+          "deliverable": "Answer generation service",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-18"
+          ]
+        },
+        {
+          "id": "ER-20",
+          "epic": "RAG",
+          "name": "Citation generation",
+          "implementation": "Inline citation markers, page anchors, source preview links, citation validation",
+          "deliverable": "Cited answers",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-19"
+          ]
+        },
+        {
+          "id": "ER-21",
+          "epic": "RAG",
+          "name": "Conversation management",
+          "implementation": "History persistence, follow-up query rewriting, conversation titles, feedback thumbs",
+          "deliverable": "Conversation API",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-20"
+          ]
+        },
+        {
+          "id": "ER-22",
+          "epic": "Security",
+          "name": "Authentication",
+          "implementation": "OIDC login (Keycloak / Google / Entra ID), JWT validation middleware, service-to-service tokens",
+          "deliverable": "Authenticated API",
+          "priority": "Must",
+          "hours": 3.12,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "ER-21"
+          ]
+        },
+        {
+          "id": "ER-23",
+          "epic": "Frontend",
+          "name": "Frontend integration",
+          "implementation": "Next.js chat with streaming, citation panel, document library, admin ingestion status",
+          "deliverable": "Web application",
+          "priority": "Must",
+          "hours": 10.14,
+          "phase": "Integration & QA",
+          "baselineHours": 24,
+          "aiEligible": true,
+          "reuse": "Component",
+          "dependsOn": [
+            "ER-21"
+          ]
+        },
+        {
+          "id": "ER-24",
+          "epic": "Security",
+          "name": "RBAC & document-level access",
+          "implementation": "Role model, department ACL, retrieval-time filtering, admin role management, audit log",
+          "deliverable": "Access-control layer + test matrix",
+          "priority": "Must",
+          "hours": 6.5,
+          "phase": "Core Build",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-22"
+          ]
+        },
+        {
+          "id": "ER-25",
+          "epic": "Integration",
+          "name": "API integration",
+          "implementation": "Public REST endpoints, OpenAPI spec, rate limiting, one external source connector or webhook",
+          "deliverable": "Integration endpoints + connector",
+          "priority": "Should",
+          "hours": 6.5,
+          "phase": "Integration & QA",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-24"
+          ]
+        },
+        {
+          "id": "ER-26",
+          "epic": "Observability",
+          "name": "Logging & tracing",
+          "implementation": "Structured JSON logs, OpenTelemetry traces, Langfuse LLM traces with token / cost metrics, dashboards",
+          "deliverable": "Observability dashboards",
+          "priority": "Must",
+          "hours": 3.38,
+          "phase": "Integration & QA",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "Component",
+          "dependsOn": [
+            "ER-23"
+          ]
+        },
+        {
+          "id": "ER-27",
+          "epic": "QA",
+          "name": "Evaluation pipeline",
+          "implementation": "100-question golden set, retrieval hit-rate, faithfulness and correctness scoring, report",
+          "deliverable": "Evaluation pipeline + report",
+          "priority": "Must",
+          "hours": 7.8,
+          "phase": "Integration & QA",
+          "baselineHours": 12,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-25",
+            "ER-26"
+          ]
+        },
+        {
+          "id": "ER-28",
+          "epic": "QA",
+          "name": "Regression testing",
+          "implementation": "Unit + integration tests, RBAC leak tests, evaluation gate in CI",
+          "deliverable": "Automated test suite",
+          "priority": "Must",
+          "hours": 6.5,
+          "phase": "Integration & QA",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-27"
+          ]
+        },
+        {
+          "id": "ER-29",
+          "epic": "DevOps",
+          "name": "CI/CD & staging deployment",
+          "implementation": "GitHub Actions build, test, image scan, deploy to staging, environment promotion",
+          "deliverable": "CI/CD pipeline + staging",
+          "priority": "Must",
+          "hours": 3.12,
+          "phase": "Deployment & Handover",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "ER-28"
+          ]
+        },
+        {
+          "id": "ER-30",
+          "epic": "QA",
+          "name": "UAT support",
+          "implementation": "Client UAT sessions, defect triage, test evidence (client testing time)",
+          "deliverable": "UAT sign-off record",
+          "priority": "Must",
+          "hours": 8,
+          "phase": "Integration & QA",
+          "baselineHours": 8,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-29"
+          ]
+        },
+        {
+          "id": "ER-31",
+          "epic": "QA",
+          "name": "Bug fixing & hardening",
+          "implementation": "Fix UAT defects, performance tuning, security headers, rate limits",
+          "deliverable": "Resolved defect log",
+          "priority": "Must",
+          "hours": 7.8,
+          "phase": "Integration & QA",
+          "baselineHours": 12,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-29"
+          ]
+        },
+        {
+          "id": "ER-32",
+          "epic": "DevOps",
+          "name": "Production deployment",
+          "implementation": "Production environment, TLS, backups, secrets, alerting, go-live checklist",
+          "deliverable": "Production release",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Deployment & Handover",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "ER-31",
+            "ER-30"
+          ]
+        },
+        {
+          "id": "ER-33",
+          "epic": "Documentation",
+          "name": "Technical documentation",
+          "implementation": "Architecture, API reference, runbook, admin guide, ADR index",
+          "deliverable": "Documentation set",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Deployment & Handover",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-32"
+          ]
+        },
+        {
+          "id": "ER-34",
+          "epic": "Handover",
+          "name": "Knowledge transfer & handover",
+          "implementation": "Walkthrough sessions, credentials handover, warranty process briefing",
+          "deliverable": "Handover acceptance",
+          "priority": "Must",
+          "hours": 4,
+          "phase": "Deployment & Handover",
+          "baselineHours": 4,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": [
+            "ER-33"
+          ]
+        }
+      ],
+      "schedule": [
+        {
+          "id": "ER-01",
+          "allocation": 1,
+          "start": 0,
+          "duration": 2,
+          "finish": 2
+        },
+        {
+          "id": "ER-02",
+          "allocation": 1,
+          "start": 2,
+          "duration": 2,
+          "finish": 4
+        },
+        {
+          "id": "ER-03",
+          "allocation": 1,
+          "start": 4,
+          "duration": 1,
+          "finish": 5
+        },
+        {
+          "id": "ER-04",
+          "allocation": 1,
+          "start": 5,
+          "duration": 1,
+          "finish": 6
+        },
+        {
+          "id": "ER-05",
+          "allocation": 1,
+          "start": 6,
+          "duration": 1,
+          "finish": 7
+        },
+        {
+          "id": "ER-06",
+          "allocation": 1,
+          "start": 7,
+          "duration": 2,
+          "finish": 9
+        },
+        {
+          "id": "ER-07",
+          "allocation": 1,
+          "start": 9,
+          "duration": 1,
+          "finish": 10
+        },
+        {
+          "id": "ER-08",
+          "allocation": 1,
+          "start": 10,
+          "duration": 1.5,
+          "finish": 11.5
+        },
+        {
+          "id": "ER-09",
+          "allocation": 0.5,
+          "start": 11.5,
+          "duration": 2,
+          "finish": 13.5
+        },
+        {
+          "id": "ER-10",
+          "allocation": 0.5,
+          "start": 11.5,
+          "duration": 2.5,
+          "finish": 14
+        },
+        {
+          "id": "ER-11",
+          "allocation": 1,
+          "start": 14,
+          "duration": 1,
+          "finish": 15
+        },
+        {
+          "id": "ER-12",
+          "allocation": 1,
+          "start": 15,
+          "duration": 1,
+          "finish": 16
+        },
+        {
+          "id": "ER-13",
+          "allocation": 0.5,
+          "start": 16,
+          "duration": 2,
+          "finish": 18
+        },
+        {
+          "id": "ER-14",
+          "allocation": 0.5,
+          "start": 16,
+          "duration": 2,
+          "finish": 18
+        },
+        {
+          "id": "ER-15",
+          "allocation": 1,
+          "start": 18,
+          "duration": 1,
+          "finish": 19
+        },
+        {
+          "id": "ER-16",
+          "allocation": 1,
+          "start": 19,
+          "duration": 1,
+          "finish": 20
+        },
+        {
+          "id": "ER-17",
+          "allocation": 1,
+          "start": 20,
+          "duration": 1,
+          "finish": 21
+        },
+        {
+          "id": "ER-18",
+          "allocation": 1,
+          "start": 21,
+          "duration": 1,
+          "finish": 22
+        },
+        {
+          "id": "ER-19",
+          "allocation": 1,
+          "start": 22,
+          "duration": 1.5,
+          "finish": 23.5
+        },
+        {
+          "id": "ER-20",
+          "allocation": 1,
+          "start": 23.5,
+          "duration": 1,
+          "finish": 24.5
+        },
+        {
+          "id": "ER-21",
+          "allocation": 1,
+          "start": 24.5,
+          "duration": 1.5,
+          "finish": 26
+        },
+        {
+          "id": "ER-22",
+          "allocation": 0.5,
+          "start": 26,
+          "duration": 1.5,
+          "finish": 27.5
+        },
+        {
+          "id": "ER-23",
+          "allocation": 0.5,
+          "start": 26,
+          "duration": 5,
+          "finish": 31
+        },
+        {
+          "id": "ER-24",
+          "allocation": 0.5,
+          "start": 27.5,
+          "duration": 3.5,
+          "finish": 31
+        },
+        {
+          "id": "ER-25",
+          "allocation": 0.5,
+          "start": 31,
+          "duration": 3.5,
+          "finish": 34.5
+        },
+        {
+          "id": "ER-26",
+          "allocation": 0.5,
+          "start": 31,
+          "duration": 2,
+          "finish": 33
+        },
+        {
+          "id": "ER-27",
+          "allocation": 1,
+          "start": 34.5,
+          "duration": 2,
+          "finish": 36.5
+        },
+        {
+          "id": "ER-28",
+          "allocation": 1,
+          "start": 36.5,
+          "duration": 2,
+          "finish": 38.5
+        },
+        {
+          "id": "ER-29",
+          "allocation": 1,
+          "start": 38.5,
+          "duration": 1,
+          "finish": 39.5
+        },
+        {
+          "id": "ER-30",
+          "allocation": 0.5,
+          "start": 39.5,
+          "duration": 4,
+          "finish": 43.5
+        },
+        {
+          "id": "ER-31",
+          "allocation": 0.5,
+          "start": 39.5,
+          "duration": 4,
+          "finish": 43.5
+        },
+        {
+          "id": "ER-32",
+          "allocation": 1,
+          "start": 43.5,
+          "duration": 1,
+          "finish": 44.5
+        },
+        {
+          "id": "ER-33",
+          "allocation": 1,
+          "start": 44.5,
+          "duration": 1.5,
+          "finish": 46
+        },
+        {
+          "id": "ER-34",
+          "allocation": 1,
+          "start": 46,
+          "duration": 1,
+          "finish": 47
+        }
+      ],
+      "milestones": [
+        {
+          "name": "Discovery complete",
+          "anchor": "ER-01",
+          "finish": 2
+        },
+        {
+          "name": "Architecture approved",
+          "anchor": "ER-02",
+          "finish": 4
+        },
+        {
+          "name": "Core implementation complete",
+          "anchor": "ER-21",
+          "finish": 26
+        },
+        {
+          "name": "Feature freeze",
+          "anchor": "ER-26",
+          "finish": 33
+        },
+        {
+          "name": "UAT",
+          "anchor": "ER-30",
+          "finish": 43.5
+        },
+        {
+          "name": "Production deployment",
+          "anchor": "ER-32",
+          "finish": 44.5
+        },
+        {
+          "name": "Final handover",
+          "anchor": "ER-34",
+          "finish": 47
+        }
+      ],
+      "calendarDays": 47,
+      "weeks": 7,
+      "infra": [
+        {
+          "type": "Required",
+          "category": "Compute",
+          "component": "Application server (API + frontend)",
+          "note": "Std: one LL 16.8 runs API, frontend, worker, Qdrant, PostgreSQL and Redis containers. Std: all services consolidated on one Jakarta host via Docker Compose (single point of failure accepted for MVP; Production separates them).",
+          "provider": "Biznet Gio NEO Lite (Jakarta)",
+          "configuration": "4 vCPU / 8 GB (Lean); 8 vCPU / 16 GB consolidated host (Std); 8 vCPU / 16 GB (Prod)",
+          "purpose": "API, Next.js, reverse proxy",
+          "lean": 245000,
+          "standard": 410000,
+          "production": 410000
+        },
+        {
+          "type": "Required",
+          "category": "Compute",
+          "component": "Background worker",
+          "note": "Lean & Std: N/A, worker container runs on the app / consolidated host with CPU limits so ingestion cannot starve chat.",
+          "provider": "DigitalOcean / Biznet Gio",
+          "configuration": "Same host (Lean, Std); 4 vCPU / 8 GB (Prod)",
+          "purpose": "Parsing, embeddings, re-indexing",
+          "lean": null,
+          "standard": null,
+          "production": 245000
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "PostgreSQL (app data)",
+          "note": "Lean/Std: PostgreSQL container on a Biznet elastic volume. Prod: managed primary + standby.",
+          "provider": "Biznet Gio volume / DigitalOcean Managed",
+          "configuration": "Self-hosted container + volume (Lean 50 GB, Std 100 GB); managed 4 GiB HA (Prod)",
+          "purpose": "Documents, users, ACLs, conversations, prompts",
+          "lean": 75000,
+          "standard": 150000,
+          "production": 2208000
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "Vector database: Qdrant (self-hosted)",
+          "note": "~50k pages = ~100k chunks x 1,024 dims x 4 B x 1.5 = ~0.6 GB RAM, fits on the shared host. Lean & Std: N/A as separate cost. Prod: isolated node.",
+          "provider": "Qdrant OSS on DigitalOcean / Biznet Gio",
+          "configuration": "Container on app / consolidated host (Lean, Std); 4 vCPU / 8 GB + 50 GB snapshots (Prod)",
+          "purpose": "Dense + sparse hybrid index",
+          "lean": null,
+          "standard": null,
+          "production": 320000
+        },
+        {
+          "type": "Optional",
+          "category": "Operations",
+          "component": "LLM gateway & LLM observability",
+          "note": "Lean & Std: N/A as separate cost, containers share the worker host. Prod: dedicated node (Langfuse v3 needs ClickHouse).",
+          "provider": "Self-hosted open source",
+          "configuration": "LiteLLM + Langfuse containers (Lean, Std); dedicated 4 vCPU / 8 GB (Prod)",
+          "purpose": "Provider routing, fallbacks, prompt and cost traces",
+          "lean": null,
+          "standard": null,
+          "production": 883200
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "Redis (queue & cache)",
+          "note": "Lean: N/A, PostgreSQL-backed queue. Std: N/A as separate cost, Redis container on the consolidated host.",
+          "provider": "Self-hosted / DigitalOcean Managed",
+          "configuration": "Container (Std); none (Lean); 2 managed nodes (Prod)",
+          "purpose": "Job queue, rate limits, response cache",
+          "lean": null,
+          "standard": null,
+          "production": 552000
+        },
+        {
+          "type": "Required",
+          "category": "Storage",
+          "component": "Object storage (documents)",
+          "note": "Bundle includes 1 TB egress.",
+          "provider": "DigitalOcean Spaces",
+          "configuration": "250 GB bundle (Lean, Std); 500 GB (Prod)",
+          "purpose": "Original files, parsed artefacts",
+          "lean": 92000,
+          "standard": 92000,
+          "production": 184000
+        },
+        {
+          "type": "Required",
+          "category": "Storage",
+          "component": "Backup storage",
+          "note": "Daily PostgreSQL dumps, Qdrant snapshots and volume snapshots on Biznet elastic storage.",
+          "provider": "Biznet Gio",
+          "configuration": "60 GB (Lean); 150 GB (Std); 200 GB (Prod) snapshot volume",
+          "purpose": "VM and file backups (managed DB backups included)",
+          "lean": 90000,
+          "standard": 225000,
+          "production": 300000
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Domain & DNS",
+          "note": "Annual fee / 12.",
+          "provider": "Local registrar",
+          "configuration": "1 domain, annualised",
+          "purpose": "Public URL",
+          "lean": 20833.33,
+          "standard": 20833.33,
+          "production": 20833.33
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "SSL / TLS certificate",
+          "note": "N/A in all scenarios: free automated certificates. Client EV/OV certificate would be pass-through.",
+          "provider": "Let's Encrypt",
+          "configuration": "Let's Encrypt",
+          "purpose": "HTTPS",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Monitoring, logging & tracing",
+          "note": "Sized on log ingestion volume.",
+          "provider": "Grafana Cloud",
+          "configuration": "Standard (Lean, Std); production APM (Prod)",
+          "purpose": "Logs, traces, token cost, alerts",
+          "lean": 184000,
+          "standard": 184000,
+          "production": 736000
+        },
+        {
+          "type": "Optional",
+          "category": "Operations",
+          "component": "CI/CD & container registry",
+          "note": "Lean & Std: N/A, GitHub Actions free minutes + GHCR. Prod: private registry.",
+          "provider": "GitHub / DigitalOcean",
+          "configuration": "GitHub Actions + private registry",
+          "purpose": "Build, scan, deploy",
+          "lean": null,
+          "standard": null,
+          "production": 92000
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Network & bandwidth",
+          "note": "N/A in all scenarios: Biznet NEO Lite and DO Droplets include bandwidth/transfer.",
+          "provider": "Provider bundle",
+          "configuration": "Included transfer",
+          "purpose": "Egress",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "LLM API (generation + query rewrite)",
+          "note": "Query volume x tokens.",
+          "provider": "OpenAI API",
+          "configuration": "GPT-6 Luna (high for answers, low for rewrite)",
+          "purpose": "Answers and follow-up rewriting",
+          "lean": 150355.6,
+          "standard": 601422.4,
+          "production": 1804267.2
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "Embedding API",
+          "note": "New pages/month + queries; planning floor applies. Sparse BM25 vectors are computed locally at no API cost.",
+          "provider": "Jina AI API",
+          "configuration": "Jina embeddings (dense) + Qdrant BM25 (sparse, local)",
+          "purpose": "Document + query embeddings",
+          "lean": 25000,
+          "standard": 25000,
+          "production": 25000
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "Reranking API",
+          "note": "Lean: N/A, reranking disabled (hybrid RRF only).",
+          "provider": "Jina AI API",
+          "configuration": "Jina Reranker v3",
+          "purpose": "Precision on top results",
+          "lean": null,
+          "standard": 220800,
+          "production": 662400
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "OCR API",
+          "note": "Scanned pages per month.",
+          "provider": "Mistral AI API",
+          "configuration": "Mistral OCR 4.1",
+          "purpose": "Scanned page extraction",
+          "lean": 50000,
+          "standard": 73600,
+          "production": 220800
+        }
+      ],
+      "setup": [
+        {
+          "item": "Build-period hosting (staging environment)",
+          "basis": "Calendar weeks / weeks per month x Lean monthly infrastructure",
+          "lean": 1142686.68,
+          "standard": 1142686.68,
+          "production": 1142686.68
+        },
+        {
+          "item": "AI API usage during development & evaluation",
+          "basis": "Planned months x Standard monthly AI API budget (prompt tuning, evaluation runs, test traffic)",
+          "lean": 460411.2,
+          "standard": 460411.2,
+          "production": 460411.2
+        },
+        {
+          "item": "Initial corpus backfill: embeddings + OCR (one-time)",
+          "basis": "One-time processing of the go-live corpus.",
+          "lean": 50000,
+          "standard": 160080,
+          "production": 400200
+        },
+        {
+          "item": "Pre-production load & security test environment",
+          "basis": "Production only: Planned months x Production monthly infrastructure. N/A for Lean and Standard (tests run on staging).",
+          "lean": null,
+          "standard": null,
+          "production": 1487758.33
+        }
+      ],
+      "maintenance": {
+        "lean": "Basic",
+        "standard": "Basic",
+        "production": "Extended"
+      },
+      "payments": [
+        {
+          "name": "Initial payment",
+          "trigger": "Contract signature / kickoff",
+          "week": "W1",
+          "share": 0.3
+        },
+        {
+          "name": "Development milestone",
+          "trigger": "Core implementation complete and UAT started",
+          "week": "W7",
+          "share": 0.4
+        },
+        {
+          "name": "Final delivery",
+          "trigger": "Final acceptance, production deployment and handover",
+          "week": "W7",
+          "share": 0.3
+        }
+      ],
+      "assumptions": [
+        "Single-engineer estimate. Dedicated UX design, formal QA team, penetration testing and compliance certification are excluded unless added.",
+        "One external connector included; additional connectors are estimated separately (typically 10 to 16 hours each).",
+        "Client provides identity provider configuration, access matrix and a golden question set; delays shift the schedule.",
+        "OpenAI, Jina and Mistral OCR usage are pass-through costs billed on actual consumption. Qdrant, LiteLLM and Langfuse are self-hosted (no licence fees).",
+        "Production scenario assumes 99.5% best-effort availability, not a contractual SLA.",
+        "AI-assisted estimate assumes the client provides and pays for an AI coding subscription (e.g. Claude Max) for the engineer for the whole project. Without it, the manual baseline hours apply and price and timeline increase accordingly.",
+        "Delivery capacity is capped at the maximum freelance hours per week (30 h, scheduled across 7 days including weekends).",
+        "Estimates assume timely client feedback (<= 2 business days), access to environments and credentials, and representative test data.",
+        "Third-party prices exclude PPN / VAT and are planning estimates; confirm before contract.",
+        "Scope changes after Architecture approved are handled through change requests at the hourly rate."
+      ]
+    },
+    {
+      "slug": "multi-agent-workflow",
+      "tier": "Workflow automation",
+      "brief": {
+        "problem": "Multi-step back-office work (request intake, research, drafting, approval, system update) is manual, slow and error-prone. Single-prompt chatbots cannot execute a bounded process reliably or safely update business systems.",
+        "solution": "An orchestrated multi-agent workflow: an orchestrator routes work to specialist agents, a validator agent checks outputs, typed tools call business APIs, state is checkpointed for resumability, and every irreversible action pauses for human approval.",
+        "users": "Operations staff who submit and monitor requests, approvers / supervisors, the process owner and IT operations.",
+        "architecture": "Microsoft Agent Framework (or LangGraph) workflow graph hosted in FastAPI; PostgreSQL run and checkpoint store; Redis for queue and locks; OpenAI GPT-6 Luna (reasoning high) for worker agents and GPT-6.1 Terra for planning, routed through a self-hosted LiteLLM gateway; Pydantic-typed tool layer calling two business APIs; approval notifications via email / Teams webhook; Next.js operator console; OpenTelemetry tracing per agent and tool call.",
+        "scope": "IN: one end-to-end workflow, up to 4 agents, 2 system integrations (1 read, 1 write), 1 approval step, scenario test suite. OUT: additional workflows, autonomous write actions without approval, RPA on legacy UIs, model fine-tuning, BI reporting.",
+        "assumptions": "Client supplies sandbox API credentials and documentation by week 2, the process owner is available ~2 hours per week, and business rules are documented or can be captured in discovery.",
+        "deliverables": "Deployed workflow service, operator console, tool contracts, scenario test suite with evaluation report, runbook and technical documentation.",
+        "acceptance": ">= 90% task success on 30 agreed scenarios; 100% of write actions gated by approval; no tool call outside the allow-list in a red-team set; every run traceable end-to-end with cost; failed runs resumable from the last checkpoint."
+      },
+      "stack": {
+        "frontend": "Next.js operator console",
+        "backend": "Microsoft Agent Framework / LangGraph on FastAPI",
+        "data": "PostgreSQL checkpoints, Redis locks",
+        "ai": "GPT-6 Luna (high) workers, GPT-6.1 Terra planner, Langfuse"
+      },
+      "contingency": 0.1,
+      "savings": {
+        "manualHours": 166,
+        "reuseSavedHours": 7.7,
+        "aiSavedHours": 50.505,
+        "aiAssisted": true
+      },
+      "epics": [
+        {
+          "id": "E01",
+          "name": "Discovery"
+        },
+        {
+          "id": "E02",
+          "name": "Architecture"
+        },
+        {
+          "id": "E03",
+          "name": "Foundation"
+        },
+        {
+          "id": "E04",
+          "name": "Tools"
+        },
+        {
+          "id": "E05",
+          "name": "Agents"
+        },
+        {
+          "id": "E06",
+          "name": "Orchestration"
+        },
+        {
+          "id": "E07",
+          "name": "Control"
+        },
+        {
+          "id": "E08",
+          "name": "Guardrails"
+        },
+        {
+          "id": "E09",
+          "name": "Interface"
+        },
+        {
+          "id": "E10",
+          "name": "Observability"
+        },
+        {
+          "id": "E11",
+          "name": "QA"
+        },
+        {
+          "id": "E12",
+          "name": "DevOps"
+        },
+        {
+          "id": "E13",
+          "name": "Handover"
+        }
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "name": "Discovery & Design"
+        },
+        {
+          "id": "P2",
+          "name": "Core Build"
+        },
+        {
+          "id": "P3",
+          "name": "Integration & QA"
+        },
+        {
+          "id": "P4",
+          "name": "Deployment & Handover"
+        }
+      ],
+      "features": [
+        {
+          "id": "MA-01",
+          "epic": "Discovery",
+          "name": "Workflow discovery & process mapping",
+          "implementation": "Current-state process map, decision points, exception paths, success metrics",
+          "deliverable": "Process map + workflow spec",
+          "priority": "Must",
+          "hours": 8,
+          "phase": "Discovery & Design",
+          "baselineHours": 8,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "MA-02",
+          "epic": "Architecture",
+          "name": "Agent architecture & state model",
+          "implementation": "Agent boundaries, graph design, state schema, failure modes, model selection ADR",
+          "deliverable": "Agent architecture document",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Discovery & Design",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-01"
+          ]
+        },
+        {
+          "id": "MA-03",
+          "epic": "Foundation",
+          "name": "Service scaffolding & persistence",
+          "implementation": "FastAPI service, PostgreSQL run/checkpoint tables, Redis, config, Docker",
+          "deliverable": "Service skeleton",
+          "priority": "Must",
+          "hours": 2.34,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "MA-02"
+          ]
+        },
+        {
+          "id": "MA-04",
+          "epic": "Tools",
+          "name": "Tool schema & function-calling layer",
+          "implementation": "Pydantic tool contracts, argument validation, idempotency keys, error mapping",
+          "deliverable": "Tool registry",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-03"
+          ]
+        },
+        {
+          "id": "MA-05",
+          "epic": "Agents",
+          "name": "Orchestrator / router agent",
+          "implementation": "Intent classification, plan generation (GPT-6.1 Terra), routing, stop conditions",
+          "deliverable": "Orchestrator agent",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-04"
+          ]
+        },
+        {
+          "id": "MA-06",
+          "epic": "Agents",
+          "name": "Specialist agent: research & retrieval",
+          "implementation": "Data gathering via read tools, evidence summarisation with sources",
+          "deliverable": "Research agent",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-05"
+          ]
+        },
+        {
+          "id": "MA-07",
+          "epic": "Tools",
+          "name": "Business API integration #1 (read)",
+          "implementation": "Authenticated client for CRM/ERP read endpoints, pagination, caching",
+          "deliverable": "Read connector",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-05"
+          ]
+        },
+        {
+          "id": "MA-08",
+          "epic": "Agents",
+          "name": "Specialist agent: drafting & action planning",
+          "implementation": "Structured output of proposed action / document, policy-aware prompts",
+          "deliverable": "Drafting agent",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-06",
+            "MA-07"
+          ]
+        },
+        {
+          "id": "MA-09",
+          "epic": "Tools",
+          "name": "Business API integration #2 (write)",
+          "implementation": "Write/ticket API client, dry-run mode, compensation call",
+          "deliverable": "Write connector",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-06",
+            "MA-07"
+          ]
+        },
+        {
+          "id": "MA-10",
+          "epic": "Agents",
+          "name": "Validator / critic agent",
+          "implementation": "Rule + LLM checks on drafts, structured verdicts, retry with feedback",
+          "deliverable": "Validator agent",
+          "priority": "Should",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-08",
+            "MA-09"
+          ]
+        },
+        {
+          "id": "MA-11",
+          "epic": "Orchestration",
+          "name": "Workflow state machine & checkpointing",
+          "implementation": "Graph execution, checkpoints after each step, resume from failure, concurrency control",
+          "deliverable": "Durable workflow engine",
+          "priority": "Must",
+          "hours": 6.5,
+          "phase": "Core Build",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-10"
+          ]
+        },
+        {
+          "id": "MA-12",
+          "epic": "Orchestration",
+          "name": "Retries, timeouts & compensation",
+          "implementation": "Per-tool retry policy, timeouts, compensating actions, dead-letter handling",
+          "deliverable": "Resilience policies",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-11"
+          ]
+        },
+        {
+          "id": "MA-13",
+          "epic": "Control",
+          "name": "Human-in-the-loop approval",
+          "implementation": "Approval queue, email/Teams notification, approve/reject/edit, resume workflow",
+          "deliverable": "Approval flow",
+          "priority": "Must",
+          "hours": 6.5,
+          "phase": "Core Build",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-12"
+          ]
+        },
+        {
+          "id": "MA-14",
+          "epic": "Guardrails",
+          "name": "Guardrails & safety controls",
+          "implementation": "Input/output validation, PII masking, tool allow-list, token / cost budget caps",
+          "deliverable": "Guardrail layer",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-13"
+          ]
+        },
+        {
+          "id": "MA-15",
+          "epic": "Interface",
+          "name": "Operator console",
+          "implementation": "Next.js run list, step timeline, trace view, approval inbox",
+          "deliverable": "Operator console",
+          "priority": "Must",
+          "hours": 9.1,
+          "phase": "Integration & QA",
+          "baselineHours": 14,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-13"
+          ]
+        },
+        {
+          "id": "MA-16",
+          "epic": "Observability",
+          "name": "Run tracing & cost tracking",
+          "implementation": "OpenTelemetry spans per agent/tool, Langfuse traces with token cost per run, failure dashboards",
+          "deliverable": "Tracing + cost dashboard",
+          "priority": "Must",
+          "hours": 2.535,
+          "phase": "Integration & QA",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "Component",
+          "dependsOn": [
+            "MA-14"
+          ]
+        },
+        {
+          "id": "MA-17",
+          "epic": "QA",
+          "name": "Scenario test suite & agent evaluation",
+          "implementation": "30 scripted scenarios, task success, tool-call accuracy, red-team prompts",
+          "deliverable": "Evaluation report",
+          "priority": "Must",
+          "hours": 6.5,
+          "phase": "Integration & QA",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-15",
+            "MA-16"
+          ]
+        },
+        {
+          "id": "MA-18",
+          "epic": "DevOps",
+          "name": "CI/CD & staging deployment",
+          "implementation": "GitHub Actions pipeline, staging environment, secrets management",
+          "deliverable": "Staging environment",
+          "priority": "Must",
+          "hours": 1.95,
+          "phase": "Deployment & Handover",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "MA-17"
+          ]
+        },
+        {
+          "id": "MA-19",
+          "epic": "QA",
+          "name": "UAT support",
+          "implementation": "Process-owner UAT sessions, defect triage (client testing time)",
+          "deliverable": "UAT sign-off",
+          "priority": "Must",
+          "hours": 6,
+          "phase": "Integration & QA",
+          "baselineHours": 6,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-18"
+          ]
+        },
+        {
+          "id": "MA-20",
+          "epic": "QA",
+          "name": "Bug fixing & prompt tuning",
+          "implementation": "Fix UAT defects, tune prompts and routing thresholds, re-run scenarios",
+          "deliverable": "Resolved defect log",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Integration & QA",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-18"
+          ]
+        },
+        {
+          "id": "MA-21",
+          "epic": "DevOps",
+          "name": "Production deployment",
+          "implementation": "Production environment, alerting, backup, go-live checklist",
+          "deliverable": "Production release",
+          "priority": "Must",
+          "hours": 1.17,
+          "phase": "Deployment & Handover",
+          "baselineHours": 3,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "MA-20",
+            "MA-19"
+          ]
+        },
+        {
+          "id": "MA-22",
+          "epic": "Handover",
+          "name": "Documentation & handover",
+          "implementation": "Architecture, tool contracts, runbook, prompt catalogue, KT session",
+          "deliverable": "Handover pack",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Deployment & Handover",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "MA-21"
+          ]
+        }
+      ],
+      "schedule": [
+        {
+          "id": "MA-01",
+          "allocation": 1,
+          "start": 0,
+          "duration": 2,
+          "finish": 2
+        },
+        {
+          "id": "MA-02",
+          "allocation": 1,
+          "start": 2,
+          "duration": 1.5,
+          "finish": 3.5
+        },
+        {
+          "id": "MA-03",
+          "allocation": 1,
+          "start": 3.5,
+          "duration": 1,
+          "finish": 4.5
+        },
+        {
+          "id": "MA-04",
+          "allocation": 1,
+          "start": 4.5,
+          "duration": 1,
+          "finish": 5.5
+        },
+        {
+          "id": "MA-05",
+          "allocation": 1,
+          "start": 5.5,
+          "duration": 1.5,
+          "finish": 7
+        },
+        {
+          "id": "MA-06",
+          "allocation": 0.5,
+          "start": 7,
+          "duration": 2.5,
+          "finish": 9.5
+        },
+        {
+          "id": "MA-07",
+          "allocation": 0.5,
+          "start": 7,
+          "duration": 2.5,
+          "finish": 9.5
+        },
+        {
+          "id": "MA-08",
+          "allocation": 0.5,
+          "start": 9.5,
+          "duration": 2.5,
+          "finish": 12
+        },
+        {
+          "id": "MA-09",
+          "allocation": 0.5,
+          "start": 9.5,
+          "duration": 2.5,
+          "finish": 12
+        },
+        {
+          "id": "MA-10",
+          "allocation": 1,
+          "start": 12,
+          "duration": 1,
+          "finish": 13
+        },
+        {
+          "id": "MA-11",
+          "allocation": 1,
+          "start": 13,
+          "duration": 2,
+          "finish": 15
+        },
+        {
+          "id": "MA-12",
+          "allocation": 1,
+          "start": 15,
+          "duration": 1,
+          "finish": 16
+        },
+        {
+          "id": "MA-13",
+          "allocation": 1,
+          "start": 16,
+          "duration": 2,
+          "finish": 18
+        },
+        {
+          "id": "MA-14",
+          "allocation": 0.5,
+          "start": 18,
+          "duration": 2.5,
+          "finish": 20.5
+        },
+        {
+          "id": "MA-15",
+          "allocation": 0.5,
+          "start": 18,
+          "duration": 4.5,
+          "finish": 22.5
+        },
+        {
+          "id": "MA-16",
+          "allocation": 0.5,
+          "start": 20.5,
+          "duration": 1.5,
+          "finish": 22
+        },
+        {
+          "id": "MA-17",
+          "allocation": 1,
+          "start": 22.5,
+          "duration": 2,
+          "finish": 24.5
+        },
+        {
+          "id": "MA-18",
+          "allocation": 1,
+          "start": 24.5,
+          "duration": 0.5,
+          "finish": 25
+        },
+        {
+          "id": "MA-19",
+          "allocation": 0.5,
+          "start": 25,
+          "duration": 3,
+          "finish": 28
+        },
+        {
+          "id": "MA-20",
+          "allocation": 0.5,
+          "start": 25,
+          "duration": 2.5,
+          "finish": 27.5
+        },
+        {
+          "id": "MA-21",
+          "allocation": 1,
+          "start": 28,
+          "duration": 0.5,
+          "finish": 28.5
+        },
+        {
+          "id": "MA-22",
+          "allocation": 1,
+          "start": 28.5,
+          "duration": 1,
+          "finish": 29.5
+        }
+      ],
+      "milestones": [
+        {
+          "name": "Discovery complete",
+          "anchor": "MA-01",
+          "finish": 2
+        },
+        {
+          "name": "Architecture approved",
+          "anchor": "MA-02",
+          "finish": 3.5
+        },
+        {
+          "name": "Core implementation complete",
+          "anchor": "MA-13",
+          "finish": 18
+        },
+        {
+          "name": "Feature freeze",
+          "anchor": "MA-16",
+          "finish": 22
+        },
+        {
+          "name": "UAT",
+          "anchor": "MA-19",
+          "finish": 28
+        },
+        {
+          "name": "Production deployment",
+          "anchor": "MA-21",
+          "finish": 28.5
+        },
+        {
+          "name": "Final handover",
+          "anchor": "MA-22",
+          "finish": 29.5
+        }
+      ],
+      "calendarDays": 29.5,
+      "weeks": 5,
+      "infra": [
+        {
+          "type": "Required",
+          "category": "Compute",
+          "component": "Application server (API + orchestrator + console)",
+          "note": "Agent steps are I/O bound. Lean & Std: one MM 8.4 runs API, orchestrator, console, PostgreSQL and Redis. Std: all services consolidated on one Jakarta host via Docker Compose (single point of failure accepted for MVP; Production separates them).",
+          "provider": "Biznet Gio NEO Lite (Jakarta)",
+          "configuration": "4 vCPU / 8 GB Jakarta, all services (Lean, Std); 8 vCPU / 16 GB (Prod)",
+          "purpose": "Workflow runtime and UI",
+          "lean": 245000,
+          "standard": 245000,
+          "production": 410000
+        },
+        {
+          "type": "Optional",
+          "category": "Compute",
+          "component": "Background worker",
+          "note": "Lean & Std: N/A, workers run inside the app server process pool.",
+          "provider": "Biznet Gio NEO Lite",
+          "configuration": "Separate worker node (Prod only)",
+          "purpose": "Parallel workflow execution",
+          "lean": null,
+          "standard": null,
+          "production": 245000
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "PostgreSQL (runs, checkpoints, audit)",
+          "note": "Checkpoint tables grow with run volume; 30-day retention assumed.",
+          "provider": "Biznet Gio volume / DigitalOcean Managed",
+          "configuration": "Self-hosted container + 30 / 50 GB volume (Lean / Std); managed 2 GiB primary + standby (Prod)",
+          "purpose": "State persistence and audit trail",
+          "lean": 45000,
+          "standard": 75000,
+          "production": 1104000
+        },
+        {
+          "type": "Optional",
+          "category": "Database",
+          "component": "Vector database",
+          "note": "N/A in all scenarios: agents query client systems via APIs; no document corpus in scope.",
+          "provider": "N/A",
+          "configuration": "Not used",
+          "purpose": "Semantic memory",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "Redis (queue, locks)",
+          "note": "Lean: N/A, PostgreSQL advisory locks. Std: N/A as separate cost, Redis container on the same host.",
+          "provider": "Self-hosted / DigitalOcean Managed",
+          "configuration": "None (Lean); container (Std); managed 1 GiB (Prod)",
+          "purpose": "Run queue, distributed locks",
+          "lean": null,
+          "standard": null,
+          "production": 276000
+        },
+        {
+          "type": "Optional",
+          "category": "Storage",
+          "component": "Object storage (attachments)",
+          "note": "Lean: N/A, attachments stored in PostgreSQL (small volume).",
+          "provider": "DigitalOcean Spaces",
+          "configuration": "250 GB bundle",
+          "purpose": "Drafts, attachments, exports",
+          "lean": null,
+          "standard": 92000,
+          "production": 92000
+        },
+        {
+          "type": "Required",
+          "category": "Storage",
+          "component": "Backup storage",
+          "note": "Daily PostgreSQL dumps + volume snapshots.",
+          "provider": "Biznet Gio",
+          "configuration": "50 GB (Lean, Std); 100 GB (Prod) snapshot volume",
+          "purpose": "VM backups",
+          "lean": 75000,
+          "standard": 75000,
+          "production": 150000
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Domain & DNS",
+          "note": "Annual fee / 12.",
+          "provider": "Local registrar",
+          "configuration": "1 domain, annualised",
+          "purpose": "Console URL",
+          "lean": 20833.33,
+          "standard": 20833.33,
+          "production": 20833.33
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "SSL / TLS certificate",
+          "note": "N/A in all scenarios: free automated certificates.",
+          "provider": "Let's Encrypt",
+          "configuration": "Let's Encrypt",
+          "purpose": "HTTPS",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Monitoring, logging & tracing",
+          "note": "Trace volume grows with agent steps per run.",
+          "provider": "Grafana Cloud",
+          "configuration": "Standard (Lean, Std); production APM (Prod)",
+          "purpose": "Run traces, alerts",
+          "lean": 184000,
+          "standard": 184000,
+          "production": 736000
+        },
+        {
+          "type": "Optional",
+          "category": "Operations",
+          "component": "CI/CD & container registry",
+          "note": "Lean & Std: N/A, free GitHub Actions minutes + GHCR.",
+          "provider": "GitHub / DigitalOcean",
+          "configuration": "GitHub Actions + registry",
+          "purpose": "Build & deploy",
+          "lean": null,
+          "standard": null,
+          "production": 92000
+        },
+        {
+          "type": "Optional",
+          "category": "Operations",
+          "component": "Notifications (email / Teams)",
+          "note": "N/A in all scenarios: uses client's existing Microsoft 365 / SMTP relay.",
+          "provider": "Client Microsoft 365",
+          "configuration": "Client M365 tenant",
+          "purpose": "Approval notifications",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Network & bandwidth",
+          "note": "N/A in all scenarios: bundled transfer.",
+          "provider": "Provider bundle",
+          "configuration": "Included transfer",
+          "purpose": "Egress",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "LLM API (worker agents + planner)",
+          "note": "Runs x LLM calls per run x tokens.",
+          "provider": "OpenAI API",
+          "configuration": "GPT-6 Luna (high) + Terra planner",
+          "purpose": "Agent reasoning and tool calling",
+          "lean": 189104.16,
+          "standard": 945520.8,
+          "production": 3151736
+        },
+        {
+          "type": "Optional",
+          "category": "AI Services",
+          "component": "Embedding API",
+          "note": "N/A in all scenarios: no vector retrieval in scope.",
+          "provider": "N/A",
+          "configuration": "Not used",
+          "purpose": "Semantic search",
+          "lean": null,
+          "standard": null,
+          "production": null
+        }
+      ],
+      "setup": [
+        {
+          "item": "Build-period hosting (staging environment)",
+          "basis": "Calendar weeks / weeks per month x Lean monthly infrastructure",
+          "lean": 658006.16,
+          "standard": 658006.16,
+          "production": 658006.16
+        },
+        {
+          "item": "AI API usage during development & evaluation",
+          "basis": "Planned months x Standard monthly AI API budget (prompt tuning, evaluation runs, test traffic)",
+          "lean": 472760.4,
+          "standard": 472760.4,
+          "production": 472760.4
+        },
+        {
+          "item": "Integration sandbox & test data",
+          "basis": "N/A: client provides sandbox APIs and anonymised test data; no third-party one-time fees.",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "item": "Pre-production load & security test environment",
+          "basis": "Production only: Planned months x Production monthly infrastructure. N/A for Lean and Standard (tests run on staging).",
+          "lean": null,
+          "standard": null,
+          "production": 781458.33
+        }
+      ],
+      "maintenance": {
+        "lean": "Basic",
+        "standard": "Basic",
+        "production": "Extended"
+      },
+      "payments": [
+        {
+          "name": "Initial payment",
+          "trigger": "Contract signature / kickoff",
+          "week": "W1",
+          "share": 0.3
+        },
+        {
+          "name": "Development milestone",
+          "trigger": "Core implementation complete and UAT started",
+          "week": "W4",
+          "share": 0.4
+        },
+        {
+          "name": "Final delivery",
+          "trigger": "Final acceptance, production deployment and handover",
+          "week": "W5",
+          "share": 0.3
+        }
+      ],
+      "assumptions": [
+        "One workflow with up to four agents and two integrations. Each additional integration is typically 8 to 12 hours; each additional workflow is re-estimated.",
+        "No autonomous write actions without approval. Removing the approval step requires a separate risk assessment.",
+        "Client provides sandbox APIs, test accounts and a process owner; integration delays shift the schedule.",
+        "LLM usage is pass-through; the Terra planner can be swapped for Luna (high) to cut cost, or upgraded to GPT-6.2 Sol for the hardest planning steps.",
+        "RPA, legacy screen scraping and BI dashboards are out of scope.",
+        "AI-assisted estimate assumes the client provides and pays for an AI coding subscription (e.g. Claude Max) for the engineer for the whole project. Without it, the manual baseline hours apply and price and timeline increase accordingly.",
+        "Delivery capacity is capped at the maximum freelance hours per week (30 h, scheduled across 7 days including weekends).",
+        "Estimates assume timely client feedback (<= 2 business days), access to environments and credentials, and representative test data.",
+        "Third-party prices exclude PPN / VAT and are planning estimates; confirm before contract.",
+        "Scope changes after Architecture approved are handled through change requests at the hourly rate."
+      ]
+    },
+    {
+      "slug": "document-processing",
+      "tier": "Document intelligence",
+      "brief": {
+        "problem": "Invoices, forms and contracts are keyed in manually. Processing is slow, error-prone and hard to audit, and staff time is spent on transcription instead of exceptions.",
+        "solution": "An extraction pipeline that ingests PDFs and images, runs layout-aware OCR, classifies the document type, extracts fields into a JSON schema with LLM structured outputs, validates them with business rules, routes low-confidence records to human review and exports approved data.",
+        "users": "Finance / administration staff acting as reviewers, supervisors, and downstream systems (ERP, spreadsheets) consuming the output.",
+        "architecture": "FastAPI intake API + Redis queue + Python worker; Mistral OCR 4.1 -> normalized markdown with tables; GPT-6 Luna (reasoning high) structured outputs per document type; rule engine for validation; PostgreSQL for jobs, results and audit trail; object storage for originals; Next.js review UI; CSV / Excel / JSON export and webhook.",
+        "scope": "IN: up to 3 document types with ~25 fields each, Bahasa Indonesia + English, PDF / JPG / PNG, batch upload, review UI, CSV/Excel/JSON + webhook export. OUT: handwriting-heavy forms, more than 3 document types, direct ERP write-back beyond webhook, e-Meterai / signing, on-premise OCR.",
+        "assumptions": "Client provides >= 100 labelled sample documents (>= 30 per type) in week 1 and signs off field definitions by end of week 1. Cloud OCR processing is acceptable for the data classification.",
+        "deliverables": "Deployed pipeline (staging + production), review UI, extraction schemas, accuracy report, API documentation and runbook.",
+        "acceptance": "Field-level accuracy >= 95% on high-confidence fields and >= 90% overall on a held-out set; 100% of low-confidence documents routed to review; standard batches returned within 8 hours via background / batch APIs (urgent lane on standard API); complete audit trail of every manual edit."
+      },
+      "stack": {
+        "frontend": "Next.js review UI",
+        "backend": "FastAPI + Redis workers, rule engine",
+        "data": "PostgreSQL results + audit, object storage",
+        "ai": "Mistral OCR 4.1, GPT-6 Luna (high) structured outputs"
+      },
+      "contingency": 0.1,
+      "savings": {
+        "manualHours": 164,
+        "reuseSavedHours": 11.75,
+        "aiSavedHours": 48.3875,
+        "aiAssisted": true
+      },
+      "epics": [
+        {
+          "id": "E01",
+          "name": "Discovery"
+        },
+        {
+          "id": "E02",
+          "name": "Architecture"
+        },
+        {
+          "id": "E03",
+          "name": "Foundation"
+        },
+        {
+          "id": "E04",
+          "name": "Intake"
+        },
+        {
+          "id": "E05",
+          "name": "OCR"
+        },
+        {
+          "id": "E06",
+          "name": "Processing"
+        },
+        {
+          "id": "E07",
+          "name": "Classification"
+        },
+        {
+          "id": "E08",
+          "name": "Extraction"
+        },
+        {
+          "id": "E09",
+          "name": "Validation"
+        },
+        {
+          "id": "E10",
+          "name": "Review"
+        },
+        {
+          "id": "E11",
+          "name": "Security"
+        },
+        {
+          "id": "E12",
+          "name": "Export"
+        },
+        {
+          "id": "E13",
+          "name": "Observability"
+        },
+        {
+          "id": "E14",
+          "name": "QA"
+        },
+        {
+          "id": "E15",
+          "name": "DevOps"
+        },
+        {
+          "id": "E16",
+          "name": "Handover"
+        }
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "name": "Discovery & Design"
+        },
+        {
+          "id": "P2",
+          "name": "Core Build"
+        },
+        {
+          "id": "P3",
+          "name": "Integration & QA"
+        },
+        {
+          "id": "P4",
+          "name": "Deployment & Handover"
+        }
+      ],
+      "features": [
+        {
+          "id": "DP-01",
+          "epic": "Discovery",
+          "name": "Sample analysis & field schema",
+          "implementation": "Review sample set, define document types, field dictionary, validation rules",
+          "deliverable": "Extraction specification",
+          "priority": "Must",
+          "hours": 8,
+          "phase": "Discovery & Design",
+          "baselineHours": 8,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "DP-02",
+          "epic": "Architecture",
+          "name": "Pipeline architecture",
+          "implementation": "Pipeline stages, queue design, confidence model, storage and retention design",
+          "deliverable": "Architecture document",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Discovery & Design",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-01"
+          ]
+        },
+        {
+          "id": "DP-03",
+          "epic": "Foundation",
+          "name": "Service scaffolding & job model",
+          "implementation": "FastAPI, PostgreSQL job/result schema, Alembic, Docker",
+          "deliverable": "Service skeleton",
+          "priority": "Must",
+          "hours": 1.95,
+          "phase": "Core Build",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "DP-02"
+          ]
+        },
+        {
+          "id": "DP-04",
+          "epic": "Intake",
+          "name": "Upload & batch intake API",
+          "implementation": "Multi-file upload, batch IDs, object storage write, job status endpoint",
+          "deliverable": "Intake API",
+          "priority": "Must",
+          "hours": 2.34,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "DP-03"
+          ]
+        },
+        {
+          "id": "DP-05",
+          "epic": "Intake",
+          "name": "File validation & pre-processing",
+          "implementation": "Type/size checks, PDF page split, image deskew/normalize, duplicate detection",
+          "deliverable": "Pre-processing module",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-04"
+          ]
+        },
+        {
+          "id": "DP-06",
+          "epic": "OCR",
+          "name": "OCR integration",
+          "implementation": "Mistral OCR 4.1 calls (sync + batch), retries, page-level markdown and bounding boxes",
+          "deliverable": "OCR adapter",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-05"
+          ]
+        },
+        {
+          "id": "DP-07",
+          "epic": "Processing",
+          "name": "Background queue & retries",
+          "implementation": "Redis queue, worker pool, retry/back-off, dead-letter, reprocess command",
+          "deliverable": "Async worker",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-05"
+          ]
+        },
+        {
+          "id": "DP-08",
+          "epic": "OCR",
+          "name": "Layout & table normalization",
+          "implementation": "Convert layout output to markdown with tables, reading order, key-value pairs",
+          "deliverable": "Normalized document text",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-06",
+            "DP-07"
+          ]
+        },
+        {
+          "id": "DP-09",
+          "epic": "Classification",
+          "name": "Document classification",
+          "implementation": "Rules + LLM classifier with confidence; unknown-type routing",
+          "deliverable": "Classifier",
+          "priority": "Should",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-08"
+          ]
+        },
+        {
+          "id": "DP-10",
+          "epic": "Extraction",
+          "name": "Schema-based LLM extraction",
+          "implementation": "JSON-schema structured outputs per document type, few-shot examples, page evidence",
+          "deliverable": "Extraction engine (3 types)",
+          "priority": "Must",
+          "hours": 9.1,
+          "phase": "Core Build",
+          "baselineHours": 14,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-09"
+          ]
+        },
+        {
+          "id": "DP-11",
+          "epic": "Extraction",
+          "name": "Field normalization",
+          "implementation": "Dates, IDR amounts, NPWP / tax IDs, names, addresses to canonical formats",
+          "deliverable": "Normalizer",
+          "priority": "Must",
+          "hours": 3.25,
+          "phase": "Core Build",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-10"
+          ]
+        },
+        {
+          "id": "DP-12",
+          "epic": "Validation",
+          "name": "Validation rules & cross-field checks",
+          "implementation": "Totals vs line items, mandatory fields, format checks, duplicate invoice check",
+          "deliverable": "Rule engine",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-11"
+          ]
+        },
+        {
+          "id": "DP-13",
+          "epic": "Validation",
+          "name": "Confidence scoring & exception routing",
+          "implementation": "Field confidence from OCR + LLM + rules, thresholds, review queue",
+          "deliverable": "Exception routing",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-12"
+          ]
+        },
+        {
+          "id": "DP-14",
+          "epic": "Review",
+          "name": "Human review UI",
+          "implementation": "Next.js side-by-side document viewer and field editor, approve / reject, keyboard flow",
+          "deliverable": "Review application",
+          "priority": "Must",
+          "hours": 10.4,
+          "phase": "Integration & QA",
+          "baselineHours": 16,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-13"
+          ]
+        },
+        {
+          "id": "DP-15",
+          "epic": "Security",
+          "name": "Authentication & role access",
+          "implementation": "OIDC login, reviewer / supervisor / admin roles",
+          "deliverable": "Access control",
+          "priority": "Must",
+          "hours": 2.34,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "DP-13"
+          ]
+        },
+        {
+          "id": "DP-16",
+          "epic": "Export",
+          "name": "Export & integration",
+          "implementation": "CSV / Excel / JSON export, webhook with signed payloads, re-send",
+          "deliverable": "Export service",
+          "priority": "Should",
+          "hours": 5.2,
+          "phase": "Integration & QA",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-15"
+          ]
+        },
+        {
+          "id": "DP-17",
+          "epic": "Observability",
+          "name": "Logging, metrics & audit trail",
+          "implementation": "Structured logs, processing metrics, per-field edit history",
+          "deliverable": "Audit + metrics",
+          "priority": "Must",
+          "hours": 2.1125,
+          "phase": "Integration & QA",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "Component",
+          "dependsOn": [
+            "DP-16"
+          ]
+        },
+        {
+          "id": "DP-18",
+          "epic": "QA",
+          "name": "Accuracy evaluation",
+          "implementation": "Held-out labelled set, field-level precision / recall, confusion report",
+          "deliverable": "Accuracy report",
+          "priority": "Must",
+          "hours": 6.5,
+          "phase": "Integration & QA",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-14",
+            "DP-17"
+          ]
+        },
+        {
+          "id": "DP-19",
+          "epic": "DevOps",
+          "name": "CI/CD & staging deployment",
+          "implementation": "GitHub Actions, staging environment, secrets",
+          "deliverable": "Staging environment",
+          "priority": "Must",
+          "hours": 1.95,
+          "phase": "Deployment & Handover",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "DP-18"
+          ]
+        },
+        {
+          "id": "DP-20",
+          "epic": "QA",
+          "name": "UAT support",
+          "implementation": "Reviewer UAT on real batches, defect triage (client testing time)",
+          "deliverable": "UAT sign-off",
+          "priority": "Must",
+          "hours": 6,
+          "phase": "Integration & QA",
+          "baselineHours": 6,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-19"
+          ]
+        },
+        {
+          "id": "DP-21",
+          "epic": "QA",
+          "name": "Bug fixing & extraction tuning",
+          "implementation": "Prompt / schema tuning, rule fixes, threshold calibration",
+          "deliverable": "Resolved defect log",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Integration & QA",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-19"
+          ]
+        },
+        {
+          "id": "DP-22",
+          "epic": "DevOps",
+          "name": "Production deployment",
+          "implementation": "Production environment, backups, alerting, go-live",
+          "deliverable": "Production release",
+          "priority": "Must",
+          "hours": 1.17,
+          "phase": "Deployment & Handover",
+          "baselineHours": 3,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "DP-21",
+            "DP-20"
+          ]
+        },
+        {
+          "id": "DP-23",
+          "epic": "Handover",
+          "name": "Documentation & handover",
+          "implementation": "API docs, schema guide, runbook, reviewer guide, KT",
+          "deliverable": "Handover pack",
+          "priority": "Must",
+          "hours": 3.25,
+          "phase": "Deployment & Handover",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "DP-22"
+          ]
+        }
+      ],
+      "schedule": [
+        {
+          "id": "DP-01",
+          "allocation": 1,
+          "start": 0,
+          "duration": 2,
+          "finish": 2
+        },
+        {
+          "id": "DP-02",
+          "allocation": 1,
+          "start": 2,
+          "duration": 1,
+          "finish": 3
+        },
+        {
+          "id": "DP-03",
+          "allocation": 1,
+          "start": 3,
+          "duration": 0.5,
+          "finish": 3.5
+        },
+        {
+          "id": "DP-04",
+          "allocation": 1,
+          "start": 3.5,
+          "duration": 1,
+          "finish": 4.5
+        },
+        {
+          "id": "DP-05",
+          "allocation": 1,
+          "start": 4.5,
+          "duration": 1,
+          "finish": 5.5
+        },
+        {
+          "id": "DP-06",
+          "allocation": 0.5,
+          "start": 5.5,
+          "duration": 2.5,
+          "finish": 8
+        },
+        {
+          "id": "DP-07",
+          "allocation": 0.5,
+          "start": 5.5,
+          "duration": 2,
+          "finish": 7.5
+        },
+        {
+          "id": "DP-08",
+          "allocation": 1,
+          "start": 8,
+          "duration": 1,
+          "finish": 9
+        },
+        {
+          "id": "DP-09",
+          "allocation": 1,
+          "start": 9,
+          "duration": 1.5,
+          "finish": 10.5
+        },
+        {
+          "id": "DP-10",
+          "allocation": 1,
+          "start": 10.5,
+          "duration": 2.5,
+          "finish": 13
+        },
+        {
+          "id": "DP-11",
+          "allocation": 1,
+          "start": 13,
+          "duration": 1,
+          "finish": 14
+        },
+        {
+          "id": "DP-12",
+          "allocation": 1,
+          "start": 14,
+          "duration": 1.5,
+          "finish": 15.5
+        },
+        {
+          "id": "DP-13",
+          "allocation": 1,
+          "start": 15.5,
+          "duration": 1,
+          "finish": 16.5
+        },
+        {
+          "id": "DP-14",
+          "allocation": 0.5,
+          "start": 16.5,
+          "duration": 5,
+          "finish": 21.5
+        },
+        {
+          "id": "DP-15",
+          "allocation": 0.5,
+          "start": 16.5,
+          "duration": 1.5,
+          "finish": 18
+        },
+        {
+          "id": "DP-16",
+          "allocation": 0.5,
+          "start": 18,
+          "duration": 2.5,
+          "finish": 20.5
+        },
+        {
+          "id": "DP-17",
+          "allocation": 0.5,
+          "start": 20.5,
+          "duration": 1,
+          "finish": 21.5
+        },
+        {
+          "id": "DP-18",
+          "allocation": 1,
+          "start": 21.5,
+          "duration": 2,
+          "finish": 23.5
+        },
+        {
+          "id": "DP-19",
+          "allocation": 1,
+          "start": 23.5,
+          "duration": 0.5,
+          "finish": 24
+        },
+        {
+          "id": "DP-20",
+          "allocation": 0.5,
+          "start": 24,
+          "duration": 3,
+          "finish": 27
+        },
+        {
+          "id": "DP-21",
+          "allocation": 0.5,
+          "start": 24,
+          "duration": 2.5,
+          "finish": 26.5
+        },
+        {
+          "id": "DP-22",
+          "allocation": 1,
+          "start": 27,
+          "duration": 0.5,
+          "finish": 27.5
+        },
+        {
+          "id": "DP-23",
+          "allocation": 1,
+          "start": 27.5,
+          "duration": 1,
+          "finish": 28.5
+        }
+      ],
+      "milestones": [
+        {
+          "name": "Discovery complete",
+          "anchor": "DP-01",
+          "finish": 2
+        },
+        {
+          "name": "Architecture approved",
+          "anchor": "DP-02",
+          "finish": 3
+        },
+        {
+          "name": "Core implementation complete",
+          "anchor": "DP-13",
+          "finish": 16.5
+        },
+        {
+          "name": "Feature freeze",
+          "anchor": "DP-17",
+          "finish": 21.5
+        },
+        {
+          "name": "UAT",
+          "anchor": "DP-20",
+          "finish": 27
+        },
+        {
+          "name": "Production deployment",
+          "anchor": "DP-22",
+          "finish": 27.5
+        },
+        {
+          "name": "Final handover",
+          "anchor": "DP-23",
+          "finish": 28.5
+        }
+      ],
+      "calendarDays": 28.5,
+      "weeks": 5,
+      "infra": [
+        {
+          "type": "Required",
+          "category": "Compute",
+          "component": "Application server (API + review UI)",
+          "note": "OCR and extraction run through APIs, so local CPU stays light. Std: all services consolidated on one Jakarta host via Docker Compose (single point of failure accepted for MVP; Production separates them).",
+          "provider": "Biznet Gio NEO Lite (Jakarta)",
+          "configuration": "4 vCPU / 8 GB (Lean); 8 vCPU / 16 GB consolidated host (Std); 8 vCPU / 16 GB (Prod)",
+          "purpose": "API, UI, reverse proxy",
+          "lean": 245000,
+          "standard": 410000,
+          "production": 410000
+        },
+        {
+          "type": "Required",
+          "category": "Compute",
+          "component": "Background worker",
+          "note": "Lean & Std: N/A, worker container on the app / consolidated host.",
+          "provider": "DigitalOcean / Biznet Gio",
+          "configuration": "Same host (Lean, Std); 4 vCPU / 8 GB (Prod)",
+          "purpose": "OCR orchestration, extraction",
+          "lean": null,
+          "standard": null,
+          "production": 245000
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "PostgreSQL (jobs, results, audit)",
+          "note": "Results are compact; audit grows with edits.",
+          "provider": "Biznet Gio volume / DigitalOcean Managed",
+          "configuration": "Self-hosted container + 50 / 100 GB volume (Lean / Std); managed 2 GiB primary + standby (Prod)",
+          "purpose": "Structured results and audit trail",
+          "lean": 75000,
+          "standard": 150000,
+          "production": 1104000
+        },
+        {
+          "type": "Optional",
+          "category": "Database",
+          "component": "Vector database",
+          "note": "N/A in all scenarios: extraction does not require vector retrieval.",
+          "provider": "N/A",
+          "configuration": "Not used",
+          "purpose": "Semantic search",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "Redis (queue)",
+          "note": "Lean: N/A, PostgreSQL-backed queue. Std: N/A as separate cost, container on the consolidated host.",
+          "provider": "Self-hosted / DigitalOcean Managed",
+          "configuration": "None (Lean); container (Std); managed 1 GiB (Prod)",
+          "purpose": "Job queue",
+          "lean": null,
+          "standard": null,
+          "production": 276000
+        },
+        {
+          "type": "Required",
+          "category": "Storage",
+          "component": "Object storage (originals + artefacts)",
+          "note": "~1 MB per page; 12-month retention assumed.",
+          "provider": "DigitalOcean Spaces",
+          "configuration": "250 GB (Lean, Std); 500 GB (Prod)",
+          "purpose": "Original files, page images, exports",
+          "lean": 92000,
+          "standard": 92000,
+          "production": 184000
+        },
+        {
+          "type": "Required",
+          "category": "Storage",
+          "component": "Backup storage",
+          "note": "Daily DB dumps + volume snapshots.",
+          "provider": "Biznet Gio",
+          "configuration": "60 GB (Lean); 150 GB (Std); 200 GB (Prod) snapshot volume",
+          "purpose": "VM backups",
+          "lean": 90000,
+          "standard": 225000,
+          "production": 300000
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Domain & DNS",
+          "note": "Annual fee / 12.",
+          "provider": "Local registrar",
+          "configuration": "1 domain, annualised",
+          "purpose": "Review UI URL",
+          "lean": 20833.33,
+          "standard": 20833.33,
+          "production": 20833.33
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "SSL / TLS certificate",
+          "note": "N/A in all scenarios: free automated certificates.",
+          "provider": "Let's Encrypt",
+          "configuration": "Let's Encrypt",
+          "purpose": "HTTPS",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Monitoring & logging",
+          "note": "Sized on log ingestion volume.",
+          "provider": "Grafana Cloud",
+          "configuration": "Standard (Lean, Std); production APM (Prod)",
+          "purpose": "Queue depth, failures, alerts",
+          "lean": 184000,
+          "standard": 184000,
+          "production": 736000
+        },
+        {
+          "type": "Optional",
+          "category": "Operations",
+          "component": "CI/CD & container registry",
+          "note": "Lean & Std: N/A, free GitHub Actions minutes + GHCR.",
+          "provider": "GitHub / DigitalOcean",
+          "configuration": "GitHub Actions + registry",
+          "purpose": "Build & deploy",
+          "lean": null,
+          "standard": null,
+          "production": 92000
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Network & bandwidth",
+          "note": "N/A in all scenarios: bundled transfer.",
+          "provider": "Provider bundle",
+          "configuration": "Included transfer",
+          "purpose": "Egress",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "OCR API",
+          "note": "Pages per month.",
+          "provider": "Mistral AI API",
+          "configuration": "Mistral OCR 4.1",
+          "purpose": "Text, tables, structure",
+          "lean": 73600,
+          "standard": 368000,
+          "production": 1472000
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "LLM API (classification + extraction)",
+          "note": "Documents per month x tokens.",
+          "provider": "OpenAI API",
+          "configuration": "GPT-6 Luna structured outputs (high for extraction)",
+          "purpose": "Field extraction",
+          "lean": 50000,
+          "standard": 56915.89,
+          "production": 224214.12
+        }
+      ],
+      "setup": [
+        {
+          "item": "Build-period hosting (staging environment)",
+          "basis": "Calendar weeks / weeks per month x Lean monthly infrastructure",
+          "lean": 816204.77,
+          "standard": 816204.77,
+          "production": 816204.77
+        },
+        {
+          "item": "AI API usage during development & evaluation",
+          "basis": "Planned months x Standard monthly AI API budget (prompt tuning, evaluation runs, test traffic)",
+          "lean": 212457.95,
+          "standard": 212457.95,
+          "production": 212457.95
+        },
+        {
+          "item": "Historical batch processing (one-time)",
+          "basis": "One-time back-processing of historical documents at go-live.",
+          "lean": 50000,
+          "standard": 210292.34,
+          "production": 841169.36
+        },
+        {
+          "item": "Pre-production load & security test environment",
+          "basis": "Production only: Planned months x Production monthly infrastructure. N/A for Lean and Standard (tests run on staging).",
+          "lean": null,
+          "standard": null,
+          "production": 841958.33
+        }
+      ],
+      "maintenance": {
+        "lean": "Basic",
+        "standard": "Basic",
+        "production": "Standard"
+      },
+      "payments": [
+        {
+          "name": "Initial payment",
+          "trigger": "Contract signature / kickoff",
+          "week": "W1",
+          "share": 0.3
+        },
+        {
+          "name": "Development milestone",
+          "trigger": "Core implementation complete and UAT started",
+          "week": "W4",
+          "share": 0.4
+        },
+        {
+          "name": "Final delivery",
+          "trigger": "Final acceptance, production deployment and handover",
+          "week": "W5",
+          "share": 0.3
+        }
+      ],
+      "assumptions": [
+        "Up to three document types. Each additional type typically adds 10 to 14 hours (schema, prompts, rules, evaluation).",
+        "Accuracy targets depend on sample quality; handwriting-heavy or low-resolution scans are excluded from accuracy commitments.",
+        "OCR and LLM usage are pass-through costs billed on actual pages and documents processed.",
+        "Direct ERP write-back beyond signed webhook / file export is out of scope.",
+        "Client confirms that cloud OCR processing is acceptable for the document classification level.",
+        "AI-assisted estimate assumes the client provides and pays for an AI coding subscription (e.g. Claude Max) for the engineer for the whole project. Without it, the manual baseline hours apply and price and timeline increase accordingly.",
+        "Delivery capacity is capped at the maximum freelance hours per week (30 h, scheduled across 7 days including weekends).",
+        "Estimates assume timely client feedback (<= 2 business days), access to environments and credentials, and representative test data.",
+        "Third-party prices exclude PPN / VAT and are planning estimates; confirm before contract.",
+        "Scope changes after Architecture approved are handled through change requests at the hourly rate."
+      ]
+    },
+    {
+      "slug": "voice-agent",
+      "tier": "Conversational voice",
+      "brief": {
+        "problem": "Contact centres handle high volumes of repetitive inbound calls (status checks, bookings, FAQs). Customers wait in queues, IVR menus frustrate them and staffing costs grow with volume.",
+        "solution": "A real-time AI voice agent on a phone number that understands Bahasa Indonesia, answers FAQs from an approved knowledge base, performs lookups and bookings through APIs, handles interruptions naturally and transfers to a human agent when needed.",
+        "users": "End customers calling the line, contact-centre supervisors monitoring calls, and the operations team maintaining intents and knowledge.",
+        "architecture": "Twilio local number / SIP trunk -> Media Streams WebSocket -> FastAPI asyncio realtime service -> Deepgram Nova-3 streaming STT (Indonesian) -> dialogue engine on OpenAI GPT-6 Luna with tool calling (reasoning effort low to protect latency) -> ElevenLabs Flash TTS streamed back. Redis session state, PostgreSQL transcripts and analytics, Qdrant FAQ index, object storage for recordings, Next.js monitoring dashboard.",
+        "scope": "IN: one inbound line, Bahasa Indonesia with English fallback, 3 intents, 2 backend integrations, warm transfer, recordings and transcripts, up to 10 concurrent calls. OUT: outbound campaigns, more languages, voice cloning, CRM replacement, telecom licensing.",
+        "assumptions": "Client handles number registration and regulatory documents, provides backend APIs and a human-transfer target, and approves call scripts and the knowledge base.",
+        "deliverables": "Live voice line (staging + production), monitoring dashboard, conversation design document, test report (latency, WER, task success), runbook and handover.",
+        "acceptance": "Median response latency < 1.5 s (end of user speech to first audio); task success >= 80% on 50 scripted calls; WER <= 15% on the test set; barge-in stops TTS within 300 ms; 100% successful transfers in escalation tests; 10 concurrent calls without degradation."
+      },
+      "stack": {
+        "frontend": "Next.js analytics dashboard",
+        "backend": "FastAPI WebSocket realtime service",
+        "data": "PostgreSQL transcripts, Qdrant FAQ, Redis sessions",
+        "ai": "Deepgram Nova-3 STT, GPT-6 Luna (low effort), ElevenLabs Flash TTS, Twilio / SIP"
+      },
+      "contingency": 0.1,
+      "savings": {
+        "manualHours": 186,
+        "reuseSavedHours": 13,
+        "aiSavedHours": 54.95,
+        "aiAssisted": true
+      },
+      "epics": [
+        {
+          "id": "E01",
+          "name": "Discovery"
+        },
+        {
+          "id": "E02",
+          "name": "Architecture"
+        },
+        {
+          "id": "E03",
+          "name": "Foundation"
+        },
+        {
+          "id": "E04",
+          "name": "Telephony"
+        },
+        {
+          "id": "E05",
+          "name": "Audio"
+        },
+        {
+          "id": "E06",
+          "name": "Speech"
+        },
+        {
+          "id": "E07",
+          "name": "Conversation"
+        },
+        {
+          "id": "E08",
+          "name": "Tools"
+        },
+        {
+          "id": "E09",
+          "name": "Realtime"
+        },
+        {
+          "id": "E10",
+          "name": "Data"
+        },
+        {
+          "id": "E11",
+          "name": "Observability"
+        },
+        {
+          "id": "E12",
+          "name": "Security"
+        },
+        {
+          "id": "E13",
+          "name": "QA"
+        },
+        {
+          "id": "E14",
+          "name": "DevOps"
+        },
+        {
+          "id": "E15",
+          "name": "Handover"
+        }
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "name": "Discovery & Design"
+        },
+        {
+          "id": "P2",
+          "name": "Core Build"
+        },
+        {
+          "id": "P3",
+          "name": "Integration & QA"
+        },
+        {
+          "id": "P4",
+          "name": "Deployment & Handover"
+        }
+      ],
+      "features": [
+        {
+          "id": "VA-01",
+          "epic": "Discovery",
+          "name": "Call-flow & use-case discovery",
+          "implementation": "Call recordings review, intents, slot definitions, escalation rules, success metrics",
+          "deliverable": "Conversation design document",
+          "priority": "Must",
+          "hours": 8,
+          "phase": "Discovery & Design",
+          "baselineHours": 8,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "VA-02",
+          "epic": "Architecture",
+          "name": "Voice architecture & provider selection",
+          "implementation": "Latency budget, chained STT-LLM-TTS vs realtime model trade-off, provider ADR",
+          "deliverable": "Architecture + latency budget",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Discovery & Design",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-01"
+          ]
+        },
+        {
+          "id": "VA-03",
+          "epic": "Foundation",
+          "name": "Realtime service scaffolding",
+          "implementation": "FastAPI WebSocket server, asyncio task model, session manager, Docker",
+          "deliverable": "Realtime service skeleton",
+          "priority": "Must",
+          "hours": 3.12,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "VA-02"
+          ]
+        },
+        {
+          "id": "VA-04",
+          "epic": "Telephony",
+          "name": "Telephony / SIP integration",
+          "implementation": "Number configuration, TwiML / SIP routing, Media Streams, call status webhooks",
+          "deliverable": "Inbound call path",
+          "priority": "Must",
+          "hours": 7.8,
+          "phase": "Core Build",
+          "baselineHours": 12,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-03"
+          ]
+        },
+        {
+          "id": "VA-05",
+          "epic": "Audio",
+          "name": "Audio streaming pipeline",
+          "implementation": "mu-law 8 kHz <-> PCM16 resampling, jitter buffer, frame pacing",
+          "deliverable": "Bidirectional audio stream",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-04"
+          ]
+        },
+        {
+          "id": "VA-06",
+          "epic": "Speech",
+          "name": "Streaming speech-to-text",
+          "implementation": "Deepgram Nova-3 streaming (Indonesian), interim results, keyterm prompting",
+          "deliverable": "STT adapter",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-05"
+          ]
+        },
+        {
+          "id": "VA-07",
+          "epic": "Speech",
+          "name": "Voice activity detection & endpointing",
+          "implementation": "Silence thresholds, endpointing tuning for Indonesian speech pace",
+          "deliverable": "Tuned turn detection",
+          "priority": "Must",
+          "hours": 3.25,
+          "phase": "Core Build",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-06"
+          ]
+        },
+        {
+          "id": "VA-08",
+          "epic": "Speech",
+          "name": "Text-to-speech streaming",
+          "implementation": "ElevenLabs Flash streaming over WebSocket, Indonesian voice, sentence-level streaming, audio cache",
+          "deliverable": "TTS adapter",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-07"
+          ]
+        },
+        {
+          "id": "VA-09",
+          "epic": "Conversation",
+          "name": "LLM conversation engine",
+          "implementation": "Dialogue policy, state & slot filling, tool routing, response style for voice",
+          "deliverable": "Dialogue engine",
+          "priority": "Must",
+          "hours": 7.8,
+          "phase": "Core Build",
+          "baselineHours": 12,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-08"
+          ]
+        },
+        {
+          "id": "VA-10",
+          "epic": "Conversation",
+          "name": "Knowledge grounding (FAQ)",
+          "implementation": "Small Qdrant FAQ collection, retrieval in dialogue turn, answer constraints",
+          "deliverable": "Grounded FAQ answers",
+          "priority": "Should",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-09"
+          ]
+        },
+        {
+          "id": "VA-11",
+          "epic": "Tools",
+          "name": "Business tool integration",
+          "implementation": "2 API integrations (lookup + booking), confirmation prompts, error phrasing",
+          "deliverable": "Tool layer",
+          "priority": "Must",
+          "hours": 6.5,
+          "phase": "Core Build",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-09"
+          ]
+        },
+        {
+          "id": "VA-12",
+          "epic": "Realtime",
+          "name": "Barge-in & interruption handling",
+          "implementation": "Cancel TTS on speech start, context repair, overlap handling",
+          "deliverable": "Interruptible conversation",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-10",
+            "VA-11"
+          ]
+        },
+        {
+          "id": "VA-13",
+          "epic": "Realtime",
+          "name": "Latency optimisation",
+          "implementation": "Streaming overlap STT->LLM->TTS, first-sentence streaming, warm connections, caching",
+          "deliverable": "Latency report (< 1.5 s median)",
+          "priority": "Must",
+          "hours": 5.2,
+          "phase": "Core Build",
+          "baselineHours": 8,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-12"
+          ]
+        },
+        {
+          "id": "VA-14",
+          "epic": "Conversation",
+          "name": "Fallback & human transfer",
+          "implementation": "Low-confidence fallback, repeat/clarify policy, warm transfer with context",
+          "deliverable": "Escalation flow",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-13"
+          ]
+        },
+        {
+          "id": "VA-15",
+          "epic": "Data",
+          "name": "Call logging, transcripts & recordings",
+          "implementation": "Transcript persistence, recording storage, retention policy",
+          "deliverable": "Call records",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Integration & QA",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-14"
+          ]
+        },
+        {
+          "id": "VA-16",
+          "epic": "Observability",
+          "name": "Call analytics & monitoring dashboard",
+          "implementation": "Next.js dashboard: volume, containment, latency, transcripts, alerts",
+          "deliverable": "Monitoring dashboard",
+          "priority": "Must",
+          "hours": 5.07,
+          "phase": "Integration & QA",
+          "baselineHours": 12,
+          "aiEligible": true,
+          "reuse": "Component",
+          "dependsOn": [
+            "VA-14"
+          ]
+        },
+        {
+          "id": "VA-17",
+          "epic": "Security",
+          "name": "Authentication & PII redaction",
+          "implementation": "Dashboard SSO, PII masking in transcripts and logs, webhook signature checks",
+          "deliverable": "Security controls",
+          "priority": "Must",
+          "hours": 2.34,
+          "phase": "Integration & QA",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "VA-15"
+          ]
+        },
+        {
+          "id": "VA-18",
+          "epic": "QA",
+          "name": "Conversation test suite",
+          "implementation": "50 scripted calls, WER measurement, task-success scoring, regression harness",
+          "deliverable": "Test report",
+          "priority": "Must",
+          "hours": 6.5,
+          "phase": "Integration & QA",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-16",
+            "VA-17"
+          ]
+        },
+        {
+          "id": "VA-19",
+          "epic": "QA",
+          "name": "Load & concurrency test",
+          "implementation": "Simulated concurrent calls, CPU/latency profiling",
+          "deliverable": "Load test report",
+          "priority": "Should",
+          "hours": 3.25,
+          "phase": "Integration & QA",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-18"
+          ]
+        },
+        {
+          "id": "VA-20",
+          "epic": "DevOps",
+          "name": "CI/CD & staging deployment",
+          "implementation": "GitHub Actions, staging line, secrets, health checks",
+          "deliverable": "Staging voice line",
+          "priority": "Must",
+          "hours": 1.95,
+          "phase": "Deployment & Handover",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "VA-19"
+          ]
+        },
+        {
+          "id": "VA-21",
+          "epic": "QA",
+          "name": "UAT / pilot call support",
+          "implementation": "Pilot with internal callers, call review sessions (client testing time)",
+          "deliverable": "Pilot sign-off",
+          "priority": "Must",
+          "hours": 8,
+          "phase": "Integration & QA",
+          "baselineHours": 8,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-20"
+          ]
+        },
+        {
+          "id": "VA-22",
+          "epic": "QA",
+          "name": "Bug fixing & voice tuning",
+          "implementation": "Fix pilot issues, prompt and SSML tuning, endpointing tweaks",
+          "deliverable": "Resolved defect log",
+          "priority": "Must",
+          "hours": 6.5,
+          "phase": "Integration & QA",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-20"
+          ]
+        },
+        {
+          "id": "VA-23",
+          "epic": "DevOps",
+          "name": "Production deployment",
+          "implementation": "Production line cut-over, alerting, backups, go-live monitoring",
+          "deliverable": "Production release",
+          "priority": "Must",
+          "hours": 1.17,
+          "phase": "Deployment & Handover",
+          "baselineHours": 3,
+          "aiEligible": true,
+          "reuse": "Template",
+          "dependsOn": [
+            "VA-22",
+            "VA-21"
+          ]
+        },
+        {
+          "id": "VA-24",
+          "epic": "Handover",
+          "name": "Documentation & handover",
+          "implementation": "Runbook, conversation design updates, intent maintenance guide, KT",
+          "deliverable": "Handover pack",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Deployment & Handover",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": [
+            "VA-23"
+          ]
+        }
+      ],
+      "schedule": [
+        {
+          "id": "VA-01",
+          "allocation": 1,
+          "start": 0,
+          "duration": 2,
+          "finish": 2
+        },
+        {
+          "id": "VA-02",
+          "allocation": 1,
+          "start": 2,
+          "duration": 1.5,
+          "finish": 3.5
+        },
+        {
+          "id": "VA-03",
+          "allocation": 1,
+          "start": 3.5,
+          "duration": 1,
+          "finish": 4.5
+        },
+        {
+          "id": "VA-04",
+          "allocation": 1,
+          "start": 4.5,
+          "duration": 2,
+          "finish": 6.5
+        },
+        {
+          "id": "VA-05",
+          "allocation": 1,
+          "start": 6.5,
+          "duration": 1.5,
+          "finish": 8
+        },
+        {
+          "id": "VA-06",
+          "allocation": 1,
+          "start": 8,
+          "duration": 1.5,
+          "finish": 9.5
+        },
+        {
+          "id": "VA-07",
+          "allocation": 1,
+          "start": 9.5,
+          "duration": 1,
+          "finish": 10.5
+        },
+        {
+          "id": "VA-08",
+          "allocation": 1,
+          "start": 10.5,
+          "duration": 1,
+          "finish": 11.5
+        },
+        {
+          "id": "VA-09",
+          "allocation": 1,
+          "start": 11.5,
+          "duration": 2,
+          "finish": 13.5
+        },
+        {
+          "id": "VA-10",
+          "allocation": 0.5,
+          "start": 13.5,
+          "duration": 2.5,
+          "finish": 16
+        },
+        {
+          "id": "VA-11",
+          "allocation": 0.5,
+          "start": 13.5,
+          "duration": 3.5,
+          "finish": 17
+        },
+        {
+          "id": "VA-12",
+          "allocation": 1,
+          "start": 17,
+          "duration": 1.5,
+          "finish": 18.5
+        },
+        {
+          "id": "VA-13",
+          "allocation": 1,
+          "start": 18.5,
+          "duration": 1.5,
+          "finish": 20
+        },
+        {
+          "id": "VA-14",
+          "allocation": 1,
+          "start": 20,
+          "duration": 1,
+          "finish": 21
+        },
+        {
+          "id": "VA-15",
+          "allocation": 0.5,
+          "start": 21,
+          "duration": 2,
+          "finish": 23
+        },
+        {
+          "id": "VA-16",
+          "allocation": 0.5,
+          "start": 21,
+          "duration": 2.5,
+          "finish": 23.5
+        },
+        {
+          "id": "VA-17",
+          "allocation": 0.5,
+          "start": 23,
+          "duration": 1.5,
+          "finish": 24.5
+        },
+        {
+          "id": "VA-18",
+          "allocation": 1,
+          "start": 24.5,
+          "duration": 2,
+          "finish": 26.5
+        },
+        {
+          "id": "VA-19",
+          "allocation": 1,
+          "start": 26.5,
+          "duration": 1,
+          "finish": 27.5
+        },
+        {
+          "id": "VA-20",
+          "allocation": 1,
+          "start": 27.5,
+          "duration": 0.5,
+          "finish": 28
+        },
+        {
+          "id": "VA-21",
+          "allocation": 0.5,
+          "start": 28,
+          "duration": 4,
+          "finish": 32
+        },
+        {
+          "id": "VA-22",
+          "allocation": 0.5,
+          "start": 28,
+          "duration": 3.5,
+          "finish": 31.5
+        },
+        {
+          "id": "VA-23",
+          "allocation": 1,
+          "start": 32,
+          "duration": 0.5,
+          "finish": 32.5
+        },
+        {
+          "id": "VA-24",
+          "allocation": 1,
+          "start": 32.5,
+          "duration": 1,
+          "finish": 33.5
+        }
+      ],
+      "milestones": [
+        {
+          "name": "Discovery complete",
+          "anchor": "VA-01",
+          "finish": 2
+        },
+        {
+          "name": "Architecture approved",
+          "anchor": "VA-02",
+          "finish": 3.5
+        },
+        {
+          "name": "Core implementation complete",
+          "anchor": "VA-14",
+          "finish": 21
+        },
+        {
+          "name": "Feature freeze",
+          "anchor": "VA-17",
+          "finish": 24.5
+        },
+        {
+          "name": "UAT",
+          "anchor": "VA-21",
+          "finish": 32
+        },
+        {
+          "name": "Production deployment",
+          "anchor": "VA-23",
+          "finish": 32.5
+        },
+        {
+          "name": "Final handover",
+          "anchor": "VA-24",
+          "finish": 33.5
+        }
+      ],
+      "calendarDays": 33.5,
+      "weeks": 5,
+      "infra": [
+        {
+          "type": "Required",
+          "category": "Compute",
+          "component": "Realtime media server",
+          "note": "Jakarta hosting reduces round-trip latency. Std: media server, dashboard, PostgreSQL, Redis and Qdrant FAQ share one LL 16.8 with CPU reservations for the media process.",
+          "provider": "Biznet Gio NEO Lite (Jakarta)",
+          "configuration": "4 vCPU / 8 GB (Lean); 8 vCPU / 16 GB consolidated host (Std); 8 vCPU / 16 GB (Prod)",
+          "purpose": "WebSocket audio, dialogue runtime",
+          "lean": 245000,
+          "standard": 410000,
+          "production": 410000
+        },
+        {
+          "type": "Required",
+          "category": "Compute",
+          "component": "Dashboard / API server",
+          "note": "Lean & Std: N/A, dashboard container shares the media host with lower CPU priority.",
+          "provider": "DigitalOcean / Biznet Gio",
+          "configuration": "Same host (Lean, Std); 4 vCPU / 8 GB (Prod)",
+          "purpose": "Analytics, admin API",
+          "lean": null,
+          "standard": null,
+          "production": 245000
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "PostgreSQL (transcripts, analytics)",
+          "note": "The small FAQ index lives in a Qdrant container on the media server (no separate cost).",
+          "provider": "Biznet Gio volume / DigitalOcean Managed",
+          "configuration": "Self-hosted container + 30 / 50 GB volume (Lean / Std); managed 2 GiB primary + standby (Prod)",
+          "purpose": "Call records and analytics",
+          "lean": 45000,
+          "standard": 75000,
+          "production": 1104000
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "Redis (session state)",
+          "note": "Lean: N/A, in-process session store. Std: N/A as separate cost, container on the consolidated host.",
+          "provider": "Self-hosted / DigitalOcean Managed",
+          "configuration": "None (Lean); container (Std); managed 1 GiB (Prod)",
+          "purpose": "Live call state",
+          "lean": null,
+          "standard": null,
+          "production": 276000
+        },
+        {
+          "type": "Required",
+          "category": "Storage",
+          "component": "Object storage (call recordings)",
+          "note": "~1 MB per call-minute (mono); 90-day retention.",
+          "provider": "DigitalOcean Spaces",
+          "configuration": "250 GB (Lean, Std); 500 GB (Prod)",
+          "purpose": "Recordings, exports",
+          "lean": 92000,
+          "standard": 92000,
+          "production": 184000
+        },
+        {
+          "type": "Required",
+          "category": "Storage",
+          "component": "Backup storage",
+          "note": "Daily DB dumps + volume snapshots.",
+          "provider": "Biznet Gio",
+          "configuration": "50 GB (Lean, Std); 100 GB (Prod) snapshot volume",
+          "purpose": "VM backups",
+          "lean": 75000,
+          "standard": 75000,
+          "production": 150000
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Domain & DNS",
+          "note": "Annual fee / 12.",
+          "provider": "Local registrar",
+          "configuration": "1 domain, annualised",
+          "purpose": "Dashboard and webhook URL",
+          "lean": 20833.33,
+          "standard": 20833.33,
+          "production": 20833.33
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "SSL / TLS certificate",
+          "note": "N/A in all scenarios: free automated certificates.",
+          "provider": "Let's Encrypt",
+          "configuration": "Let's Encrypt",
+          "purpose": "WSS / HTTPS",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Monitoring & alerting",
+          "note": "Latency alerts are critical for voice quality.",
+          "provider": "Grafana Cloud",
+          "configuration": "Standard (Lean, Std); production APM (Prod)",
+          "purpose": "Call failures, latency alerts",
+          "lean": 184000,
+          "standard": 184000,
+          "production": 736000
+        },
+        {
+          "type": "Optional",
+          "category": "Operations",
+          "component": "CI/CD & container registry",
+          "note": "Lean & Std: N/A, free GitHub Actions minutes + GHCR.",
+          "provider": "GitHub / DigitalOcean",
+          "configuration": "GitHub Actions + registry",
+          "purpose": "Build & deploy",
+          "lean": null,
+          "standard": null,
+          "production": 92000
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Network & bandwidth",
+          "note": "N/A in all scenarios: ~0.5 MB per call-minute fits within bundled transfer.",
+          "provider": "Provider bundle",
+          "configuration": "Included transfer",
+          "purpose": "Media egress",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Telephony",
+          "component": "Phone number rental",
+          "note": "Prod adds a failover / second line.",
+          "provider": "Twilio (Indonesia)",
+          "configuration": "1 local number (Lean, Std); 2 numbers (Prod)",
+          "purpose": "Inbound line",
+          "lean": 423200,
+          "standard": 423200,
+          "production": 846400
+        },
+        {
+          "type": "Usage-based",
+          "category": "Telephony",
+          "component": "Inbound call minutes",
+          "note": "Call minutes.",
+          "provider": "Twilio (Indonesia)",
+          "configuration": "Local number, per minute",
+          "purpose": "Carrier minutes",
+          "lean": 563040,
+          "standard": 2815200,
+          "production": 8445600
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "Speech-to-text",
+          "note": "Billed per streamed audio minute.",
+          "provider": "Deepgram API",
+          "configuration": "Deepgram Nova-3 streaming (multilingual)",
+          "purpose": "Caller transcription",
+          "lean": 169280,
+          "standard": 846400,
+          "production": 2539200
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "Text-to-speech",
+          "note": "Characters spoken by the agent.",
+          "provider": "ElevenLabs API",
+          "configuration": "ElevenLabs Flash / Turbo",
+          "purpose": "Agent voice",
+          "lean": 349600,
+          "standard": 1748000,
+          "production": 5244000
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "LLM API (dialogue + tools)",
+          "note": "Turns per minute x tokens. Luna runs at low reasoning effort here because high effort adds seconds of latency per turn.",
+          "provider": "OpenAI API",
+          "configuration": "GPT-6 Luna, reasoning effort low",
+          "purpose": "Dialogue turns",
+          "lean": 50000,
+          "standard": 99820,
+          "production": 299460
+        },
+        {
+          "type": "Usage-based",
+          "category": "AI Services",
+          "component": "Embedding API (FAQ grounding)",
+          "note": "Lean: N/A, FAQ grounding is a Should-have and disabled in Lean.",
+          "provider": "Jina AI API",
+          "configuration": "Jina embeddings",
+          "purpose": "FAQ retrieval",
+          "lean": null,
+          "standard": 25000,
+          "production": 25000
+        }
+      ],
+      "setup": [
+        {
+          "item": "Build-period hosting (staging environment)",
+          "basis": "Calendar weeks / weeks per month x Lean monthly infrastructure",
+          "lean": 1903086.99,
+          "standard": 1903086.99,
+          "production": 1903086.99
+        },
+        {
+          "item": "AI API usage during development & evaluation",
+          "basis": "Planned months x Standard monthly AI API budget (prompt tuning, evaluation runs, test traffic)",
+          "lean": 1359610,
+          "standard": 1359610,
+          "production": 1359610
+        },
+        {
+          "item": "Number provisioning & regulatory allowance",
+          "basis": "One-time allowance for number regulatory bundle and provisioning.",
+          "lean": 750000,
+          "standard": 750000,
+          "production": 750000
+        },
+        {
+          "item": "Pre-production load & security test environment",
+          "basis": "Production only: Planned months x Production monthly infrastructure. N/A for Lean and Standard (tests run on staging).",
+          "lean": null,
+          "standard": null,
+          "production": 3127458.33
+        }
+      ],
+      "maintenance": {
+        "lean": "Standard",
+        "standard": "Standard",
+        "production": "Extended"
+      },
+      "payments": [
+        {
+          "name": "Initial payment",
+          "trigger": "Contract signature / kickoff",
+          "week": "W1",
+          "share": 0.3
+        },
+        {
+          "name": "Development milestone",
+          "trigger": "Core implementation complete and UAT started",
+          "week": "W5",
+          "share": 0.4
+        },
+        {
+          "name": "Final delivery",
+          "trigger": "Final acceptance, production deployment and handover",
+          "week": "W5",
+          "share": 0.3
+        }
+      ],
+      "assumptions": [
+        "One inbound line, three intents and two backend integrations. Each additional intent typically adds 6 to 10 hours including tests.",
+        "Telephony regulatory registration, number porting and carrier contracts are the client's responsibility.",
+        "STT accuracy depends on line quality and accents; WER target measured on the agreed test set only.",
+        "Telephony, speech and LLM usage are pass-through costs billed on actual minutes and characters.",
+        "Outbound campaigns, voice cloning and additional languages are out of scope.",
+        "AI-assisted estimate assumes the client provides and pays for an AI coding subscription (e.g. Claude Max) for the engineer for the whole project. Without it, the manual baseline hours apply and price and timeline increase accordingly.",
+        "Delivery capacity is capped at the maximum freelance hours per week (30 h, scheduled across 7 days including weekends).",
+        "Estimates assume timely client feedback (<= 2 business days), access to environments and credentials, and representative test data.",
+        "Third-party prices exclude PPN / VAT and are planning estimates; confirm before contract.",
+        "Scope changes after Architecture approved are handled through change requests at the hourly rate."
+      ]
+    }
+  ]
+}

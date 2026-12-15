@@ -1,4 +1,5 @@
 import { getContent, getPod, getPost, getTimelineEntry } from "@/content/load";
+import { getPricing } from "@/content/pricing";
 import { LOCALES, type Locale } from "@/content/schema";
 import type { RouteEntry } from "@/lib/did-you-mean";
 import { allPagePaths } from "@/lib/routes";
@@ -27,6 +28,7 @@ function titleOf(path: string, locale: Locale): string {
   const [, section, slug] = path.split("/");
   if (section === "labs") return getPod(slug)?.title[locale] ?? path;
   if (section === "blog") return getPost(slug)?.title[locale] ?? path;
+  if (section === "pricing") return getPricing().offerings.find((o) => o.id === slug)?.title[locale] ?? path;
   if (section === "journey") {
     const entry = getTimelineEntry(slug);
     return entry ? `${entry.role[locale]} · ${entry.org}` : path;

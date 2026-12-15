@@ -34,5 +34,6 @@ export function staticRoutes(locale: string): string[] {
     `/${locale}/build`,
     `/${locale}/security`,
     `/${locale}/pricing`,
+    `/${locale}/pricing/rag-chatbot-poc`,
   ];
 }

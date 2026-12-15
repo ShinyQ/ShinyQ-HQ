@@ -4,6 +4,7 @@ import sitemap from "@/app/sitemap";
 import { Analytics } from "@/components/Analytics";
 import { frontmatterUpdated, getPostSource } from "@/content/blog";
 import { getContent } from "@/content/load";
+import { getPricing } from "@/content/pricing";
 import { LOCALES } from "@/content/schema";
 import {
   PERSON_ID,
@@ -106,7 +107,7 @@ describe("sitemap and robots", () => {
     expect(paths).toContain("/build");
     expect(paths).toContain("/security");
     expect(paths).toContain("/pricing");
-    expect(paths).toHaveLength(10 + floors.careerArchive.entries.length + floors.labs.pods.length + hostedPosts.length);
+    expect(paths).toHaveLength(10 + getPricing().offerings.length + floors.careerArchive.entries.length + floors.labs.pods.length + hostedPosts.length);
     expect(new Set(paths).size).toBe(paths.length);
     expect(paths.some((p) => floors.library.posts.some((post) => post.url && p === `/blog/${post.slug}`))).toBe(false);
   });

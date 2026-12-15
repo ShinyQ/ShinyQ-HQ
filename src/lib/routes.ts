@@ -7,6 +7,7 @@ import { getBuildFacts } from "@/content/build-story";
 import { stampedDate } from "@/content/lastmod";
 import { getContent, getDynamicFacts, getTimeline } from "@/content/load";
 import { LOCALES } from "@/content/locales";
+import { getPricing } from "@/content/pricing";
 import type { Locale } from "@/content/schema";
 
 export const STATIC_PATHS = ["/", "/quick", "/journey", "/labs", "/library", "/contact", "/cv", "/build", "/security", "/pricing"] as const;
@@ -18,6 +19,7 @@ export function allPagePaths(): string[] {
     ...floors.careerArchive.entries.map((e) => `/journey/${e.slug}`),
     ...floors.labs.pods.map((p) => `/labs/${p.slug}`),
     ...floors.library.posts.filter((p) => !p.url).map((p) => `/blog/${p.slug}`),
+    ...getPricing().offerings.map((o) => `/pricing/${o.id}`),
   ];
 }
 

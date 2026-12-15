@@ -1,5 +1,5 @@
 {
-  "$comment": "Example pricing page (/[locale]/pricing; owner decision 2026-12-15). Money lives only as numbers here; src/content/pricing.ts computes and formats every price at build time. Update: edit the rates or an offering's hours, weeks or monthly figures. hours and weeks come from the owner's private financial model (Executive Dashboard); monthly.atCostUsd is the Lean scenario's infrastructure plus AI APIs, converted at fxIdrPerUsd.",
+  "$comment": "Example pricing page (/[locale]/pricing; owner decision 2026-12-15). Page copy and public rates. Hours, schedules and at-cost figures per offering come from content/generated/pricing-offerings.json (bun run pricing:sync <workbook.xlsx>); src/content/pricing.ts computes every price at build time. Offering ids are the sync slugs.",
   "title": { "en": "Example Pricing", "id": "Contoh Harga" },
   "published": "2026-12-15",
   "lead": {
@@ -56,10 +56,7 @@
       "bestFor": {
         "en": "Validating GenAI value on your own documents before committing budget.",
         "id": "Menguji nilai GenAI pada dokumen sendiri sebelum menyiapkan anggaran."
-      },
-      "hours": 43.27,
-      "weeks": 3,
-      "monthly": { "atCostUsd": 23, "maintenanceHours": 4 }
+      }
     },
     {
       "id": "enterprise-rag-mvp",
@@ -71,10 +68,7 @@
       "bestFor": {
         "en": "Organisations rolling out a secure internal knowledge assistant.",
         "id": "Organisasi yang meluncurkan asisten pengetahuan internal yang aman."
-      },
-      "hours": 165.47,
-      "weeks": 7,
-      "monthly": { "atCostUsd": 51, "maintenanceHours": 4 }
+      }
     },
     {
       "id": "multi-agent-workflow",
@@ -86,10 +80,7 @@
       "bestFor": {
         "en": "Automating multi-step back-office processes with human control points.",
         "id": "Mengotomasi proses back-office multi-langkah dengan titik kontrol manusia."
-      },
-      "hours": 107.795,
-      "weeks": 5,
-      "monthly": { "atCostUsd": 41, "maintenanceHours": 4 }
+      }
     },
     {
       "id": "document-processing",
@@ -101,10 +92,7 @@
       "bestFor": {
         "en": "Replacing manual data entry from invoices, forms and contracts.",
         "id": "Menggantikan input data manual dari invoice, formulir, dan kontrak."
-      },
-      "hours": 103.8625,
-      "weeks": 5,
-      "monthly": { "atCostUsd": 45, "maintenanceHours": 4 }
+      }
     },
     {
       "id": "voice-agent",
@@ -116,10 +104,7 @@
       "bestFor": {
         "en": "Contact centres automating repetitive inbound calls.",
         "id": "Contact center yang mengotomasi panggilan masuk yang berulang."
-      },
-      "hours": 118.05,
-      "weeks": 5,
-      "monthly": { "atCostUsd": 120, "maintenanceHours": 8 }
+      }
     }
   ],
   "excludes": [

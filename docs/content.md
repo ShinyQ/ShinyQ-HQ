@@ -128,11 +128,13 @@ The Security in Practice page (`/{locale}/security`) renders `content/security.j
 
 ## Example pricing
 
-The Example Pricing page (`/{locale}/pricing`) renders `content/pricing.json` (`PricingPageSchema`, `src/content/pricing.ts`; owner decision 2026-12-15).
+The Example Pricing pages (`/{locale}/pricing` and one page per offering at `/{locale}/pricing/{offering}`; owner decision 2026-12-15) render three files through `src/content/pricing.ts`:
 
-- Money is stored only as numbers (`rates.usd`, `rates.idr`, each offering's `hours`, `weeks` and `monthly`); `src/content/pricing.ts` computes "build from" (hours x rate x (1 + contingency)) and "running from" (`monthly.atCostUsd`, converted at `fxIdrPerUsd` for IDR, plus `maintenanceHours` x rate) and formats them. Never write an amount into a text field: the public-copy money lint still applies to every string.
-- To update: change a rate, or an offering's hours, weeks or monthly figures, from the owner's private financial model (Executive Dashboard; running cost from the Lean scenario's infrastructure plus AI APIs). The private negotiated and list rates never go in (`tests/content/pricing.test.ts`).
-- Only `/pricing` imports the data; Ask's pack does not read it, so prices never reach Ask, share cards or other pages.
+- `content/pricing.json` (`PricingPageSchema`): page copy, the public rates (`rates.usd`, `rates.idr`, set per currency, never converted), contingency, payment split, warranty, the planning FX rate for at-cost items, and each offering's title, summary and audience. Its offering ids are the sync slugs.
+- `content/generated/pricing-offerings.json` (`PricingOfferingsSchema` in `src/content/pricing-data.ts`): written by `bun run pricing:sync <path to the owner's financial model .xlsx>` (`scripts/pricing-sync.ts`, a minimal reader in `scripts/xlsx-read.ts`). It keeps hours, features, epics, phases, the schedule and milestones, savings, infrastructure and AI lines per scenario (IDR at cost), setup items, maintenance packages, payments and assumptions, in English. It never reads the Rate Card, the quote calculator or source columns, drops every amount derived from the private rate, rewrites workbook-only wording and refuses to write when a string trips the money lint, a company prefix, a workbook reference or the private rates.
+- `content/pricing-id.json`: Indonesian for every shown model string, keyed by the English text. The sync lists missing keys; `tests/content/pricing.test.ts` fails on a missing or orphaned one. Technical specs, providers and configurations stay as written.
+
+Workflow after editing the workbook: run the sync, translate what it lists, run `bun run verify:quick`. Prices are computed at build time (feature hours x rate; build price adds the contingency; running cost = infrastructure and AI at cost + maintenance hours x rate; N-month totals = build + setup + N x (infrastructure + AI) + months after the warranty x maintenance). A test feeds the workbook's own rate and checks the totals match it. Only the pricing pages render amounts; Ask's pack never reads these files.
 
 ## Perspectives
 
