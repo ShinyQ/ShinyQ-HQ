@@ -232,7 +232,7 @@ export function breadcrumbJsonLd(crumbs: { name: string; path: string }[], local
   };
 }
 
-type Section = "quick" | "journey" | "labs" | "library" | "contact" | "cv" | "build" | "security";
+type Section = "quick" | "journey" | "labs" | "library" | "contact" | "cv" | "build" | "security" | "pricing";
 
 /** Structured data a page adds to the layout's Person and WebSite: its breadcrumb, plus the pod or post itself. */
 export function pageJsonLd(locale: Locale, path: string): JsonLdObject[] {

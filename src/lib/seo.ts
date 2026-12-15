@@ -146,6 +146,7 @@ const SECTION_PAGES: Record<string, OgPage> = {
   "/cv": "cv",
   "/build": "build",
   "/security": "security",
+  "/pricing": "pricing",
 };
 
 /** "Kurniadi Ahmad Wijaya" -> "Kurniadi": the short attribution in search titles. */

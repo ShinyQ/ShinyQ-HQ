@@ -425,6 +425,7 @@ const ALSO_RULES: Rule[] = [
     specs: ["guides", "guides-vault"],
   },
   // The other PDF readers on the shared reader: the CV (pageview, csp, the RF kiosk in library-roof) and the paper reader (library-roof).
+  { test: /^src\/components\/pricing\/|^src\/content\/pricing\.ts$|^content\/pricing\.json$|^src\/app\/\[locale\]\/pricing\/page\.tsx$/, specs: ["pageview", "static-routes", "csp"] },
   { test: /^src\/components\/(pdf-reader|cv|paper)\/|^src\/lib\/page-images\.ts$|^src\/app\/\[locale\]\/cv\/page\.tsx$/, specs: ["pageview", "csp", "library-roof"] },
   // The L4 Study Vault (e2e/guides-vault.spec.ts): its layout and scene, the book targets and the hq:hud command they send.
   {

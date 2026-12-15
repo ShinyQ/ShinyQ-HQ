@@ -7,6 +7,7 @@ How the site's content is stored, checked and published. The authoritative rules
 - [Dataset and posts](#dataset-and-posts)
 - [Build story](#build-story)
 - [Security page](#security-page)
+- [Example pricing](#example-pricing)
 - [Perspectives](#perspectives)
 - [Titles and ordering](#titles-and-ordering)
 - [Project galleries and live sites](#project-galleries-and-live-sites)
@@ -124,6 +125,14 @@ The Security in Practice page (`/{locale}/security`) renders `content/security.j
 - Public-safe facts only: never a client, service, host, resource or repository name, never code or a secret, and incidents dated by month (`YYYY-MM`). Numbers come from the owner's git history and IaC and are re-checked against the commit that recorded them before they go in.
 - `ai.results[].pod` and `products.items[].pod` name case studies, `background.awards` names `awards` ids; `bun run validate:content` and the build fail on an unknown one. The keyless diagram has at most 12 nodes.
 - The Ask `security` chunk is built from it: after an edit run `bun scripts/ask-embed.ts --cli` and commit the cache.
+
+## Example pricing
+
+The Example Pricing page (`/{locale}/pricing`) renders `content/pricing.json` (`PricingPageSchema`, `src/content/pricing.ts`; owner decision 2026-12-15).
+
+- Money is stored only as numbers (`rates.usd`, `rates.idr`, each offering's `hours`, `weeks` and `monthly`); `src/content/pricing.ts` computes "build from" (hours x rate x (1 + contingency)) and "running from" (`monthly.atCostUsd`, converted at `fxIdrPerUsd` for IDR, plus `maintenanceHours` x rate) and formats them. Never write an amount into a text field: the public-copy money lint still applies to every string.
+- To update: change a rate, or an offering's hours, weeks or monthly figures, from the owner's private financial model (Executive Dashboard; running cost from the Lean scenario's infrastructure plus AI APIs). The private negotiated and list rates never go in (`tests/content/pricing.test.ts`).
+- Only `/pricing` imports the data; Ask's pack does not read it, so prices never reach Ask, share cards or other pages.
 
 ## Perspectives
 

@@ -277,6 +277,7 @@ export const LIGHTHOUSE_PAGES: Readonly<Record<string, string>> = {
   "/en/cv": "src/app/[locale]/cv/page.tsx",
   "/en/build": "src/app/[locale]/build/page.tsx",
   "/en/security": "src/app/[locale]/security/page.tsx",
+  "/en/pricing": "src/app/[locale]/pricing/page.tsx",
 };
 
 const SPEC_FILE = /^e2e\/[^/]+\.spec\.ts$/;

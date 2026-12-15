@@ -22,7 +22,7 @@ export type { OgTarget };
 const MESSAGES = { en, id } as const;
 
 /** The floor each section page lives on in 3D: its eyebrow and accent. */
-export const PAGE_FLOOR: Record<OgPage, PublicFloor> = { quick: "L1", journey: "L2", labs: "L3", library: "L4", contact: "RF", cv: "RF", build: "L1", security: "L3" };
+export const PAGE_FLOOR: Record<OgPage, PublicFloor> = { quick: "L1", journey: "L2", labs: "L3", library: "L4", contact: "RF", cv: "RF", build: "L1", security: "L3", pricing: "RF" };
 
 export function allOgTargets(): OgTarget[] {
   const { floors } = getContent();

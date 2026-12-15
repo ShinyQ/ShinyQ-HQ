@@ -18,6 +18,7 @@ const STATIC_TITLE: Record<string, (locale: Locale) => string> = {
   "/cv": (l) => NAV[l].cv,
   "/build": (l) => NAV[l].build,
   "/security": (l) => NAV[l].security,
+  "/pricing": (l) => NAV[l].pricing,
 };
 
 function titleOf(path: string, locale: Locale): string {

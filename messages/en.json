@@ -8,7 +8,8 @@
     "contact": "Contact",
     "cv": "CV",
     "build": "How this site was built",
-    "security": "Security"
+    "security": "Security",
+    "pricing": "Example pricing"
   },
   "nav": {
     "label": "Main navigation",
@@ -21,6 +22,7 @@
     "cv": "CV",
     "build": "How this site was built",
     "security": "Security",
+    "pricing": "Example pricing",
     "language": "Language",
     "skip": "Skip to content",
     "work": "Work",
@@ -223,6 +225,29 @@
     "keyResults": "Key results",
     "readCase": "Read the case study",
     "source": "Source code on GitHub"
+  },
+  "pricing": {
+    "offeringsTitle": "Example Offerings",
+    "currency": "Currency",
+    "rateFrom": "Rate from",
+    "perHour": " / hour",
+    "perMonth": " / month",
+    "contingency": "Contingency",
+    "payments": "Payments",
+    "warranty": "Warranty",
+    "days": "{count} days",
+    "colOffering": "Example offering",
+    "colEffort": "Effort",
+    "colWeeks": "Timeline",
+    "colBuild": "Build from",
+    "colRunning": "Running from",
+    "hours": "{count} h",
+    "weeks": "{count, plural, one {# week} other {# weeks}}",
+    "bestFor": "Best for:",
+    "methodTitle": "How the Price Is Built",
+    "excludedTitle": "Not Included",
+    "quoteNote": "Every project gets its own quote from a feature breakdown. Prices exclude tax.",
+    "cta": "Discuss a project"
   },
   "journey": {
     "title": "Career journey: 2019 to 2026",
@@ -1130,6 +1155,8 @@
     "buildDescription": "How {name} builds ShinyQ HQ with AI coding agents: written specs and plans, small pull requests and automated gates on every merge.",
     "securityTitle": "Application and AI security by {name}",
     "securityDescription": "How {name} secures software and AI apps: keyless Azure, least privilege, LLM defenses and CI security gates.",
+    "pricingTitle": "Example pricing for AI engineering by {name}",
+    "pricingDescription": "How {name} prices freelance AI engineering: hours from a feature breakdown, one hourly rate and 10% contingency, in USD or IDR.",
     "podTitle": "{title} by {name}",
     "postTitle": "{title} by {name}",
     "feedTitle": "Articles by {name}",
@@ -1193,6 +1220,11 @@
       "security": {
         "1": "With measured before and after results.",
         "2": "With measured results."
+      },
+      "pricing": {
+        "1": "With example offerings, timelines and running costs.",
+        "2": "With example offerings and running costs.",
+        "3": "With example offerings."
       }
     },
     "og": {
@@ -1232,6 +1264,11 @@
           "title": "Application and AI security",
           "subtitle": "Keyless Azure, LLM defenses and CI gates, with measured results",
           "eyebrow": "Security"
+        },
+        "pricing": {
+          "title": "Example pricing",
+          "subtitle": "Hours, one rate and 10% contingency, in USD or IDR",
+          "eyebrow": "Pricing"
         }
       }
     }

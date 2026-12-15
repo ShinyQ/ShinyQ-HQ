@@ -160,6 +160,7 @@ Phones (Corners phone layout with touch) drive with a floating stick (spec 2026-
 | `hq:hints` | `off` hides the hint bubbles |
 | `hq:recent` | recent rooms on the static tier |
 | `hq:floor-intro` | JSON list of floors whose first-visit Rover line was spoken or skipped; a legacy `hq:walk-prompt` list still counts as seen and is never written, stale `hq:walk:<id>` keys are ignored |
+| `hq:currency` | `usd` or `idr`: the currency chosen on the pricing page (`CurrencySwitch`) |
 | `hq:view` | the remembered "Default HQ view" preference (`page` or `3d`), written by Classic site, Back to 3D and the settings entry; decides new tabs and visits, see [page-view.md](page-view.md#shareable-links) |
 | `hq:stats-optout` | retired: the visit client removes a stale key on start and nothing reads it, see [Public visit stats](stats.md#skips) |
 | `hq:sound` | master mute, `"off"` mutes (a missing key is on), see [Audio](ci-and-deploy.md#audio) |

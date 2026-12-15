@@ -202,6 +202,7 @@ All routes are locale-prefixed (`/en/...`, `/id/...`). `/` redirects by the reme
 | `/{locale}/contact` | About, contact, "How I run AI in production", visit stats, CV, certifications | RF roof deck |
 | `/{locale}/build` | How this site was built: blueprint, build rounds, AI agent workflow, quality gates, measured numbers | |
 | `/{locale}/security` | Security in Practice: measured results, keyless Azure, LLM defenses, incidents, CI gates | |
+| `/{locale}/pricing` | Example Pricing: how freelance AI work is priced, five example offerings in USD or IDR | |
 | `/{locale}/cv` | CV cover with View CV and Download | View CV and every CV button open the shared PDF reader |
 | `/api/ask` | Ask the HQ: `GET` status, `POST` question, SSE answer | |
 | `/api/stats` | Public visit stats snapshot, refreshed every hour, today's visits live (200 or 204) | |

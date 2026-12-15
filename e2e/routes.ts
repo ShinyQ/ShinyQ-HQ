@@ -33,5 +33,6 @@ export function staticRoutes(locale: string): string[] {
     `/${locale}/cv`,
     `/${locale}/build`,
     `/${locale}/security`,
+    `/${locale}/pricing`,
   ];
 }
