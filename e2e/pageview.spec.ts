@@ -13,6 +13,7 @@ import { perspectiveFingerprints } from "../src/content/perspectives";
 import { PerspectivesFileSchema, STORY_SLUGS } from "../src/content/schema";
 import { scanBuildOutput } from "../src/content/safety";
 import { headlineResults } from "../src/content/selectors";
+import { estimatorMatrix, getOffering, getPricing, getPricingData } from "../src/content/pricing";
 
 /** Every Page View template, on the static tier so the HTML page is what renders. */
 const TEMPLATES = [
@@ -175,13 +176,16 @@ test("the pricing page: locale picks the currency, the switch flips every amount
   const idr = (scope: Locator) => scope.locator('[data-cur="idr"]');
   const section = page.locator("#pricing");
   await openPage(page, staticTier("/en/pricing"));
-  await expect(page.locator("h1")).toHaveText("Example Pricing");
+  await expect(page.locator("h1")).toHaveText("Pricing");
+  await expect(page.getByRole("navigation", { name: en.nav.label }).getByRole("link", { name: en.nav.pricing })).toHaveAttribute("aria-current", "page");
   await expect(section).toHaveAttribute("data-currency", "usd");
-  await expect(usd(section).first()).toHaveText("$30 / hour");
+  await expect(usd(page.getByTestId("pricing-rate")).first()).toHaveText("$30");
   await expect(idr(section).first()).toBeHidden();
-  const rows = section.locator("section[aria-labelledby=offerings-title] li details");
+  const rows = page.getByTestId("offering-cards").locator("li[id]");
   await expect(rows).toHaveCount(5);
   await expect(usd(rows.first()).first()).toHaveText("$1.4K");
+  await expect(rows.first().getByRole("link")).toHaveAttribute("href", "/en/pricing/rag-chatbot-poc");
+  await expect(page.getByTestId("custom-scope").getByRole("link")).toHaveAttribute("href", "/en/contact");
 
   await page.getByRole("group", { name: en.pricing.currency }).getByRole("button", { name: "IDR" }).click();
   await expect(section).toHaveAttribute("data-currency", "idr");
@@ -190,7 +194,6 @@ test("the pricing page: locale picks the currency, the switch flips every amount
   await page.reload();
   await expect(section).toHaveAttribute("data-currency", "idr");
 
-  await rows.first().locator("summary").click();
   await expect(rows.first().getByText(en.pricing.bestFor)).toBeVisible();
   await expect(page.locator("#excluded").getByRole("link", { name: en.pricing.cta })).toHaveAttribute("href", "/en/contact");
 
@@ -198,17 +201,29 @@ test("the pricing page: locale picks the currency, the switch flips every amount
   const plain = await noScript.newPage();
   await plain.goto(staticTier("/id/pricing"));
   await expect(plain.locator("#pricing")).toHaveAttribute("data-currency", "idr");
-  await expect(idr(plain.locator("#pricing")).first()).toHaveText(/^Rp\s300\.000 \/ jam$/);
+  await expect(idr(plain.getByTestId("pricing-rate")).first()).toHaveText(/^Rp\s300\.000$/);
   await expect(usd(plain.locator("#pricing")).first()).toBeHidden();
   await noScript.close();
 });
 
-test("a pricing detail page: key numbers, the brief, epics that open to priced features, scenarios and totals, in both currencies", async ({ page }) => {
+test("a pricing detail page: the estimator, key numbers, the brief, epics that open to priced features, scenarios, totals and proof, in both currencies", async ({ page }) => {
   const scope = page.locator("#pricing");
   await openPage(page, staticTier("/en/pricing/enterprise-rag-mvp"));
   await expect(page.locator("h1")).toHaveText("Enterprise Knowledge Assistant MVP");
-  await expect(page.getByRole("link", { name: "Example Pricing" }).first()).toHaveAttribute("href", "/en/pricing");
-  for (const id of ["brief", "features", "schedule", "running", "totals", "payments", "assumptions"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
+  await expect(page.getByRole("link", { name: en.pricing.back }).first()).toHaveAttribute("href", "/en/pricing");
+  for (const id of ["brief", "features", "schedule", "running", "totals", "payments", "proof", "assumptions"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
+  await expect(page.getByTestId("built-before").getByRole("link").first()).toHaveAttribute("href", "/en/labs/bank-genai-governance");
+
+  // The estimator only picks a combination the server computed: Standard for 6 months first, then Production for 12.
+  const cells = estimatorMatrix(getPricing(), getPricingData(), getOffering("enterprise-rag-mvp")!, "en").cells;
+  const estimator = page.getByTestId("estimator");
+  const total = estimator.getByTestId("estimator-total");
+  await expect(total.locator("span").first()).toHaveText(cells["Should|standard|6"].usd.total);
+  await estimator.getByText(en.pricing.production, { exact: true }).click();
+  await estimator.getByText(en.pricing.months.replace("{count}", "12"), { exact: true }).click();
+  await expect(total.locator("span").first()).toHaveText(cells["Should|production|12"].usd.total);
+  await estimator.getByText(en.pricing.scopeMust, { exact: true }).click();
+  await expect(total.locator("span").first()).toHaveText(cells["Must|production|12"].usd.total);
   const epic = page.locator("#features li details").first();
   await expect(epic.locator("tbody tr").first()).toBeHidden();
   await epic.locator("summary").click();
@@ -220,7 +235,20 @@ test("a pricing detail page: key numbers, the brief, epics that open to priced f
   await expect(scope).toHaveAttribute("data-currency", "idr");
   await expect(firstTotal.locator('[data-cur="idr"]')).toBeVisible();
   await expect(firstTotal.locator('[data-cur="usd"]')).toBeHidden();
+  await expect(total.locator("span").nth(1)).toHaveText(cells["Must|production|12"].idr.total);
+  await expect(total.locator("span").first()).toBeHidden();
   await expectNoSeriousViolations(page);
+});
+
+test("pricing entry points: the About card, the Quick view line and a case study's similar-scope link", async ({ page }) => {
+  await openPage(page, staticTier("/en/contact"));
+  await expect(page.getByTestId("pricing-teaser").getByRole("link")).toHaveAttribute("href", "/en/pricing");
+  await expect(page.getByTestId("pricing-teaser")).toContainText("$30");
+  await openPage(page, staticTier("/id/quick"));
+  await expect(page.getByTestId("quick-pricing")).toHaveAttribute("href", "/id/pricing");
+  await expect(page.getByTestId("quick-pricing")).toContainText("Rp");
+  await openPage(page, staticTier("/en/labs/voice-ai-contact-center"));
+  await expect(page.getByTestId("similar-scope")).toHaveAttribute("href", "/en/pricing/voice-agent");
 });
 
 test("the security page: impact first, sections by id, a working table of contents, the diagram and case study links", async ({ page }) => {

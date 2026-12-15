@@ -16,6 +16,9 @@ export const PRIMARY_NAV = [
   { href: "/contact", key: "about", floor: "RF" },
 ] as const;
 
+/** Pages that are not floors (owner decision 2026-12-16): after the floors, behind a hairline, without a floor code. */
+export const SECONDARY_NAV = [{ href: "/pricing", key: "pricing", accent: "cyan" }] as const;
+
 export async function SiteHeader({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "nav" });
   const tm = await getTranslations({ locale, namespace: "meta" });
@@ -46,6 +49,13 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
                 </NavLink>
               </li>
             ))}
+            {SECONDARY_NAV.map((item) => (
+              <li key={item.key} className="ml-2 flex items-center border-l border-line pl-2">
+                <NavLink href={item.href} accent={item.accent}>
+                  {t(item.key)}
+                </NavLink>
+              </li>
+            ))}
           </ul>
         </nav>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -54,10 +64,17 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
         </div>
       </div>
       <nav aria-label={t("mobile")} className="border-t border-line lg:hidden">
-        <ul className="pv-wrap grid grid-cols-4">
+        <ul className="pv-wrap grid grid-cols-5">
           {PRIMARY_NAV.map((item) => (
             <li key={item.key}>
               <NavLink href={item.href} accent={FLOOR_ACCENT[item.floor]} variant="tab">
+                {t(item.key)}
+              </NavLink>
+            </li>
+          ))}
+          {SECONDARY_NAV.map((item) => (
+            <li key={item.key}>
+              <NavLink href={item.href} accent={item.accent} variant="tab">
                 {t(item.key)}
               </NavLink>
             </li>
