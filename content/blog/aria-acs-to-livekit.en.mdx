@@ -2,14 +2,14 @@
 title: "Grounded Voice AI: From ACS to LiveKit"
 date: "2026-10-27"
 updated: "2026-11-10"
-excerpt: "The AI voice agent moved from ACS to self-hosted LiveKit. A PoC drill measured 425 ms median hand-back over 20 rounds; no matched ACS speedup was measured."
+excerpt: "The voice agent ran on ACS, but its calling path was leaving support, so it moved to LiveKit: 425 ms median hand-back in 20 PoC rounds, no matched ACS speedup."
 tags: ["voice-ai", "azure-openai-realtime", "evaluation", "case-study"]
 readingTime: "9 min"
 ---
 
-I led the move of a realtime AI voice agent with grounding from Azure Communication Services (ACS) to self-hosted LiveKit at Metrodata. In a live proof-of-concept drill, returning a call from the operator to the AI took 425 ms at the median across 20 rounds. That is a measured result on the new path. I do not have a matched ACS-to-LiveKit comparison that isolates a migration speedup.
+At Metrodata, a realtime AI voice agent with grounding took its calls through Azure Communication Services (ACS), and it was still in development. The catch was that the audio streaming it depended on was about to fall outside ACS support, so I led its move to self-hosted LiveKit. In a live proof-of-concept drill on the new path, returning a call from the operator to the AI took 425 ms at the median across 20 rounds. That is a measured result on the new path. I do not have a matched ACS-to-LiveKit comparison that isolates a migration speedup.
 
-The support deadline made me revisit what the voice agent actually needed: browser voice calls, AI responses and human takeover. It did not need a telephone network connection or a dependency on Teams. The migration could stay focused on the part carrying the audio, rather than becoming a rewrite of the agent.
+The support deadline made me revisit what the voice agent actually needed: browser voice calls, AI responses and human takeover. It did not need a telephone network connection or a dependency on Teams. So the migration could stay focused on the part carrying the audio, rather than becoming a rewrite of the agent.
 
 ## The Deadline Applied to Our Calling Scenario
 
@@ -21,9 +21,11 @@ I did not read that as "every ACS API disappears." I read it as a support bounda
 
 The voice agent was still in development, so I chose to migrate before that boundary became a customer deadline. The product scope was web-only calls, with the media service self-hosted on Azure. LiveKit fit that scope without introducing a Teams requirement. Running it on Azure VMs also avoided a Kubernetes control plane we did not need for these rooms.
 
+That settled where the audio would go. The harder question was how much of the agent had to move with it.
+
 ## Change the Media Path, Keep the Agent
 
-The important boundary was between call transport and agent behavior. I introduced `CallChannel` for joining and controlling calls, and `MediaLink` for sending, receiving and clearing audio. ACS was wrapped behind that boundary first. LiveKit could then implement the same contract before the old transport was removed.
+The answer depended on one boundary: between call transport and agent behavior. I introduced `CallChannel` for joining and controlling calls, and `MediaLink` for sending, receiving and clearing audio. ACS was wrapped behind that boundary first. LiveKit could then implement the same contract before the old transport was removed.
 
 <Architecture diagram="migration" caption="The media path before and after the migration. Each row is a separate path; agent orchestration and Azure OpenAI stay, while the call transport and its adapter change." />
 
@@ -34,9 +36,11 @@ Read each row from the browser toward the model:
 3. Adapter workers joined the room as the AI participant and exposed audio through `MediaLink`. The Python bridge still owned tools, knowledge retrieval, escalation and conversation state.
 4. Azure OpenAI Realtime still generated the spoken response. The change did not move the voice agent's orchestration into the LiveKit Agents framework.
 
-That separation gave me a way to review the migration in pieces. Join credentials, media envelopes, callbacks and channel-specific dependencies could change without also changing how a knowledge search or escalation worked. A connected call and a correct agent response were still separate things to verify.
+That separation gave me a way to review the migration in pieces. Join credentials, media envelopes, callbacks and channel-specific dependencies could change without also changing how a knowledge search or escalation worked.
 
 It also made failure more explicit. After ACS removal, an unavailable production media channel refused new calls instead of silently choosing a different transport.
+
+A clean contract only proved that the code could switch transports, though. A connected call and a correct agent response were still separate things to verify, so the next step was to test the new path where it could fail.
 
 ## A Connected Room Was Only the Beginning
 
@@ -50,11 +54,11 @@ The browser drill established that relay path. The reduced live validation windo
 
 ### Server Recovery Did Not Mean the Caller Had Recovered
 
-The first hard node-loss test left the caller reconnecting without recovering.
+Losing a node was the next test, and the first attempt failed: the caller was left reconnecting without recovering.
 
 The backend could create a room on the surviving node, but the browser kept retrying the old node. In an intermediate fix, the AI also spoke its resume line before the caller had joined the replacement room. Server logs showed a successful resume that nobody heard.
 
-I tied the browser's rejoin to the session's media-node change and made resume audio wait for the caller's track. In the final two power-off drills, the caller heard the AI again after 11.5 s and 13.0 s, with conversation context preserved.
+So I tied the browser's rejoin to the session's media-node change and made resume audio wait for the caller's track. In the final two power-off drills, the caller heard the AI again after 11.5 s and 13.0 s, with conversation context preserved.
 
 That was a concrete recovery improvement within the drill. It was still an audible interruption, not seamless failover.
 
@@ -66,9 +70,11 @@ A separate commit fixed the "30 s drop" mobile test. The test emitted reconnecti
 
 Another connection failure came from client-side navigation. The browser kept the Content Security Policy of the document it had originally loaded. Serving the LiveKit-aware policy only on call pages meant a visitor could fail to connect until reloading. The runtime policy had to apply to every page document.
 
-## The Upgrades Around the Cutover
+Calls now connected and recovered within the drills. Yet ACS still sat underneath other parts of the system, and removing it meant going after those too.
 
-Removing ACS also meant dealing with email, secrets, observability and tests. Some changes replaced retiring services directly; others hardened the new path after the cutover.
+## Removing ACS Reached Past the Call
+
+The cutover also meant dealing with email, secrets, observability and tests. Some changes replaced retiring services directly; others hardened the new path after the cutover.
 
 **Email became a separate delivery concern.** Summary email moved behind a provider interface, with Microsoft Graph and SMTP options and an outbox for delivery work. Removing the voice transport no longer required keeping ACS Email. Delivery failure could be tracked and handled independently of the call.
 
@@ -84,6 +90,8 @@ Those drills found model-capacity problems as well as media bugs. Failed respons
 
 **Tests followed behavior rather than implementation shape.** Backend checks moved from source-string inspection toward executing startup guards, checking actual token permissions, inspecting exported telemetry and asserting persisted events. Frontend constant-echo checks were removed or replaced with contract checks. The removal also retired ACS SDK dependencies and the unused Bun backend, leaving the Python realtime service and LiveKit runtime path.
 
+With ACS gone from the runtime, the remaining question was what the live window could honestly say about the new path.
+
 ## What the Measurements Support
 
 The live window was a reduced PoC exercise, not a production service-level measurement. These are the useful results from it:
@@ -96,9 +104,9 @@ The live window was a reduced PoC exercise, not a production service-level measu
 
 Hand-back and turn latency answer different questions. The 425 ms result measures the caller hearing the AI resume; with the resume line cached in 19 rounds, it is not a measure of how quickly the model could generate a new answer. That distinction matters when deciding which part of the call path still needs work.
 
-The older ACS reference recorded turn latency P50 2701 ms and P95 4325 ms over 30 turns. Its emulator fed the backend directly, bypassing the actual ACS media plane. The agent settings and test conditions also differed from the LiveKit calls.
+It is tempting to set these numbers against the old path. The older ACS reference recorded turn latency P50 2701 ms and P95 4325 ms over 30 turns. But its emulator fed the backend directly, bypassing the actual ACS media plane, and the agent settings and test conditions also differed from the LiveKit calls.
 
-Putting those figures beside the LiveKit results does not isolate a transport gain. I cannot honestly turn them into an "ACS to LiveKit was X% faster" headline. The new path was measured and met useful drill goals; the causal before-and-after number is missing.
+So putting those figures beside the LiveKit results does not isolate a transport gain. I cannot honestly turn them into an "ACS to LiveKit was X% faster" headline. The new path was measured and met useful drill goals; the causal before-and-after number is missing.
 
 For me, the most useful changes were in-session hand-back with a cached resume line, the ability to drain nodes, and recovery onto another node. Each depended on coordination between the browser, backend and media layer. None was a benefit I could attribute to the media server alone.
 
@@ -112,10 +120,10 @@ The install also exposed a certificate race: the media nodes could ask for a cer
 
 Those checks prove something different from a working conversation. First-admin sign-in, agent creation and interactive browser calls in that installation were still awaiting human validation. They do not replace the reduced PoC window, clear its failed setup gate or establish better turn-taking.
 
-## The Remaining Gaps
+## What Is Still Unproven
 
 The broader 900 ms turn-P50 goal was still unmet. Real-microphone validation and wider-network coverage were deferred.
 
 Turn-taking also remained unfinished. In a later live start-hold experiment, cut-offs went from 8 of 15 utterances to 9 of 15. That small sample showed no improvement. I covered the interruption mechanism and that negative result in [Making a Voice Agent Interruptible](/en/blog/making-a-voice-agent-interruptible); it should not be counted again as a migration gain.
 
-I directed AI coding agents for much of the implementation, then reviewed and merged their work. The migration gave the voice agent a self-hosted media path, measured cached hand-back in the recorded drills, and explicit recovery and operational controls. It did not establish a production latency or cost advantage over ACS. The remaining setup and real-microphone checks still needed a larger validation window.
+I directed AI coding agents for much of the implementation, then reviewed and merged their work. The migration gave the voice agent a self-hosted media path, measured cached hand-back in the recorded drills, and explicit recovery and operational controls. It did not establish a production latency or cost advantage over ACS. That is why the remaining setup and real-microphone checks still needed a larger validation window.

@@ -1,20 +1,18 @@
 ---
 title: "Why 45% of a CV Screening Batch Failed"
 date: "2026-10-09"
-excerpt: "About 45% of 22 CV/job pairs failed. Two parsing bugs were fixed with seven regression tests, but no rerun of the original batch was recorded."
+excerpt: "A CV screening batch of 22 pairs lost about 45% of its results. Two parsing bugs got fixes and seven tests, but no rerun of that batch was recorded."
 tags: ["llm-reliability", "structured-output", "azure-openai", "testing", "case-study"]
 readingTime: "6 min"
 ---
 
-In one 22-pair CV screening run, about 45% of evaluations returned nothing usable. Not a low fit score: no result. I fixed two failure mechanisms, but I have no recorded rerun of that batch.
+Early in building an AI CV screening platform at Metrodata, I ran one 22-pair screening batch: 2 job posts crossed with 11 candidates. About 45% of those evaluations returned nothing usable. Not a low fit score: no result at all. So I read the error strings, fixed the two failure mechanisms they pointed to, and turned both into tests. There is no rerun of that batch on record, so I cannot tell you how far the rate fell.
 
-This was early in building an AI CV screening platform at Metrodata. The batch combined 2 job posts with 11 candidates.
-
-The percentage told me how often the pipeline broke, not why. Reading the actual errors gave me two bugs I could work on.
+The percentage told me how often the pipeline broke. It did not tell me why. That part was in the errors, and it started with where a result could go missing.
 
 ## Where the result was getting lost
 
-The platform helps recruiters screen CVs. A recruiter defines a job post. The system turns its requirements into a weighted rubric, which an LLM uses to evaluate each candidate. It returns structured JSON with a fit score, evidence and a written rationale. Today the recruiter makes the decision; the AI supplies evidence.
+The platform helps recruiters screen CVs. A recruiter defines a job post, and the system turns its requirements into a weighted rubric, which an LLM uses to evaluate each candidate. It returns structured JSON with a fit score, evidence and a written rationale. Today the recruiter makes the decision; the AI supplies evidence.
 
 Each evaluation ran as an Azure Durable Functions activity. It called a reasoning model on Azure AI Foundry through the Responses API.
 
@@ -29,40 +27,42 @@ One evaluation takes this path:
 3. Each candidate and job pair runs as a Durable Functions activity that asks the model for structured JSON.
 4. The activity parses the reply. This is where the results in this batch were lost: when parsing failed, the pair had no result.
 
-The evaluation harness in the diagram came months after this batch. Today it runs a golden set against the model as a deployment gate in CI.
+The evaluation harness in the diagram came months after this batch. Today it runs a golden set against the model as a deployment gate in CI. For this batch, the only evidence was what the parser said when it gave up.
 
 ## Two error strings, two places to look
 
 "The LLM sometimes returns bad JSON" is not much of a diagnosis. It invites another round of prompt tweaks without telling you what to fix.
 
-I grouped the failures by error message instead:
+So I grouped the failures by error message instead:
 
 - `Response missing required keys: {'fitScore'}`
 - `Invalid control character at: line 15 column 95`
 
-Every failure in the batch had one of those two messages. That gave me two concrete places to investigate instead of one vague category of "bad JSON".
+Every failure in the batch had one of those two messages. One vague category of "bad JSON" became two concrete places to investigate, and I took them one at a time.
 
 ## String one: the answer ran out of room
 
-`fitScore` was the last key in the output schema. That position mattered. Randomly dropped fields would mean random missing keys. A consistently missing final key pointed to truncation: the answer stopping before it got there, rather than the model "forgetting" a field. That was my reasoning, not a measurement.
+`fitScore` was the last key in the output schema, and that position mattered. Randomly dropped fields would mean random missing keys. A consistently missing final key pointed to truncation: the answer stopping before it got there, rather than the model "forgetting" a field. That was my reasoning, not a measurement.
 
 The configuration made truncation plausible. Reasoning effort was high, the prompt asked for 10 to 15 sentences of rationale, and I had not set an explicit output token ceiling.
 
 On a reasoning model, hidden reasoning tokens and the visible answer share the output budget. Long reasoning plus a long rationale can exhaust that budget before the JSON is complete. That fit the missing final field, although the error string alone could not prove where the tokens went.
 
-Reasoning effort therefore affects the output budget as well as quality. I also needed to set an explicit output-token limit.
+Which meant reasoning effort affects the output budget as well as quality, and I also needed to set an explicit output-token limit.
 
 There was also an easy prompt fix: I had told the model not to use code fences, then shown it a fenced example.
 
 ## String two: a newline where JSON forbids it
 
-Python's `json` module raises the second error in strict mode when a string value contains a raw control character.
+The second string had nothing to do with length. Python's `json` module raises it in strict mode when a string value contains a raw control character.
 
-The model had written literal newlines inside JSON string values instead of escaping them. The reply looked close to valid JSON, but `json.loads` could not accept it.
+The model had written literal newlines inside JSON string values instead of escaping them. The reply looked close to valid JSON, yet `json.loads` could not accept it.
+
+Two errors, two different causes. No single change was going to cover both.
 
 ## The layered fix
 
-I stopped guessing at the prompt and mapped each error to its cause. No single change covered both, so the fix had several layers:
+I stopped guessing at the prompt and mapped each error to its cause. The fix had several layers:
 
 1. **JSON mode.** I set `response_format` to `json_object`. The API constrains the reply to JSON rather than leaving that entirely to the prompt.
 2. **Explicit output ceilings.** I set limits of 6,000 and 16,000 tokens for the two call types. The budget became a deliberate choice.
@@ -98,13 +98,17 @@ These layers address different failures. JSON mode constrains syntax, but it doe
 
 Retries also need to stay honest: count every attempt's tokens, cap the attempts, and re-raise the error so the next layer can decide what to do.
 
+That covered the two mechanisms. It did not stop someone from undoing the fix later.
+
 ## Turning the failures into tests
 
-I shipped the fix with 7 unit tests that reproduce the exact error strings from the batch and run through the new parsing path. All 7 passed. The core test suite passed too, 12 of 12 at the time.
+So I shipped the fix with 7 unit tests that reproduce the exact error strings from the batch and run through the new parsing path. All 7 passed. The core test suite passed too, 12 of 12 at the time.
 
 The platform had only started getting tests a few days earlier. These were among its first.
 
 A synthetic malformed-JSON fixture covers what I imagine might go wrong. A fixture built from the model's actual reply covers what already did. It also fails loudly if someone later "simplifies" the parser back to `json.loads`. Saving the real failures as tests was cheap insurance against undoing the fix.
+
+The tests show the new parser handles those two strings. They say nothing about what the batch would have scored.
 
 ## The number I do not have
 
@@ -118,7 +122,7 @@ That used a newer model and a different prompt version. It tells me where reliab
 
 ## Parsing was not the last reliability problem
 
-Three later problems on the same platform had a similar pattern:
+It was only the first. Three later problems on the same platform had a similar pattern:
 
 - **Retries that did not reliably fire.** The Durable Functions retry I relied on in layer 6 was not reliable, and outcome counters could double count. The fix was a single retryable versus terminal classification, with the outcome marker and counter written in one transactional batch.
 - **Evals counting the wrong failures.** Throttling responses, HTTP 429, were counted as schema failures. One eval run also measured an older code revision. Transport failures are now counted separately, and every run records a fingerprint of the code under test.
@@ -126,4 +130,4 @@ Three later problems on the same platform had a similar pattern:
 
 Reasoning effort came up again later, this time for latency. In controlled evaluation rounds, screening p95 was 21.1 s at high effort and 12.1 s at medium. The fairness and prompt-injection gates still passed at medium. Medium shipped.
 
-Before changing the prompt for a failing batch, I would read the error strings. Which field went missing? Where did the parser stop? In this run, the useful clues were the final key and a newline inside a string, not the percentage at the top.
+So before changing the prompt for a failing batch, I would read the error strings. Which field went missing? Where did the parser stop? In this run, the useful clues were the final key and a newline inside a string, not the percentage at the top. And I would rerun the same batch after the fix, because that is the one number this story still does not have.

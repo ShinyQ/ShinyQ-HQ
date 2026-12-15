@@ -2,42 +2,40 @@
 title: "Mengapa Fraud Engine yang Lebih Baik Dirilis dalam Shadow Mode"
 date: "2026-10-09"
 updated: "2026-11-10"
-excerpt: "Uji offline di set development: FPR paket bersih yang noisy turun 36,4% ke 9,1%, tetapi recall High-risk turun. Dirilis hanya dalam shadow mode."
+excerpt: "Uji offline di set development: FPR paket bersih yang noisy turun 36,4% ke 9,1%. Namun, recall High-risk turun, jadi engine dirilis hanya dalam shadow mode."
 tags: ["llm-evaluation", "shadow-mode", "fraud-detection", "azure-openai", "case-study"]
 readingTime: "6 min"
 ---
 
-Pada paket bersih yang noisy di gold set development, false positive turun dari 36,4% ke 9,1%. Meski hasilnya membaik, saya belum dapat menggunakan engine baru untuk menentukan verdict.
+Engine baru ini saya bangun agar paket pengadaan yang bersih tetapi penuh noise administratif tidak lagi mendapat flag, dan secara offline hasilnya sesuai harapan: pada paket bersih yang noisy di gold set development, false positive turun dari 36,4% ke 9,1%. Di sisi lain, recall High-risk di evaluasi yang sama turun dari 1,000 ke 0,841, sehingga lebih banyak paket berisiko yang tidak terdeteksi.
 
-Paket yang diuji adalah paket pengadaan bersih dengan noise administratif di gold set development. Pada saat yang sama, recall High-risk turun dari 1,000 ke 0,841, sehingga lebih banyak paket berisiko yang tidak terdeteksi.
+Penurunan false positive itu belum cukup untuk menyerahkan verdict kepada engine baru. Saya menyelesaikan risk engine generasi kedua ini pada akhir September 2026 untuk platform internal review dokumen berbasis AI di Metrodata, dan hasil evaluasinya tidak memenuhi release gate untuk recall yang sudah saya tetapkan sebelumnya.
 
-Saya menyelesaikan risk engine generasi kedua ini pada akhir September 2026 untuk platform internal review dokumen berbasis AI di Metrodata. Hasil evaluasinya tidak memenuhi release gate untuk recall yang sudah saya tetapkan sebelumnya.
-
-Saya kemudian merilisnya ke produksi dalam shadow mode. Engine dijalankan secara paralel dengan pipeline live dan output-nya disimpan untuk perbandingan, tanpa pernah ditampilkan kepada pengguna.
+Jadi, saya merilisnya ke produksi hanya dalam shadow mode. Engine berjalan paralel dengan pipeline live dan output-nya disimpan untuk perbandingan, tanpa pernah ditampilkan kepada pengguna.
 
 ## Paket Bersih yang Terus Mendapat Flag
 
-Platform ini memeriksa paket dokumen transaksi: invoice, kuitansi, purchase order, formulir vendor, dan kontrak. Azure Document Intelligence menangani OCR, lalu Azure OpenAI menghasilkan temuan per dokumen, verdict lintas dokumen, dan risk score 0 sampai 100. Hasil tersebut menjadi bahan pertimbangan reviewer, sementara keputusan tetap di tangan manusia.
+Platform ini memeriksa paket dokumen transaksi: invoice, kuitansi, purchase order, formulir vendor, dan kontrak. Azure Document Intelligence menangani OCR, lalu Azure OpenAI menghasilkan temuan per dokumen, verdict lintas dokumen, dan risk score 0 sampai 100. Hasilnya menjadi bahan pertimbangan reviewer, sementara keputusan tetap di tangan manusia.
 
-Pada versi awal, paket bersih dengan ketidakteraturan administratif justru sering menimbulkan masalah. Stempel yang tidak ada, format tanggal yang tidak lazim, atau hasil scan yang miring dapat memicu temuan fraud meskipun hanya berupa noise.
+Pada versi awal, paket bersih dengan ketidakteraturan administratif justru sering bermasalah. Stempel yang tidak ada, format tanggal yang tidak lazim, atau hasil scan yang miring bisa memicu temuan fraud, padahal semuanya hanya noise.
 
-Saya khawatir reviewer akan kehilangan kepercayaan jika paket yang jelas aman mendapat red flag. Mereka mungkin kemudian meragukan flag berikutnya, termasuk temuan yang benar. Menurut penilaian saya, satu false positive pada paket bersih dapat lebih merusak kepercayaan daripada satu flag yang terlewat. Dampak terhadap kepercayaan ini belum saya ukur.
+Saya khawatir reviewer akan kehilangan kepercayaan kalau paket yang jelas aman mendapat red flag. Mereka mungkin lalu meragukan flag berikutnya, termasuk temuan yang benar. Menurut penilaian saya, satu false positive pada paket bersih bisa lebih merusak kepercayaan daripada satu flag yang terlewat. Dampak terhadap kepercayaan ini belum saya ukur.
 
-Karena itu, saya mengukur input bersih yang noisy sebagai slice tersendiri. Jika hanya melihat rata-rata seluruh paket, masalah yang ingin saya perbaiki bisa tidak terlihat.
+Karena itu, saya mengukur input bersih yang noisy sebagai slice tersendiri. Kalau hanya melihat rata-rata seluruh paket, masalah yang ingin saya perbaiki bisa tidak terlihat. Sebelum menyentuh model, saya perlu alat ukurnya dulu.
 
 ## Perbaikan Awal pada Guardrail
 
-Sebelum mengubah prompt, saya membangun evaluation harness. Isinya gold set berlabel, masing-masing 21 sampai 90 kasus ditambah variasi kasus hasil mutasi. Saya memisahkan set development dan held-out, membekukan baseline, lalu mengukur false-positive rate (FPR), false-negative rate, recall High-risk, fail-open rate, dan prompt-injection success dengan confidence interval. Gate dijalankan lewat workflow eval khusus dan CI lokal.
+Sebelum mengubah prompt, saya membangun evaluation harness. Isinya gold set berlabel, masing-masing 21 sampai 90 kasus, ditambah variasi kasus hasil mutasi. Saya memisahkan set development dan held-out, membekukan baseline, lalu mengukur false-positive rate (FPR), false-negative rate, recall High-risk, fail-open rate, dan prompt-injection success dengan confidence interval. Gate dijalankan lewat workflow eval khusus dan CI lokal.
 
 Baseline pertama menandai 90,9% paket bersih yang noisy di set development. Guardrail-nya juga bermasalah: fail-open rate mencapai 76,2%.
 
-Guardrail ini seharusnya menurunkan tingkat risiko pada verdict ketika temuannya jelas tidak berbahaya. Aturannya justru memakai mayoritas: jika kira-kira separuh temuan cocok dengan safe pattern, tingkat risikonya diturunkan. Beberapa pattern juga mencakup terlalu banyak kondisi.
+Guardrail ini seharusnya menurunkan tingkat risiko pada verdict ketika temuannya jelas tidak berbahaya. Ternyata aturannya memakai mayoritas: kalau kira-kira separuh temuan cocok dengan safe pattern, tingkat risikonya diturunkan. Beberapa pattern juga mencakup terlalu banyak kondisi.
 
-Saya memperketat kedua aturan tersebut. Semua temuan kini harus cocok dengan safe pattern, dan safe list dibatasi pada noise administratif. Setiap penyesuaian juga wajib dicatat di output agar dapat ditinjau. Jika syaratnya tidak terpenuhi, guardrail harus fail closed dan tidak meloloskan paket tanpa penjelasan.
+Maka saya memperketat kedua aturan tersebut. Semua temuan kini harus cocok dengan safe pattern, dan safe list dibatasi pada noise administratif. Setiap penyesuaian juga wajib dicatat di output agar bisa ditinjau. Kalau syaratnya tidak terpenuhi, guardrail harus fail closed dan tidak meloloskan paket tanpa penjelasan.
 
 Secara offline, FPR paket bersih yang noisy turun dari 90,9% ke 36,4% di development, dan dari 100% ke 50,0% di held-out. Fail-open turun dari 76,2% ke 0%. Recall High-risk berada di 0,91.
 
-Upgrade model berikutnya memperlihatkan masalah lain. Ada blok prompt yang menyebut pembeli sebagai pihak tepercaya. Dengan model baru, framing itu membuat verdict bias. Setelah saya pangkas, run evaluasi live menunjukkan FPR turun dari 26,1% ke 21,7%, dan prompt-injection success dari 11,1% ke 3,7%.
+Upgrade model berikutnya memperlihatkan masalah lain. Ada blok prompt yang menyebut pembeli sebagai pihak tepercaya, dan dengan model baru, framing itu membuat verdict bias. Setelah blok itu saya pangkas, run evaluasi live menunjukkan FPR turun dari 26,1% ke 21,7%, dan prompt-injection success dari 11,1% ke 3,7%.
 
 Saya juga membandingkan instruksi yang netral terhadap pihak-pihak di dokumen dengan framing lama lewat paired run: 23 kasus, masing-masing diulang 3 kali. FPR-nya 18,8% dengan instruksi netral, berbanding 36,9% dengan framing lama. Ini hasil evaluasi, bukan hasil produksi.
 
@@ -45,7 +43,7 @@ Dari evaluasi itu, saya melihat bahwa prompt ikut menentukan perilaku classifier
 
 ## Penentuan Verdict di Luar LLM
 
-FPR 36,4% masih terlalu tinggi, sementara saya belum menemukan perubahan aman lain pada desain yang menyerahkan semua keputusan kepada LLM. Saya kemudian menulis spec engine v2 dengan pembagian tugas berikut:
+Namun, FPR 36,4% masih terlalu tinggi, dan saya belum menemukan perubahan aman lain pada desain yang menyerahkan semua keputusan kepada LLM. Akhirnya, saya menulis spec engine v2 dengan pembagian tugas berikut:
 
 - Normalizer merapikan nama, nomor rekening, dan tanggal hasil ekstraksi sebelum dibandingkan.
 - Katalog rules deterministik memunculkan temuan, seperti ketidakcocokan antardokumen, dengan severity masing-masing.
@@ -62,7 +60,7 @@ score = max(p_group for each group)
 score = max(score, floor[worst_severity])
 ```
 
-Setiap skor disertai trace rules yang aktif agar dasar penentuan verdict dapat dijelaskan dan prosesnya di-replay.
+Setiap skor disertai trace rules yang aktif agar dasar penentuan verdict bisa dijelaskan dan prosesnya di-replay. Di atas kertas desainnya masuk akal, tetapi gate tetap harus membuktikannya.
 
 ## Precision Naik, Recall Turun
 
@@ -73,15 +71,15 @@ Saya membandingkan engine v2, baseline N1, dengan pipeline LLM terbaik, baseline
 - Recall High-risk: 1,000 menjadi 0,841.
 - Set held-out v0.3: FPR 50,0% menjadi 0,0%, tetapi recall High-risk hanya 0,429.
 
-Precision membaik, tetapi ada paket High-risk yang tidak terdeteksi oleh engine baru padahal terdeteksi oleh pipeline lama. Recall held-out 0,429 menunjukkan bahwa penurunan ini juga terjadi di luar set development. Hasilnya tidak memenuhi gate G3 untuk recall High-risk.
+Precision membaik, tetapi ada paket High-risk yang lolos dari engine baru padahal terdeteksi oleh pipeline lama. Recall held-out 0,429 menunjukkan bahwa penurunan ini juga terjadi di luar set development. Hasilnya tidak memenuhi gate G3 untuk recall High-risk.
 
-Menurut saya, pengaturan threshold pada rules meningkatkan precision dengan mengorbankan recall. Saat tuning, saya terlalu berfokus pada false positive. Dengan gate yang sudah ditetapkan sebelum run, saya tetap harus memeriksa recall sebelum merilis perubahan. Tanpa acuan itu, saya mungkin terlalu mengandalkan FPR yang membaik dan merilis sistem yang justru lebih buruk.
+Menurut saya, pengaturan threshold pada rules meningkatkan precision dengan mengorbankan recall. Saat tuning, saya terlalu berfokus pada false positive. Karena gate sudah ditetapkan sebelum run, saya tetap harus memeriksa recall sebelum merilis perubahan. Tanpa acuan itu, saya mungkin terlalu mengandalkan FPR yang membaik dan merilis sistem yang justru lebih buruk.
 
-Ukuran sampelnya juga terbatas karena beberapa slice berisi sedikit kasus. Pola perubahan FPR paket bersih yang noisy sesuai dengan jumlah sekitar sebelas paket, sehingga satu paket saja dapat mengubah hasil sekitar sembilan poin. Jumlah itu merupakan inferensi saya; ukuran slice persisnya tidak tercatat di sini.
+Ukuran sampelnya juga terbatas karena beberapa slice hanya berisi sedikit kasus. Pola perubahan FPR paket bersih yang noisy sesuai dengan jumlah sekitar sebelas paket, sehingga satu paket saja bisa menggeser hasil sekitar sembilan poin. Jumlah itu inferensi saya; ukuran slice persisnya tidak tercatat di sini.
 
 ## Produksi Tanpa Wewenang Menentukan Verdict
 
-Saya memiliki tiga pilihan: mengaktifkan engine dan menerima penurunan recall, melanjutkan tuning offline, atau memproses paket nyata tanpa memakai hasil engine untuk mengambil keputusan. Saya memilih opsi ketiga agar dapat mengevaluasi data nyata melalui shadow mode tanpa memengaruhi keputusan yang diterima pengguna.
+Pilihan saya tinggal tiga: mengaktifkan engine dan menerima penurunan recall, melanjutkan tuning offline, atau memproses paket nyata tanpa memakai hasil engine untuk mengambil keputusan. Saya memilih opsi ketiga agar bisa mengevaluasi data nyata lewat shadow mode tanpa memengaruhi keputusan yang diterima pengguna.
 
 Pipeline yang sudah ada tetap menghasilkan verdict dan laporan untuk pengguna. Engine v2 berjalan di sampingnya, lalu menyimpan output hanya untuk perbandingan:
 
@@ -103,7 +101,7 @@ Satu paket melewati dua jalur di platform ini:
 
 Koreksi bukti, 10 November 2026: sumber angkanya adalah 3.780 run perbandingan sintetis offline. Tidak ada verdict atau skor lama yang berubah saat eksekusi shadow ditambahkan. Catatan rollout mengutip hasil uji itu, bukan menghitung trafik produksi atau paket dokumen nyata. Hasilnya mendukung isolasi pada profil uji tersebut, bukan akurasi engine.
 
-Volume kasus nyata di platform ini masih kecil. Banyaknya pengulangan sintetis tidak menggantikan kekurangan kasus nyata.
+Volume kasus nyata di platform ini masih kecil, dan banyaknya pengulangan sintetis tidak menggantikan kekurangan itu. Meski begitu, jalur deployment sungguhan tetap memberi temuan.
 
 ## Temuan Setelah Deployment
 
@@ -117,7 +115,7 @@ Ketiganya sudah diperbaiki. Saya tidak mencatat metrik sebelum dan sesudah perba
 
 Masalah serupa muncul saat beralih ke ekstraksi Document Intelligence Layout. Nomor rekening yang terpotong ke baris berikutnya dengan tanda hubung menghasilkan 7 temuan palsu ketidakcocokan rekening bank. Setelah perbaikan normalisasi, evaluasi live di v0.2.1 mencatat recall High-risk 1,000 dan FPR 0.
 
-Meski hasil pada set development membaik, saya tetap menjalankan engine dalam shadow mode.
+Hasil pada set development itu memang bagus. Tetapi itu bukan bukti held-out yang diminta G3, jadi engine tetap saya jalankan dalam shadow mode.
 
 ## Catatan Lanjutan: Gate Berbeda untuk Upgrade Framework
 

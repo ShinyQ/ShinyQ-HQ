@@ -2,12 +2,12 @@
 title: "Why the Fraud Engine Stayed in Shadow Mode"
 date: "2026-10-09"
 updated: "2026-11-10"
-excerpt: "In offline tests on the noisy-clean development slice, FPR fell 36.4% to 9.1%, but High-risk recall fell. The engine shipped only in shadow mode."
+excerpt: "Offline, on the noisy-clean development slice, FPR fell 36.4% to 9.1%. But High-risk recall fell, so the new engine shipped only in shadow mode."
 tags: ["llm-evaluation", "shadow-mode", "fraud-detection", "azure-openai", "case-study"]
 readingTime: "6 min"
 ---
 
-In offline evaluation, false positives on the noisy-clean slice of the development gold set fell from 36.4% to 9.1%. High-risk recall fell from 1.000 to 0.841 in the same development evaluation, so the new engine shipped only in shadow mode.
+The new engine was meant to stop flagging procurement packets that were noisy but clean, and in offline evaluation it did: false positives on the noisy-clean slice of the development gold set fell from 36.4% to 9.1%. But High-risk recall fell from 1.000 to 0.841 in the same development evaluation, so the new engine shipped only in shadow mode.
 
 It was better at leaving noisy but clean procurement packets alone. It was also missing more of the packets it needed to catch. The lower false-positive rate was not enough to justify giving it control of the verdict.
 
@@ -21,7 +21,7 @@ The early versions struggled with packets that were clean but administratively m
 
 My concern was trust. If a reviewer knows a packet is fine and sees a red flag anyway, why would they trust the next flag? I thought avoidable false alarms could make genuine warnings easier to dismiss. I did not measure that effect. It was a reason to study false positives, not evidence that losing recall would be acceptable.
 
-That is why I kept noisy-but-clean inputs as their own evaluation slice. An average across all packets can hide exactly the problem I was trying to fix.
+That is why I kept noisy-but-clean inputs as their own evaluation slice. An average across all packets can hide exactly the problem I was trying to fix. And before touching the model, I needed a way to measure it.
 
 ## The first fix was the guardrail
 
@@ -31,7 +31,7 @@ The first baseline flagged 90.9% of noisy clean packets on the development set. 
 
 That guardrail was supposed to soften a verdict when the findings were clearly harmless. Instead, it used a majority rule. If roughly half the findings matched safe patterns, it relaxed the verdict. Some of those patterns were far too broad.
 
-I tightened both parts: every finding had to match a safe pattern, and the safe list covered only a narrow set of administrative noise. Every adjustment also had to appear in the output. The guardrail needed to fail closed, not quietly wave a packet through.
+So I tightened both parts: every finding had to match a safe pattern, and the safe list covered only a narrow set of administrative noise. Every adjustment also had to appear in the output. The guardrail needed to fail closed, not quietly wave a packet through.
 
 Offline, noisy-clean FPR fell from 90.9% to 36.4% on development and from 100% to 50.0% on held-out. Fail-open fell from 76.2% to 0%. High-risk recall was 0.91.
 
@@ -39,11 +39,11 @@ A later model upgrade exposed a different problem. A prompt block described the 
 
 I also compared party-neutral wording with the old framing in a paired run: 23 cases, 3 repeats each. FPR was 18.8% with neutral wording against 36.9% with the old framing. These were evaluation runs, not production outcomes.
 
-The prompt was part of the classifier. I needed to treat both prompt changes and model upgrades as releases, and rerun the gates for each change.
+The prompt was part of the classifier. That meant treating both prompt changes and model upgrades as releases, and rerunning the gates for each change.
 
 ## Moving the verdict out of the LLM
 
-36.4% was still too high. I had run out of safe tweaks to a design where the LLM decided everything, so I wrote a spec for engine v2:
+Yet 36.4% was still too high. I had run out of safe tweaks to a design where the LLM decided everything, so I wrote a spec for engine v2:
 
 - Normalizers clean extracted names, account numbers and dates before comparison.
 - A deterministic rules catalog raises findings, such as cross-document mismatches, with a severity for each one.
@@ -60,7 +60,7 @@ score = max(p_group for each group)
 score = max(score, floor[worst_severity])
 ```
 
-Each score carries a trace of the rules that fired, so the verdict can be explained and replayed.
+Each score carries a trace of the rules that fired, so the verdict can be explained and replayed. The design looked right. The gates still had to say so.
 
 ## Better precision, worse recall
 
@@ -73,13 +73,13 @@ I compared engine v2, baseline N1, with the best LLM pipeline, baseline B2, offl
 
 The engine raised fewer false alarms. It also missed High-risk packets that the old pipeline caught. Held-out recall of 0.429 made it harder to dismiss the recall loss as a development-set problem. Gate G3, the High-risk recall gate, failed.
 
-My interpretation was that the thresholds suppressed false positives at the expense of recall. While tuning them, I had focused too narrowly on false positives. Writing the gates before the run mattered here. Without them, the better FPR could have talked me into releasing a worse system.
+My interpretation was that the thresholds suppressed false positives at the expense of recall. While tuning them, I had focused too narrowly on false positives. That is why writing the gates before the run mattered. Without them, the better FPR could have talked me into releasing a worse system.
 
 There is a sample-size caveat too. Some slices are small. The noisy-clean rates move in steps consistent with about eleven packets, so one packet shifts the rate by roughly nine points. That is my inference; the exact slice size is not recorded here.
 
 ## Production, without control of the verdict
 
-I could switch it on and accept the recall loss, keep tuning offline, or let it see real packets without deciding anything. I chose the third. Shadow mode let me learn from real data without asking users to pay for that trade-off.
+That left three options: switch it on and accept the recall loss, keep tuning offline, or let it see real packets without deciding anything. I chose the third. Shadow mode let me learn from real data without asking users to pay for that trade-off.
 
 The existing pipeline still produces the verdict and report users see. Engine v2 runs alongside it and writes its output to storage for comparison only:
 
@@ -101,7 +101,7 @@ A packet takes two paths through the platform:
 
 Evidence correction, 10 November 2026: the underlying record is 3,780 synthetic offline comparison runs, with no change to the legacy verdict or score when shadow execution was added. The rollout note cited that invariant; it was not a count of production calls or real document packets. It supports isolation within that test profile, not engine accuracy.
 
-Real case volume on this platform is still small. The synthetic repeat count does not fill that gap.
+Real case volume on this platform is still small. The synthetic repeat count does not fill that gap. Even so, the real deployment path had something to teach.
 
 ## What real deployment exposed
 
@@ -115,7 +115,7 @@ All three were fixed. I have no before-and-after metric for them, and my notes c
 
 Switching to Document Intelligence Layout extraction exposed a related issue. Account numbers wrapped onto the next line with a hyphen produced 7 false bank-account mismatch findings. After a normalization fix, a live evaluation measured High-risk recall at 1.000 and FPR at 0 on v0.2.1.
 
-That was a good development-set run. The engine is still in shadow mode.
+That was a good development-set run. It was not the held-out evidence G3 asked for, so the engine is still in shadow mode.
 
 ## Follow-Up: A Different Gate for a Framework Upgrade
 

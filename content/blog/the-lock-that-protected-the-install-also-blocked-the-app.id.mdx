@@ -2,20 +2,20 @@
 title: "Lock Instalasi yang Memblokir Aplikasi"
 date: "2026-10-24"
 updated: "2026-11-09"
-excerpt: "Pada test install managed application pertama, semua panggilan AI gagal meski role benar. Lock memblokir identity aplikasi sendiri. Ditemukan 36 defect."
+excerpt: "Pada test install, role sudah benar, tetapi semua panggilan AI gagal karena lock memblokir identity aplikasi. Pengecualian memperbaikinya; 36 defect menyusul."
 tags: ["azure-managed-applications", "azure-marketplace", "cloud-security", "deployment", "case-study"]
 readingTime: "7 min"
 ---
 
-Setelah test install sungguhan pertama untuk empat produk AI, semua panggilan AI gagal. Di salah satu produk, setiap analisis berakhir dengan 401 PermissionDenied dari Document Intelligence, Azure OpenAI, dan Prompt Shields. Padahal managed identity aplikasinya sudah memegang role yang benar.
+Di Metrodata, empat produk AI sedang dikemas sebagai managed application, dan Azure mengunci setiap instalasinya agar hanya publisher yang dapat melakukan perubahan. Semua yang saya ceritakan di sini terjadi di test install pada subscription uji. Paketnya sudah siap untuk Marketplace dan tervalidasi lewat instalasi sungguhan, tetapi offer di Partner Center belum dibuat, dan tidak ada yang berjalan untuk pelanggan berbayar.
 
-Panggilan itu terblokir oleh lock yang memang diterapkan pada managed application. Resource group-nya dikunci agar hanya publisher yang dapat melakukan perubahan. Pembatasan ini juga berlaku untuk identity aplikasi itu sendiri.
+Namun, setelah test install sungguhan pertama, semua panggilan AI gagal. Di salah satu produk, setiap analisis berakhir dengan 401 PermissionDenied dari Document Intelligence, Azure OpenAI, dan Prompt Shields. Padahal managed identity aplikasinya sudah memegang role yang benar. Ternyata lock itu bekerja persis sesuai fungsinya, dan pembatasannya juga berlaku untuk identity aplikasi itu sendiri.
 
-Semua ini terjadi di test install pada subscription uji. Paketnya sudah siap untuk Marketplace dan tervalidasi lewat instalasi sungguhan, tetapi offer di Partner Center belum dibuat, dan tidak ada yang berjalan untuk pelanggan berbayar.
+Jadi, solusinya bukan menambah role. Saya menyusun daftar pengecualian lock yang pendek untuk setiap produk, dengan alasan pada setiap entri, lalu menjalankan instalasi demi instalasi sampai 36 defect yang memblokir instalasi ditemukan, masing-masing disusul instalasi ulang.
 
 ## Empat Produk, Satu Instalasi Per Pelanggan
 
-Di Metrodata saya mengerjakan empat produk AI: voice agent AI realtime dengan grounding, platform keamanan kode berbasis AI, screening dan evaluasi CV berbasis AI, dan review fraud dokumen berbasis AI. Pada Oktober, keempatnya sedang disiapkan untuk Microsoft Marketplace.
+Keempat produk AI yang saya kerjakan adalah voice agent AI realtime dengan grounding, platform keamanan kode berbasis AI, screening dan evaluasi CV berbasis AI, dan review fraud dokumen berbasis AI. Pada Oktober, keempatnya sedang disiapkan untuk Microsoft Marketplace.
 
 Tanggal 7 Oktober, manajer saya memutuskan untuk menawarkan keempatnya sebagai Azure Application dengan plan Managed Application, bukan SaaS multi-tenant. Saya memimpin sisi engineering dari perubahan itu di keempat codebase. Dengan managed application, setiap pelanggan memasang salinannya sendiri di subscription Azure miliknya. Data pelanggan dan pemakaian Azure OpenAI tetap di sana, sementara publisher mengelola instalasi lewat managed resource group.
 
@@ -33,17 +33,17 @@ Satu instalasi berjalan seperti ini:
 4. Setiap write atau panggilan data dari identity tersebut bertemu deny assignment. Hanya read dan pengecualian yang terdaftar yang lolos.
 5. Setelah itu, Azure RBAC menentukan apakah identity tersebut boleh bertindak.
 
-Masalah yang saya temui terjadi pada pemeriksaan di langkah 4.
+Masalah yang saya temui terjadi pada pemeriksaan di langkah 4, dan belum ada pengujian sebelumnya yang menyentuh langkah itu.
 
 ## Pengujian Instalasi dari Sisi Pelanggan
 
 Paketnya sudah lolos ARM-TTK dan pemeriksaan statis. Namun, belum ada satu pun yang dipasang dengan cara pelanggan memasangnya. Antara 18 dan 20 Oktober, saya menjalankan instalasi Service Catalog sungguhan di subscription uji. Ada satu sesi AI agent per produk yang menjalankan instalasi dengan sign-in Azure dan persetujuan saya.
 
-Agar kondisi pengujian sesuai dengan instalasi pelanggan, saya memasang produk menggunakan peran pelanggan, bukan publisher. Pada definisi uji platform keamanan kode, misalnya, saya memakai identity pengganti dengan role Reader saja untuk mewakili publisher. Akun saya sendiri berperan sebagai pelanggan, sehingga deny assignment berlaku untuk saya seperti pada pelanggan sungguhan.
+Karena itu, agar kondisi pengujian sesuai dengan instalasi pelanggan, saya memasang produk menggunakan peran pelanggan, bukan publisher. Pada definisi uji platform keamanan kode, misalnya, saya memakai identity pengganti dengan role Reader saja untuk mewakili publisher. Akun saya sendiri berperan sebagai pelanggan, sehingga deny assignment berlaku untuk saya seperti pada pelanggan sungguhan. Apa pun yang dilakukan lock terhadap pelanggan, akan terjadi juga pada instalasi saya.
 
-## Semua Panggilan AI Gagal
+## Semua Panggilan AI Gagal, Padahal Role-nya Benar
 
-Saya menemui gejala yang berbeda pada tiap produk, dengan penyebab yang sama:
+Gejalanya berbeda pada tiap produk, tetapi mengarah ke penyebab yang sama:
 
 - **Review fraud dokumen:** analisis berakhir `Failed`, dengan 401 dari Document Intelligence, Azure OpenAI, dan Prompt Shields.
 - **Voice agent:** tidak ada panggilan AI yang berhasil.
@@ -58,9 +58,11 @@ Konfigurasi tersebut menjelaskan kegagalan yang saya lihat. Completion Azure Ope
 
 Saya juga membuat managed application probe kecil untuk menguji perilaku lock secara terpisah, di luar template produk.
 
+Lock itu tidak bisa dilepas, karena justru itulah yang melindungi instalasi. Yang bisa diubah hanyalah apa yang boleh lolos darinya.
+
 ## Daftar Pengecualian Terbatas dengan Alasan Per Entri
 
-Managed application dapat menyertakan pengecualian pada deny assignment berupa allowed control actions dan allowed data actions. Di Partner Center, pengecualian tersebut diatur dalam technical configuration milik plan, sedangkan pada definisi Service Catalog pengaturannya ada di locking policy. Saya menyiapkan daftar tersendiri untuk setiap produk, menerapkannya pada kedua konfigurasi, dan mencatat alasan untuk setiap entri.
+Untungnya, Azure menyediakan celah untuk itu. Managed application dapat menyertakan pengecualian pada deny assignment berupa allowed control actions dan allowed data actions. Di Partner Center, pengecualian tersebut diatur dalam technical configuration milik plan, sedangkan pada definisi Service Catalog pengaturannya ada di locking policy. Saya menyiapkan daftar tersendiri untuk setiap produk, menerapkannya pada kedua konfigurasi, dan mencatat alasan untuk setiap entri.
 
 Bentuknya kira-kira seperti ini. Ini ilustrasi, bukan file produksi:
 
@@ -81,15 +83,17 @@ Bentuknya kira-kira seperti ini. Ini ilustrasi, bukan file produksi:
 
 Saya membutuhkan waktu untuk memahami cakupan pengecualian ini: pembatasan deny assignment dicabut untuk semua principal pada aksi yang didaftarkan, tidak hanya untuk aplikasi. Setelah itu, izin tetap ditentukan oleh RBAC. Pelanggan tidak dapat membuat role assignment di dalam managed resource group, sehingga pengecualian data action terutama berpengaruh pada identity yang sudah memiliki role di sana. Control action lebih berisiko karena pelanggan mungkin memiliki role di level subscription. Setiap entri menambah aksi yang dapat dilakukan pemegang role yang sesuai di dalam instalasi yang menjadi tanggung jawab publisher.
 
-Karena itu, saya membatasi daftar tersebut dan memeriksanya saat build. Di produk screening CV, build paket menolak entri tanpa alasan, aksi Authorization atau Key Vault apa pun, tag write, wildcard polos, write ke app settings, dan aksi code-publish. Aturannya disesuaikan untuk setiap produk. Platform keamanan kode tetap memiliki satu pengecualian write ke Key Vault karena alur setup-nya menyimpan key GitHub App milik pelanggan. Alasan itu dicatat pada entrinya, seperti pada pengecualian lain.
+Itulah sebabnya daftar tersebut harus tetap pendek, dan saya memeriksanya saat build. Di produk screening CV, build paket menolak entri tanpa alasan, aksi Authorization atau Key Vault apa pun, tag write, wildcard polos, write ke app settings, dan aksi code-publish. Aturannya disesuaikan untuk setiap produk. Platform keamanan kode tetap memiliki satu pengecualian write ke Key Vault karena alur setup-nya menyimpan key GitHub App milik pelanggan. Alasan itu dicatat pada entrinya, seperti pada pengecualian lain.
 
 Setelah perbaikan, probe data-plane voice agent mengembalikan 200 dari Azure OpenAI, Speech, Language, dan Content Safety, serta 202 dari Document Intelligence. Untuk review fraud dokumen, pengecualian yang baru dikonfirmasi pada instance yang sudah terpasang.
 
 Masalah ini pertama kali ditemukan saat instalasi produk review fraud dokumen. Sebelum instalasi produk screening CV berikutnya, saya menerapkan perbaikan yang sama agar tidak perlu mengulangi diagnosis pada setiap produk.
 
+Panggilan AI kembali berjalan. Namun, urusan dengan lock belum selesai.
+
 ## Tiga Masalah Lain Terkait Lock
 
-Selain panggilan AI, lock tersebut memengaruhi tiga bagian lain:
+Lock yang sama muncul lagi di tiga bagian lain:
 
 - **Deployment kode.** Awalnya produk screening CV membutuhkan aksi code-publish di daftar pengecualian, sehingga aksi itu juga dapat digunakan principal lain dengan role yang sesuai. Saat memperbaiki deployment race pada Kudu yang masih cold, saya memindahkan deployment kode ke dalam template dengan langkah warm-up dan menghapus seluruh pengecualian publish. Pada instalasi berikutnya, upaya publish dari identity installer mendapat 403. Perbaikan reliability tersebut sekaligus membatasi izin publish.
 - **Token yang di-cache sehari.** App Service bisa menyimpan token managed identity sampai 24 jam. Di voice agent, role assignment salah satu service baru muncul setelah token pertamanya terbit, sehingga panggilan antar-service mendapat 403. Restart aplikasi akan memperbarui token, tetapi pelanggan tidak bisa me-restart aplikasi di dalam resource group yang terkunci. Kini service itu juga menerima peer-nya lewat object ID yang di-pin.
@@ -97,7 +101,7 @@ Selain panggilan AI, lock tersebut memengaruhi tiga bagian lain:
 
 ## 36 Defect Sebelum Instalasi Berhasil
 
-Dari seluruh masalah instalasi, saya paling banyak belajar saat menelusuri deny assignment. Secara keseluruhan, pengujian pada keempat produk mengungkap 36 defect yang memblokir instalasi: 14 di voice agent, 12 di screening CV, 5 di platform keamanan kode, dan 5 di review fraud dokumen. Untuk setiap instalasi yang gagal, saya mencatat root cause, menerapkan perbaikan, lalu menjalankannya kembali. Selain lock, masalah utamanya mencakup:
+Dari semua masalah instalasi, deny assignment memberi pelajaran paling banyak, tetapi bukan satu-satunya. Secara keseluruhan, pengujian pada keempat produk mengungkap 36 defect yang memblokir instalasi: 14 di voice agent, 12 di screening CV, 5 di platform keamanan kode, dan 5 di review fraud dokumen. Untuk setiap instalasi yang gagal, saya mencatat root cause, menerapkan perbaikan, lalu menjalankannya kembali. Selain lock, masalah utamanya mencakup:
 
 - Plan private yang terblokir karena urutan: worker job dibuat sebelum network peering dan DNS link yang dibutuhkannya, serta firewall storage di depan deployment script.
 - Deployment script gagal karena container image Azure CLI tidak memiliki tool seperti `awk`, `unzip`, atau `curl`.
@@ -114,7 +118,7 @@ Setelah itu, pemeriksaan pasca-instalasi lolos:
 | Screening dan Evaluasi CV | Dua instalasi 0.1.1 yang lolos, lalu 0.1.2 tanpa pengecualian publish |
 | Review Fraud Dokumen | 2 dari 5 percobaan berhasil (Starter public, Enterprise private) |
 
-Semua resource uji dihapus setelahnya.
+Semua resource uji dihapus setelahnya. Meski begitu, instalasi yang lolos belum sama dengan offer yang aktif.
 
 ## Status Saat Ini
 

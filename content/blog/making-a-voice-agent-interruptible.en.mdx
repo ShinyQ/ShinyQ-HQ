@@ -2,16 +2,16 @@
 title: "Making a Voice Agent Interruptible"
 date: "2026-10-09"
 updated: "2026-11-10"
-excerpt: "Voice-agent barge-in reached ~0.2 s in a controlled knowledge-search harness, n=4 calls per arm. Later live cut-off tests showed no improvement."
+excerpt: "Our voice agent kept talking ~2 s after callers cut in. Moving search off the loop got ~0.2 s in a harness, n=4 per arm, but live tests showed no improvement."
 tags: ["voice-ai", "azure-openai-realtime", "latency", "evaluation", "case-study"]
 readingTime: "6 min"
 ---
 
-During a knowledge search, our voice agent kept talking for about two seconds after a caller interrupted. Moving the search off the receive loop cut that delay to roughly 0.2 seconds in a controlled harness, n=4 calls per arm. Later live cut-off tests showed no improvement.
+I lead a realtime contact-center voice agent at Metrodata, and it has to stop talking when a caller cuts in. The trouble came during knowledge searches: it kept talking for about two seconds after a caller interrupted. So I moved the search off the receive loop, which cut that delay to roughly 0.2 seconds in a controlled harness, n=4 calls per arm. Later live cut-off tests showed no improvement.
 
-I lead this realtime contact-center agent at Metrodata. I fixed two separate barge-in bugs: one in playback tracking and one in the receive loop. Two seconds is a long time to keep talking after someone has asked you to stop, but a faster stop on one path does not mean turn-taking is solved.
+I fixed two separate barge-in bugs along the way: one in playback tracking and one in the receive loop. Two seconds is a long time to keep talking after someone has asked you to stop. Yet a faster stop on one path does not mean turn-taking is solved.
 
-That distinction mattered in later experiments. Some changes failed the criteria set before testing; others could not be tested cleanly enough to reach a verdict.
+That distinction mattered in later experiments. Some changes failed the criteria set before testing; others could not be tested cleanly enough to reach a verdict. To see why, start with what an interruption actually asks of the agent.
 
 ## What barge-in means for a speech-to-speech agent
 
@@ -27,6 +27,8 @@ Barge-in means the caller starts talking while the agent is speaking, or about t
 
 The third step is easy to miss. Suppose the model generated a whole paragraph, but the caller heard only half of it. Unless you correct the conversation history, the next answer assumes the caller heard the rest.
 
+Three steps, then, and each one is a place where an interruption can get lost.
+
 ## Where barge-in happens
 
 <Architecture pod="voice-ai-contact-center" caption="The agent's architecture today, from its case study. When the two barge-in fixes below shipped, Azure Communication Services carried the call audio instead of LiveKit." />
@@ -38,7 +40,7 @@ Today, an interruption takes this path:
 3. When the model calls a tool, such as knowledge search over Azure AI Search, the tool runs as its own cancellable task under a 2.5 s budget, so the receive loop keeps reading.
 4. When the "caller started speaking" event arrives, the backend stops the audio on the media channel, cancels the response if it is still generating, and truncates the conversation at what the caller heard.
 
-Failure one below broke step 4. Failure two stopped the receive loop in step 2 from reading.
+It did not always work this way. Failure one below broke step 4. Failure two stopped the receive loop in step 2 from reading.
 
 ## Failure one: finished for the model, still playing for the caller
 
@@ -46,9 +48,9 @@ Our cancel logic returned early once the model reported a response as done. That
 
 The media channel, Azure Communication Services at the time, could still have audio queued. The model had finished, but the caller was still hearing the agent. An interruption at that point did nothing.
 
-We were also truncating conversation history at the wrong position. We used the number of audio bytes forwarded to the channel, not the amount actually heard. Audio still sitting in a buffer counted as delivered.
+The problem went further than that. We were also truncating conversation history at the wrong position. We used the number of audio bytes forwarded to the channel, not the amount actually heard. Audio still sitting in a buffer counted as delivered.
 
-I changed barge-in to track playback. A small tracker estimates how many milliseconds of the current response the caller has actually heard. This is a simplified sketch, not the production code:
+So I changed barge-in to track playback. A small tracker estimates how many milliseconds of the current response the caller has actually heard. This is a simplified sketch, not the production code:
 
 ```
 on caller speech start:
@@ -60,13 +62,13 @@ on caller speech start:
 
 The order matters: stop playback first, cancel generation if it is still running, then truncate the conversation item at the heard position. The caller gets silence first, and the model's history stops at the same point the caller heard.
 
-I do not have a separate before-and-after measurement for this fix. It shipped as one of the top-priority items from an internal architecture review. The A/B below measures a different code path.
+I do not have a separate before-and-after measurement for this fix. It shipped as one of the top-priority items from an internal architecture review. The A/B below measures a different code path, the one behind the two-second delay.
 
 ## Failure two: the agent could not hear you while it searched
 
-The two-second delay came from the knowledge search tool. It ran inline on the provider receive loop, the coroutine reading every event from the realtime model.
+That delay came from the knowledge search tool. It ran inline on the provider receive loop, the coroutine reading every event from the realtime model.
 
-While that loop awaited search results, it could not read the event saying the caller had started speaking. We had made the part responsible for listening wait for I/O. The fix did not need to make search faster. It needed to let the interruption event reach the code that could stop it.
+While that loop awaited search results, it could not read the event saying the caller had started speaking. We had made the part responsible for listening wait for I/O. Which meant the fix did not need to make search faster. It needed to let the interruption event reach the code that could stop it.
 
 I moved each tool call into its own cancellable asyncio task, under one 2.5 s time budget. The change also added a single response gate, allowing only one response in flight, and made hand-off to a human operator non-blocking. Again, this is a simplified sketch:
 
@@ -78,6 +80,8 @@ task = asyncio.create_task(
 ```
 
 Now the receive loop keeps listening during a search, and barge-in cancels the task. I chose one budget rather than nested timeouts so there is one limit to reason about. Cancellation handles a caller who interrupts; the deadline handles a search that takes too long even when nobody interrupts. When the budget expires, the agent moves on instead of stalling.
+
+That was the theory. It still had to be measured.
 
 ## How I measured it
 
@@ -93,13 +97,13 @@ The results on knowledge turns:
 
 With n=4 calls per arm, the roughly tenfold gap repeated, but the sample cannot support percentiles or confidence intervals.
 
-These were harness-driven calls on an experiment runner, not customer traffic. I have no production barge-in measurement to quote. And the test covered knowledge turns only, not ordinary conversation.
+These were harness-driven calls on an experiment runner, not customer traffic. I have no production barge-in measurement to quote. And the test covered knowledge turns only, not ordinary conversation. That last limit is where the story turned.
 
 ## What the data did not support
 
 Later, we moved the voice channel to self-hosted LiveKit. A different problem appeared: the agent was talking over callers. The live cut-off rate was 53.3%.
 
-I first suspected that the stop signal reached the media layer too late. I built a local LiveKit reproduction with monotonic-clock traces and tested both a fake model and the real one. Before running it, I wrote down the verdict rules.
+I first suspected that the stop signal reached the media layer too late. So I built a local LiveKit reproduction with monotonic-clock traces and tested both a fake model and the real one. Before running it, I wrote down the verdict rules.
 
 The traces mostly refuted my hypothesis: only about 80 ms of audio was heard after the clear. The actual causes were the provider committing the caller's turn during natural pauses, and stale responses that were never cancelled.
 
@@ -119,4 +123,4 @@ If you are debugging barge-in, separate what the model generated, what your back
 
 Then check the receive loop. Slow I/O does not belong there. Put tools in cancellable tasks with one time budget, and measure the old and new paths in the same conditions, away from your laptop. Publish the sample size.
 
-Each of these fixes started with a written spec. I directed AI coding agents for much of the implementation, then reviewed and merged their work. But a spec and a merged PR are not proof that a fix helped. Set the verdict rules before testing, accept the negative results, and remove what the data rejected. Our cut-off problem is still not solved.
+Each of these fixes started with a written spec. I directed AI coding agents for much of the implementation, then reviewed and merged their work. But a spec and a merged PR are not proof that a fix helped. That is why I set the verdict rules before testing, accept the negative results, and remove what the data rejected. Our cut-off problem is still not solved.

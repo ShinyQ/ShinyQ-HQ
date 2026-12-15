@@ -2,24 +2,24 @@
 title: "10 Task Benchmark Sangat Sulit dalam 10 Hari"
 date: "2026-11-02"
 updated: "2026-11-10"
-excerpt: "Pekerjaan benchmark AI pertama: sepuluh task bahasa Indonesia dalam sepuluh hari, akhirnya merged semua, lima setelah didesain ulang. Metode yang saya pakai."
+excerpt: "Pekerjaan benchmark AI pertama: 10 task dalam 10 hari. Banyak ide tidak adil, jadi lebih dari 300 digugurkan. Semuanya merged, lima setelah didesain ulang."
 tags: ["ai-benchmarks", "llm-evaluation", "ai-coding-agents", "multi-agent-workflow", "case-study"]
 readingTime: "12 min"
 ---
 
-Pada 24 Oktober 2026, saya mulai bekerja freelance sebagai AI benchmark engineer, padahal sebelumnya saya belum pernah membuat satu pun task benchmark. Dalam sepuluh hari pertama, saya mengajukan sepuluh task lewat pull request. Saat artikel ini pertama kali diterbitkan, hasilnya masih seperti ini. Separuhnya sudah di-merge, dan sebagian besar masuk kategori sangat sulit (very hard), level kesulitan teratas.
+Pada 24 Oktober 2026, saya mulai bekerja freelance sebagai AI benchmark engineer dan membuat task berbahasa Indonesia untuk Terminal-Bench, benchmark publik untuk AI coding agent. Masalahnya, saya belum pernah membuat satu pun task benchmark, dan bagian tersulitnya ternyata bukan membuat model gagal, melainkan membuatnya gagal secara adil. Jadi, saya menuliskan setiap aturan, menggugurkan ide sejak awal, dan membiarkan AI agent mengerjakan banyak bagian di balik gerbang manusia. Dalam sepuluh hari pertama, saya mengajukan sepuluh task lewat pull request. Saat artikel ini pertama kali diterbitkan, separuhnya sudah di-merge, dan sebagian besar masuk kategori sangat sulit (very hard), level kesulitan teratas.
 
 *Pembaruan, 10 November 2026: pekerjaan ini sudah selesai. Kesepuluh ide itu akhirnya merged semua, lima di antaranya setelah didesain ulang. Ceritanya ada di [Bagaimana Semuanya Berakhir](#bagaimana-semuanya-berakhir).*
 
-Saya membuat task berbahasa Indonesia untuk Terminal-Bench, benchmark publik untuk AI coding agent. Di setiap task, agent mendapat terminal, file kerja berbahasa Indonesia yang realistis, dan instruksi dalam bahasa Indonesia. Agent harus menulis program yang menyelesaikan pekerjaan itu, lalu test tersembunyi menilai hasilnya, termasuk pada data yang belum pernah dilihat oleh agent. Setiap task dikerjakan berkali-kali oleh model frontier dari OpenAI, Google, dan Anthropic, dan tingkat kelulusannya menentukan level kesulitan task tersebut.
+Di setiap task, agent mendapat terminal, file kerja berbahasa Indonesia yang realistis, dan instruksi dalam bahasa Indonesia. Agent harus menulis program yang menyelesaikan pekerjaan itu, lalu test tersembunyi menilai hasilnya, termasuk pada data yang belum pernah dilihat oleh agent. Setiap task dikerjakan berkali-kali oleh model frontier dari OpenAI, Google, dan Anthropic, dan tingkat kelulusannya menentukan level kesulitan task tersebut.
 
-Saya tidak bisa menunjukkan satu task pun. Datanya milik klien, dan task benchmark kehilangan fungsinya begitu dipublikasikan, karena model generasi berikutnya dapat lulus hanya dengan menghafal jawabannya. Karena itu, tulisan ini hanya membahas metodenya: arti "sangat sulit" ketika standarnya adalah keadilan, workspace yang membuat agent bisa langsung bekerja dalam semenit, saringan yang menggugurkan hampir semua ide, dan cara saya menjaga lebih dari tujuh puluh sesi AI agar tidak saling bertabrakan.
+Hanya saja, saya tidak bisa menunjukkan satu task pun. Datanya milik klien, dan task benchmark kehilangan fungsinya begitu dipublikasikan, karena model generasi berikutnya dapat lulus hanya dengan menghafal jawabannya. Karena itu, tulisan ini hanya membahas metodenya: arti "sangat sulit" ketika standarnya adalah keadilan, workspace yang membuat agent bisa langsung bekerja dalam semenit, saringan yang menggugurkan hampir semua ide, dan cara saya menjaga lebih dari tujuh puluh sesi AI agar tidak saling bertabrakan.
 
 Alur kerja dan angka-angka berikut menggambarkan sepuluh hari pertama itu. Bagian review lanjutan membahas periode yang terpisah.
 
 ## Belajar dari Task yang Sudah Merged
 
-Sebagai orang baru, saya tidak langsung mencari ide, tetapi membaca lebih dulu. Sebelum task pertama, saya meminta agent mengumpulkan task berbahasa Indonesia yang sudah merged maupun yang ditolak, thread review-nya, dan permintaan yang terus diulang oleh reviewer. Semua itu saya rangkum menjadi playbook singkat: apa yang membuat task diterima, apa yang membuatnya ditutup, dan pertanyaan yang biasa diajukan oleh tiap reviewer.
+Karena belum pernah membuat task, saya tidak langsung mencari ide. Saya membaca lebih dulu. Sebelum task pertama, saya meminta agent mengumpulkan task berbahasa Indonesia yang sudah merged maupun yang ditolak, thread review-nya, dan permintaan yang terus diulang oleh reviewer. Semua itu saya rangkum menjadi playbook singkat: apa yang membuat task diterima, apa yang membuatnya ditutup, dan pertanyaan yang biasa diajukan oleh tiap reviewer.
 
 Dari bacaan itulah saya belajar bahwa bagian tersulit pekerjaan ini adalah membuat model gagal secara adil.
 
@@ -27,7 +27,7 @@ Dari bacaan itulah saya belajar bahwa bagian tersulit pekerjaan ini adalah membu
 
 Cara tercepat membuat task yang gagal dikerjakan model adalah dengan curang: menyembunyikan aturan yang mustahil ditebak, menilai dengan daftar kata pribadi, atau membiarkan instruksinya ambigu. Reviewer menolak ketiganya, dan memang sudah seharusnya, karena hasil benchmark seperti itu lebih banyak ditentukan oleh keberuntungan menebak.
 
-Standar yang saya pakai terdiri atas dua uji.
+Karena itu, standar yang saya pakai terdiri atas dua uji.
 
 Uji pertama adalah uji keadilan. Bayangkan ada engineer kedua yang tidak pernah melihat test maupun kunci jawabannya. Ia harus dapat lolos dari semua pemeriksaan tersembunyi hanya dengan berbekal instruksi, file di environment, dan konvensi yang diketahui setiap orang dewasa penutur asli bahasa Indonesia. Jika sebuah pemeriksaan butuh sesuatu di luar ketiganya, pemeriksaan itu tidak adil dan harus dibuang.
 
@@ -39,7 +39,7 @@ Celah di antara kedua uji itu sempit. Sebagai ilustrasi, saya sengaja mengambil 
 - **Tidak adil.** Data tersembunyi memakai skema sufiks yang tidak muncul di file mana pun dan tidak didefinisikan oleh konvensi umum. Manusia yang teliti pun gagal, jadi reviewer menolaknya.
 - **Adil, tetapi mudah.** Tidak ada aturan yang ditulis, tetapi file yang terlihat menempatkan 1.9 sebelum 1.10, sedangkan data tersembunyi berisi versi-versi baru. Developer mana pun dapat menyimpulkan aturannya, begitu juga setiap model, karena konvensi ini jelas sudah tercakup dalam data latihnya.
 
-Task yang sangat sulit harus seadil versi ketiga, tetapi tetap membuat model gagal meskipun aturannya sudah ditulis. Sebagian besar ide gagal memenuhi kedua syarat itu.
+Task yang sangat sulit harus seadil versi ketiga, tetapi tetap membuat model gagal meskipun aturannya sudah ditulis. Sebagian besar ide gagal memenuhi kedua syarat itu. Lalu, dari mana sebenarnya kesulitan yang adil itu berasal?
 
 ### Sumber Kesulitannya
 
@@ -56,9 +56,11 @@ Dari ide-ide yang saya gugurkan, berikut kategori yang tidak berhasil:
 - kesulitan yang berasal dari kosakata tersembunyi, yang langsung hilang begitu task dibuat adil;
 - kedalaman engineering saja. Task yang sangat sulit memang butuh pekerjaan terminal yang nyata, tetapi membungkus konvensi yang sudah dikenal oleh model dalam setup yang lebih besar hanya menambah pekerjaan, sementara jumlah kegagalannya tidak bertambah.
 
+Untuk menemukan sedikit ide yang lolos kedua uji, ratusan ide harus disaring, dan sebagian besar penyaringan itu dikerjakan AI agent. Di situlah muncul masalah lain.
+
 ## Workspace yang Bisa Dipahami Agent dalam Semenit
 
-Pada periode itu, AI agent mengerjakan banyak riset, build, dan pemeriksaan di sesi-sesi paralel, dan setiap sesi baru dimulai tanpa konteks dari sesi sebelumnya. Karena itu, workspace-nya ditulis untuk pembaca seperti itu. Agent pertama-tama membaca file pintu masuk yang pendek, yang lalu mengarahkannya ke tiga file lain:
+Pada periode itu, AI agent mengerjakan banyak riset, build, dan pemeriksaan di sesi-sesi paralel. Sayangnya, setiap sesi baru dimulai tanpa konteks dari sesi sebelumnya. Karena itu, workspace-nya saya tulis untuk pembaca seperti itu. Agent pertama-tama membaca file pintu masuk yang pendek, yang lalu mengarahkannya ke tiga file lain:
 
 ```text
 workspace/
@@ -85,7 +87,7 @@ Kalau terasa familier, ini gagasan constitution dari tulisan [spec-driven develo
 
 ## Saringan Ide
 
-Pada periode pertama itu, setiap ide melewati jalur yang sama, dan hampir semuanya gugur di tengah jalan.
+Dengan kondisi yang tersimpan di file, setiap ide pada periode pertama itu bisa melewati jalur yang sama. Hampir semuanya gugur di tengah jalan.
 
 <Architecture diagram="idea-funnel" caption="Dari ide sampai task yang di-merge. Sebagian besar ide berhenti di dua pemeriksaan pertama." />
 
@@ -101,11 +103,11 @@ Pada periode pertama itu, setiap ide melewati jalur yang sama, dan hampir semuan
 
 Selama sepuluh hari itu, ada dua puluh ronde riset bernomor dan lebih dari 330 ide yang masuk backlog. Lebih dari 300 di antaranya gugur, di atas kertas atau lewat probe. Sepuluh menjadi pull request.
 
-Tingginya tingkat gugur memang disengaja. NO-GO yang didukung bukti justru sebuah kemenangan, karena biayanya jauh lebih kecil daripada pull request yang kandas saat review.
+Tingginya tingkat gugur memang disengaja. NO-GO yang didukung bukti justru sebuah kemenangan, karena biayanya jauh lebih kecil daripada pull request yang kandas saat review. Namun, menggugurkan ide secepat itu butuh banyak sesi agent yang berjalan bersamaan, dan sesi-sesi itu juga perlu aturan sendiri.
 
 ## Agent Paralel Tanpa Kekacauan
 
-Sesi-sesinya berjalan di aplikasi GitHub Copilot, dengan Copilot CLI untuk probe dan pemeriksaan lokal. Diagram berikut menunjukkan cara saya mengatur sesi-sesi itu:
+Sesi-sesinya berjalan di aplikasi GitHub Copilot, dengan Copilot CLI untuk probe dan pemeriksaan lokal. Diagram berikut menunjukkan cara saya mengatur sesi-sesi itu supaya tidak saling bertabrakan:
 
 <Architecture diagram="agent-organisation" caption="Satu koordinator, lane yang berpagar, peneliti independen, dan gerbang manusia untuk semua yang keluar dari mesin." />
 
@@ -120,7 +122,7 @@ Sesi-sesinya berjalan di aplikasi GitHub Copilot, dengan Copilot CLI untuk probe
 
 ## Gerbang Manusia
 
-Selama sepuluh hari pertama itu, AI menyusun banyak draf, tetapi semua yang keluar dari mesin tetap saya yang memutuskan.
+Selama sepuluh hari pertama itu, AI menyusun banyak draf. Namun, tidak ada yang keluar dari mesin tanpa keputusan saya.
 
 - **Tidak ada commit, push, atau pull request tanpa persetujuan eksplisit dari saya.** Agent berhenti dan bertanya. Sebelum build di-push, koordinator memeriksa ulang hasilnya langsung di disk dan menyebutkannya dalam pesan persetujuannya.
 - **Saya menulis setiap instruksi.** Saya menulisnya sendiri dalam bahasa Indonesia, lalu menempelkannya. Koordinator hanya boleh mengusulkan perbaikan mekanis, dan build memakai teks saya byte demi byte, diverifikasi dengan checksum. Agent mencantumkan kalimat-kalimat yang menjadi pijakan test, supaya suntingan saya tidak merusaknya.
@@ -130,7 +132,7 @@ Selama sepuluh hari pertama itu, AI menyusun banyak draf, tetapi semua yang kelu
 
 ## Membaca Kegagalan
 
-Kesalahan saya justru lebih sering muncul saat membaca hasil daripada saat membangun task.
+Gerbang tadi menahan pekerjaan yang belum diperiksa. Sayangnya, gerbang itu tidak mencegah saya salah membaca hasil sendiri, dan justru di situlah kesalahan saya paling sering muncul, bukan saat membangun task. Jadi, cara membaca hasil pun saya beri aturan:
 
 - **Pisahkan kegagalan bahasa dari kegagalan coding.** Hanya kegagalan yang berbalik pada fitur bahasa Indonesia yang menjadi bukti; sisanya error umum yang bisa muncul di task apa pun.
 - **Hitung sekali per percobaan.** Satu run yang gagal dihitung satu kegagalan, berapa pun traceback yang dicetaknya.
@@ -140,7 +142,7 @@ Kesalahan saya justru lebih sering muncul saat membaca hasil daripada saat memba
 
 ## Setelah Sepuluh Hari Pertama
 
-Catatan ini berasal dari review lanjutan hingga 8 November 2026, bukan dari periode sepuluh hari pertama. Pada tanggal itu, masih ada pekerjaan yang belum merged. Approval dalam review belum berarti merge.
+Sepuluh hari itu berakhir, tetapi review terus berjalan dan memberi pelajaran yang belum muncul pada periode pertama. Catatan ini berasal dari review lanjutan hingga 8 November 2026, bukan dari periode sepuluh hari pertama. Pada tanggal itu, masih ada pekerjaan yang belum merged. Approval dalam review belum berarti merge.
 
 ### Periksa Dependency dengan Bukti
 
@@ -172,7 +174,7 @@ Pekerjaan ini selesai setelah kuota task bahasa Indonesia terpenuhi di semua tin
 
 Totalnya ada enam belas pull request: sepuluh merged dan enam ditutup. Kesepuluh ide dari sepuluh hari pertama akhirnya masuk ke benchmark. Lima yang sudah merged saat artikel ini pertama kali terbit tetap seperti semula. Lima lainnya menempuh jalan yang lebih panjang.
 
-Di tengah jalan, aturan pengajuannya berubah. Pengajuan untuk tingkat medium ditutup, dan task baru diharapkan memuat pekerjaan sistem yang nyata, bukan hanya penilaian bahasa. Saya menutup sendiri lima pull request yang masih menunggu, lalu membangun ulang masing-masing menjadi task yang lebih sulit. Kemampuan bahasanya tetap menjadi inti, tetapi kini berada di dalam pekerjaan engineering yang realistis: tool yang hanya melaporkan total, data ekspor dari sistem lama, atau library yang hasilnya perlu diperiksa, bukan langsung dipercaya. Salah satu desain ulang itu sempat ditutup saat pengajuan yang masih terbuka dibersihkan. Versi berikutnya menjadi yang terakhir merged dari kesepuluh ide tersebut.
+Di tengah jalan, aturan pengajuannya berubah. Pengajuan untuk tingkat medium ditutup, dan task baru diharapkan memuat pekerjaan sistem yang nyata, bukan hanya penilaian bahasa. Maka, saya menutup sendiri lima pull request yang masih menunggu, lalu membangun ulang masing-masing menjadi task yang lebih sulit. Kemampuan bahasanya tetap menjadi inti, tetapi kini berada di dalam pekerjaan engineering yang realistis: tool yang hanya melaporkan total, data ekspor dari sistem lama, atau library yang hasilnya perlu diperiksa, bukan langsung dipercaya. Salah satu desain ulang itu sempat ditutup saat pengajuan yang masih terbuka dibersihkan. Versi berikutnya menjadi yang terakhir merged dari kesepuluh ide tersebut.
 
 Kelima desain ulang itu akhirnya merged. Membangunnya lebih sulit daripada versi pertama, karena masing-masing kini menuntut lebih banyak pekerjaan yang memang dilakukan engineer sehari-hari. Proses membangun ulang itulah yang paling banyak mengajari saya tentang merancang evaluasi selama beberapa minggu tersebut.
 
@@ -182,7 +184,7 @@ Sampai akhir, backlog berisi lebih dari 400 ide dari lebih dari dua puluh ronde 
 
 Jika melihat kembali sepuluh hari pertama itu, saya akan mempertahankan lapisan ringkas tadi, kebiasaan menggugurkan ide sejak awal, probe agentic sungguhan, cek kunci jawaban yang independen, dan gerbang manusia.
 
-Saat artikel pertama kali diterbitkan, beberapa hal ini sudah saya catat untuk diubah:
+Namun, periode pertama itu juga memperlihatkan titik lemah metodenya. Saat artikel pertama kali diterbitkan, beberapa hal ini sudah saya catat untuk diubah:
 
 - **Keadilan dulu, kesulitan kemudian.** Aturan keadilan yang lebih ketat datang pada hari ketujuh, dan saya mengaudit ulang setiap task dan ide berdasarkan aturan itu. Ide yang tampak sangat sulit sering kali sulit hanya karena ada yang disembunyikan. Sejak itu, pemeriksaan keadilan dilakukan sebelum probe pertama.
 - **Pastikan pemeriksa buta benar-benar independen.** Pemeriksa kunci jawaban saya memang tidak pernah melihat kuncinya, tetapi berasal dari keluarga model yang sama dengan agent yang menulisnya, sehingga titik butanya bisa sama. Untuk versi berikutnya, saya ingin mencampur keluarga model.
