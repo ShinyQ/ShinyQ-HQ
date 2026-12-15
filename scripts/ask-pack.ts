@@ -122,6 +122,26 @@ export interface Deps {
   kv: KvClient;
   now?: () => Date;
   log?: (line: string) => void;
+  /** Waits between reads of a key that may not have propagated yet (tests pass an instant one). */
+  sleep?: (ms: number) => Promise<void>;
+}
+
+/**
+ * Workers KV is eventually consistent: a read through the API right after `publish` wrote `pack:index` can still
+ * return the previous index for up to about a minute. `flip` re-reads it this often before giving up.
+ */
+export const INDEX_READ_ATTEMPTS = 7;
+export const INDEX_RETRY_MS = 10_000;
+const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** The index entry of `version`, re-reading `pack:index` while a fresh publish propagates. */
+async function listedEntry({ kv, log = console.log, sleep = realSleep }: Deps, version: string): Promise<IndexEntry | undefined> {
+  for (let attempt = 1; ; attempt++) {
+    const entry = parseIndex(await kv.get(INDEX_KEY)).find((e) => e.version === version);
+    if (entry || attempt >= INDEX_READ_ATTEMPTS) return entry;
+    log(`${version} is not in ${INDEX_KEY} yet (read ${attempt} of ${INDEX_READ_ATTEMPTS}); waiting ${INDEX_RETRY_MS / 1000} s for KV to propagate.`);
+    await sleep(INDEX_RETRY_MS);
+  }
 }
 
 export interface PublishInput {
@@ -164,8 +184,9 @@ export async function publish({ kv, now = () => new Date(), log = console.log }:
 }
 
 /** Points `pack:current` at a version from `pack:index` after reading its value back and re-validating it. */
-export async function flip({ kv, log = console.log }: Deps, version: string): Promise<{ previous: string; version: string }> {
-  const entry = parseIndex(await kv.get(INDEX_KEY)).find((e) => e.version === version);
+export async function flip(deps: Deps, version: string): Promise<{ previous: string; version: string }> {
+  const { kv, log = console.log } = deps;
+  const entry = await listedEntry(deps, version);
   if (!entry) throw new Error(`${version} is not in ${INDEX_KEY}; only published versions can be served`);
   const value = await kv.get(packKey(version));
   if (value === null) throw new Error(`${packKey(version)} is missing`);
@@ -227,7 +248,10 @@ export async function status({ kv, log = console.log }: Deps): Promise<void> {
 const USAGE = "usage: bun scripts/ask-pack.ts publish --commit <sha> [--dry-run true] | flip <version> | pin <version> | rollback --commit <sha> [--dry-run true] | status | verify";
 
 /** The CLI. Returns the exit code: 0, or 1 on any failed KV call, check or argument (printed as a GitHub error annotation). */
-export async function run(argv: readonly string[], options: { env?: Record<string, string | undefined>; fetch?: typeof fetch; root?: string; log?: (line: string) => void } = {}): Promise<number> {
+export async function run(
+  argv: readonly string[],
+  options: { env?: Record<string, string | undefined>; fetch?: typeof fetch; root?: string; log?: (line: string) => void; sleep?: (ms: number) => Promise<void> } = {},
+): Promise<number> {
   const env = options.env ?? process.env;
   const root = options.root ?? process.cwd();
   const log = options.log ?? console.log;
@@ -243,7 +267,7 @@ export async function run(argv: readonly string[], options: { env?: Record<strin
     if (!["publish", "flip", "pin", "rollback", "status", "verify"].includes(command ?? "")) throw new Error(USAGE);
     if (!token || !account) throw new Error("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required");
     if (!namespace) throw new Error("wrangler.toml has no ASK_KV namespace id");
-    const deps: Deps = { kv: kvClient(options.fetch ?? fetch, account, namespace, token), log };
+    const deps: Deps = { kv: kvClient(options.fetch ?? fetch, account, namespace, token), log, sleep: options.sleep };
     const output = (values: Record<string, string>) => {
       if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, Object.entries(values).map(([k, v]) => `${k}=${v}\n`).join(""));
     };
