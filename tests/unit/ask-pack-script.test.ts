@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildPackArtifacts, type PackMeta } from "@/ask/pack";
 import { buildRepoPack } from "@/ask/repo-pack";
-import { COMMIT_TTL_SECONDS, commitKey, flip, INDEX_KEY, kvClient, PACK_KEEP, parseIndex, planPrune, planPublish, PROBE_KEY, publish, rollback, run, status, TOKEN_HINT, verify, type Deps, type IndexEntry } from "../../scripts/ask-pack";
+import { COMMIT_TTL_SECONDS, commitKey, flip, INDEX_KEY, INDEX_READ_ATTEMPTS, INDEX_RETRY_MS, kvClient, PACK_KEEP, parseIndex, planPrune, planPublish, PROBE_KEY, publish, rollback, run, status, TOKEN_HINT, verify, type Deps, type IndexEntry } from "../../scripts/ask-pack";
 import { packKey, POINTER_KEY } from "../../functions/_lib/pack-source";
 
 const ACCOUNT = "a".repeat(32);
@@ -60,7 +60,7 @@ beforeAll(() => {
 function setup() {
   const fake = fakeApi();
   const lines: string[] = [];
-  const deps: Deps = { kv: kvClient(fake.api, ACCOUNT, NAMESPACE, "token"), now: () => new Date("2026-10-19T00:00:00Z"), log: (l) => void lines.push(l) };
+  const deps: Deps = { kv: kvClient(fake.api, ACCOUNT, NAMESPACE, "token"), now: () => new Date("2026-10-19T00:00:00Z"), log: (l) => void lines.push(l), sleep: async () => {} };
   return { ...fake, deps, lines };
 }
 
@@ -157,6 +157,27 @@ describe("ask-pack flip and rollback", () => {
     await expect(flip(deps, meta.version)).rejects.toThrow(/missing/);
   });
 
+  it("waits for a fresh publish to propagate: re-reads a stale pack:index before flipping, and gives up after the last read", async () => {
+    const { deps, store, lines } = setup();
+    await publish(deps, { json, meta, commit: "a1".repeat(20) });
+    const index = store.get(INDEX_KEY)!;
+    // KV serves the old (empty) index for the first two reads after the write, as the API can after a publish.
+    let stale = 2;
+    const reads: string[] = [];
+    const kv = { ...deps.kv, get: async (key: string) => (key === INDEX_KEY && (reads.push(key), stale-- > 0) ? "[]" : deps.kv.get(key)) };
+    const waits: number[] = [];
+    await expect(flip({ ...deps, kv, sleep: async (ms) => void waits.push(ms) }, meta.version)).resolves.toEqual({ previous: "", version: meta.version });
+    expect(reads).toHaveLength(3);
+    expect(waits).toEqual([INDEX_RETRY_MS, INDEX_RETRY_MS]);
+    expect(lines.join("\n")).toMatch(/not in pack:index yet \(read 1 of 7\)/);
+    expect(store.get(INDEX_KEY)).toBe(index);
+
+    const never = { ...deps.kv, get: async (key: string) => (key === INDEX_KEY ? "[]" : deps.kv.get(key)) };
+    const gaveUp: number[] = [];
+    await expect(flip({ ...deps, kv: never, sleep: async (ms) => void gaveUp.push(ms) }, "f".repeat(16))).rejects.toThrow(/not in pack:index/);
+    expect(gaveUp).toHaveLength(INDEX_READ_ATTEMPTS - 1);
+  });
+
   it("rolls back to the pack deployed with a commit, or leaves the pointer with a note", async () => {
     const { deps, store } = setup();
     await publish(deps, { json, meta, commit: "a1".repeat(20) });
@@ -221,7 +242,7 @@ describe("ask-pack verify, dry run and exit codes", () => {
     const lines: string[] = [];
     // The namespace comes from the repo's wrangler.toml; route every call to the fake API whatever its id.
     const api = ((input: string | URL | Request, init?: RequestInit) => fake.api(String(input).replace(/namespaces\/[^/]+/, `namespaces/${NAMESPACE}`), init)) as typeof fetch;
-    const code = await run(argv, { env, fetch: api, log: (l) => void lines.push(l) });
+    const code = await run(argv, { env, fetch: api, log: (l) => void lines.push(l), sleep: async () => {} });
     return { code, lines: lines.join("\n"), fake };
   };
 

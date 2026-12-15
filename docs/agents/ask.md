@@ -77,7 +77,7 @@ All bindings and vars live in `wrangler.toml`.
 ## Deploy
 
 - Deploy from the repo root so `functions/` is bundled: `bun run build`, then `bunx wrangler pages deploy out --project-name=kurniadi --branch=main`.
-- `deploy.yml` publishes the pack (`ask-pack.ts publish --commit`) before `wrangler pages deploy`, flips `pack:current` right after it and flips back when the smoke check fails; `rollback.yml` flips to the rolled-back commit's pack (`pack:commit:<sha>`). A deploy by hand runs `bun scripts/ask-pack.ts publish --commit "$(git rev-parse HEAD)"` before the upload and `flip <version>` after it (runbook section 17).
+- `deploy.yml` publishes the pack (`ask-pack.ts publish --commit`) before `wrangler pages deploy`, flips `pack:current` right after it and flips back when the smoke check fails (`flip` re-reads a stale `pack:index` up to `INDEX_READ_ATTEMPTS` times, 10 s apart, because the KV API can serve the old index for about a minute after `publish`); `rollback.yml` flips to the rolled-back commit's pack (`pack:commit:<sha>`). A deploy by hand runs `bun scripts/ask-pack.ts publish --commit "$(git rev-parse HEAD)"` before the upload and `flip <version>` after it (runbook section 17).
 - The deploy token `CLOUDFLARE_API_TOKEN` (account-owned token `hq-ci-deploy`, a `production` environment secret) needs Workers KV Storage: Edit (account) on top of its Pages and Workers permissions; without it the publish step fails with that hint.
 
 ## Content release checklist
