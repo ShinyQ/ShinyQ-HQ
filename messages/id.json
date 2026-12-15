@@ -9,7 +9,7 @@
     "cv": "CV",
     "build": "Cara situs ini dibuat",
     "security": "Keamanan",
-    "pricing": "Contoh harga"
+    "pricing": "Harga"
   },
   "nav": {
     "label": "Navigasi utama",
@@ -22,7 +22,7 @@
     "cv": "CV",
     "build": "Cara situs ini dibuat",
     "security": "Keamanan",
-    "pricing": "Contoh harga",
+    "pricing": "Harga",
     "language": "Bahasa",
     "skip": "Langsung ke konten",
     "work": "Karya",
@@ -227,6 +227,30 @@
     "source": "Source code di GitHub"
   },
   "pricing": {
+    "estimatorTitle": "Estimasi Proyek Ini",
+    "scopeLabel": "Scope",
+    "scenarioLabel": "Setup operasional",
+    "horizonLabel": "Periode",
+    "scopeMust": "Hanya Must have",
+    "scopeShould": "Must dan Should have",
+    "scopeCould": "Semuanya",
+    "estimateTotal": "Estimasi total",
+    "estimateBuild": "Build",
+    "estimateRunning": "Setup, hosting, dan AI sesuai biaya aktual",
+    "estimateMaintenance": "Maintenance",
+    "estimateNote": "Dibulatkan dengan tarif awal. Maintenance dimulai setelah garansi {days} hari.",
+    "atCost": "Hosting dan AI sesuai biaya aktual",
+    "costSplitTitle": "Biaya Bulanan Per Setup",
+    "builtBeforeTitle": "Pernah Dibangun",
+    "builtBeforeIntro": "Pekerjaan sejenis yang sudah dikirim, beserta hasilnya.",
+    "similarScope": "Harga untuk pekerjaan serupa",
+    "teaserText": "Mulai {rate} per jam: {count} contoh scope dengan jam kerja, jadwal, dan biaya operasional, dalam USD atau IDR.",
+    "seePricing": "Lihat harga",
+    "quickRates": "Tarif mulai {rate} per jam",
+    "rateTitle": "Tarif awal",
+    "atAGlance": "Sekilas",
+    "customTitle": "Kebutuhan Lain",
+    "customText": "Setiap proyek mendapat penawaran sendiri dari rincian fitur, dengan tarif dan metode yang sama.",
     "offeringsTitle": "Contoh Layanan",
     "currency": "Mata uang",
     "rateFrom": "Tarif mulai",
@@ -250,7 +274,7 @@
     "cta": "Diskusikan proyek",
     "na": "t/a",
     "fullBreakdown": "Rincian lengkap",
-    "back": "Contoh Harga",
+    "back": "Harga",
     "toc": "Isi halaman",
     "briefTitle": "Ringkasan Proyek",
     "featuresTitle": "Fitur dan Effort",
@@ -1234,14 +1258,14 @@
     "buildDescription": "Cara {name} membangun ShinyQ HQ bersama AI coding agent: spec dan rencana tertulis, pull request kecil, dan gate otomatis di setiap merge.",
     "securityTitle": "Keamanan aplikasi dan AI oleh {name}",
     "securityDescription": "Cara {name} mengamankan aplikasi software dan AI: Azure tanpa key, least privilege, pertahanan LLM, dan gate keamanan CI.",
-    "pricingTitle": "Contoh harga AI engineering oleh {name}",
-    "pricingOfferingTitle": "{title}: contoh harga oleh {name}",
+    "pricingTitle": "Harga AI engineering oleh {name}",
+    "pricingOfferingTitle": "{title}: harga oleh {name}",
     "pricingOfferingTails": {
       "1": "Jam kerja, jadwal, biaya operasional, dan total, dalam USD atau IDR.",
       "2": "Jam kerja, jadwal, dan biaya operasional, dalam USD atau IDR.",
       "3": "Dalam USD atau IDR."
     },
-    "pricingOfferingShort": "Contoh harga.",
+    "pricingOfferingShort": "Harga.",
     "pricingDescription": "Cara {name} menghitung harga AI engineering freelance: jam kerja dari rincian fitur, satu tarif per jam, dan contingency 10%, dalam USD atau IDR.",
     "podTitle": "{title} oleh {name}",
     "postTitle": "{title} oleh {name}",
@@ -1352,9 +1376,9 @@
           "eyebrow": "Keamanan"
         },
         "pricing": {
-          "title": "Contoh harga",
+          "title": "Harga",
           "subtitle": "Jam kerja, satu tarif, dan contingency 10%, dalam USD atau IDR",
-          "eyebrow": "Harga"
+          "eyebrow": "Freelance AI engineering"
         }
       }
     }

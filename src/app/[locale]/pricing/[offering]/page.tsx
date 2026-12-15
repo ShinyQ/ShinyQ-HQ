@@ -3,14 +3,19 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/JsonLd";
 import { PageIntro, SectionSplit } from "@/components/page/Layout";
+import { BarList, Meter, PaymentTimeline, SplitBar, Swatch } from "@/components/pricing/Charts";
 import { CurrencySwitch } from "@/components/pricing/CurrencySwitch";
+import { Estimator } from "@/components/pricing/Estimator";
 import { CURRENCY_SCOPE_ID, each, Money } from "@/components/pricing/Money";
 import { ScheduleBars } from "@/components/pricing/ScheduleBars";
 import { ScrollTable } from "@/components/pricing/ScrollTable";
+import { getPod } from "@/content/load";
 import { LOCALES } from "@/content/locales";
 import {
   buildBreakdown,
+  CURRENCIES,
   defaultCurrency,
+  estimatorMatrix,
   featurePrice,
   formatCompact,
   formatExact,
@@ -54,9 +59,9 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/pricing/
   return getOffering(offering) ? seoMetadata(assertLocale(locale), `/pricing/${offering}`) : {};
 }
 
-const SECTIONS = ["brief", "features", "schedule", "running", "totals", "payments", "assumptions"] as const;
+const SECTIONS = ["brief", "features", "schedule", "running", "totals", "payments", "proof", "assumptions"] as const;
 
-/** One example offering in full: brief, priced features by epic, schedule, running costs by scenario, totals, payments. */
+/** One example offering in full: an estimator, brief, priced features by epic, schedule, running costs, totals, payments, proof. */
 export default async function PricingOfferingPage({ params }: PageProps<"/[locale]/pricing/[offering]">) {
   const { locale: raw, offering: slug } = await params;
   const locale: Locale = assertLocale(raw);
@@ -78,8 +83,22 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
     running: t("runningTitle"),
     totals: t("totalsTitle"),
     payments: t("paymentsTitle"),
+    proof: t("builtBeforeTitle"),
     assumptions: t("assumptionsTitle"),
   };
+  const proof = o.proof.map((slug) => getPod(slug)).filter((pod) => pod !== undefined);
+  const sections = SECTIONS.filter((id) => id !== "proof" || proof.length > 0);
+  const matrix = estimatorMatrix(page, data, o, locale);
+  const scopeLabel = { Must: t("scopeMust"), Should: t("scopeShould"), Could: t("scopeCould") };
+  const epics = groupTotals(o, "epic");
+  const maxEpic = Math.max(...epics.map((e) => e.hours));
+  const monthlySplit = (s: (typeof SCENARIOS)[number]) =>
+    Object.fromEntries(
+      CURRENCIES.map((c) => {
+        const m = monthly(page, data, o, s, c);
+        return [c, [(m.infra + m.ai) / m.total, m.maintenance / m.total]];
+      }),
+    ) as Record<Currency, number[]>;
   const keyNumbers = [
     { label: t("colEffort"), value: t("hours", { count: Math.round(totalHours(o)) }) },
     { label: t("colWeeks"), value: t("weeks", { count: d.weeks }) },
@@ -122,19 +141,66 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
         </p>
       </PageIntro>
 
-      <section aria-label={t("featuresTitle")} className="pv-wrap mt-10">
-        <div className="flex justify-end pb-3">
-          <CurrencySwitch target={CURRENCY_SCOPE_ID} initial={defaultCurrency(locale)} label={t("currency")} />
-        </div>
-        <div>
-          <dl className="grid grid-cols-2 border-y border-line md:grid-cols-4">
+      <section aria-label={t("atAGlance")} className="pv-wrap mt-10 grid gap-10 lg:grid-cols-12 lg:gap-8">
+        <div className="min-w-0 lg:col-span-7">
+          <div className="flex justify-end pb-3 lg:justify-start">
+            <CurrencySwitch target={CURRENCY_SCOPE_ID} initial={defaultCurrency(locale)} label={t("currency")} />
+          </div>
+          <dl className="grid grid-cols-2 border-y border-line">
             {keyNumbers.map((k, i) => (
-              <div key={k.label} className={`flex flex-col gap-1 py-4 md:pr-6 ${i % 2 ? "border-l border-line pl-4 md:pl-6" : ""} ${i > 1 ? "border-t border-line md:border-t-0" : ""} ${i === 2 ? "md:border-l md:pl-6" : ""}`}>
+              <div key={k.label} className={`flex flex-col gap-1 py-5 pr-4 ${i % 2 ? "border-l border-line pl-4 sm:pl-6" : ""} ${i > 1 ? "border-t border-line" : ""}`}>
                 <dt className="pv-meta">{k.label}</dt>
-                <dd className="pv-num text-2xl">{k.value}</dd>
+                <dd className="pv-num text-3xl text-ink sm:text-4xl">{k.value}</dd>
               </div>
             ))}
           </dl>
+          <h2 className="pv-h3 mt-10">{t("savingsTitle")}</h2>
+          <div className="mt-4">
+            <BarList
+              rows={[
+                { label: t("manual"), share: 1, value: t("hours", { count: hrs(sv.manualHours) }), tone: "base" },
+                { label: t("withReuse"), share: sv.withReuse / sv.manualHours, value: t("hours", { count: hrs(sv.withReuse) }), tone: "base" },
+                { label: t("final"), share: sv.final / sv.manualHours, value: t("hours", { count: hrs(sv.final) }), tone: "build", strong: true },
+              ]}
+            />
+          </div>
+          <p className="pv-small mt-3">{t("saved", { percent: formatPercent(sv.savedShare, locale) })}</p>
+          <h2 className="pv-h3 mt-10">{t("prioritiesTitle")}</h2>
+          <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+            {priorities(page, o, "usd").map((p) => (
+              <div key={p.priority} className="rounded-[var(--radius-card)] border border-line p-4">
+                <dt className="pv-meta">{t(p.priority)}</dt>
+                <dd className="pv-num mt-1 text-xl text-ink">{p.hours ? t("hours", { count: hrs(p.hours) }) : t("none")}</dd>
+                {p.cumulativePrice !== null && (
+                  <dd className="pv-small mt-1">
+                    {t("stopsHere")}: {money((c) => priorities(page, o, c).find((x) => x.priority === p.priority)!.cumulativePrice!)}
+                  </dd>
+                )}
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="min-w-0 lg:col-span-5">
+          <div className="lg:sticky lg:top-24">
+            <Estimator
+              scopes={matrix.scopes.map((v) => ({ value: v, label: scopeLabel[v] }))}
+              scenarios={SCENARIOS.map((v) => ({ value: v, label: t(v) }))}
+              horizons={HORIZONS.map((n) => ({ value: String(n), label: t("months", { count: n }) }))}
+              cells={matrix.cells}
+              initial={{ scope: matrix.scopes.at(-1)!, scenario: "standard", horizon: "6" }}
+              labels={{
+                title: t("estimatorTitle"),
+                scope: t("scopeLabel"),
+                scenario: t("scenarioLabel"),
+                horizon: t("horizonLabel"),
+                total: t("estimateTotal"),
+                build: t("estimateBuild"),
+                running: t("estimateRunning"),
+                maintenance: t("estimateMaintenance"),
+                note: t("estimateNote", { days: page.warrantyDays }),
+              }}
+            />
+          </div>
         </div>
       </section>
 
@@ -144,7 +210,7 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
             {t("toc")}
           </h2>
           <ul className="flex gap-1.5 whitespace-nowrap">
-            {SECTIONS.map((id) => (
+            {sections.map((id) => (
               <li key={id}>
                 <a href={`#${id}`} className="chip min-h-11">
                   {sectionTitle[id]}
@@ -184,49 +250,22 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
       </SectionSplit>
 
       <SectionSplit id="features" title={sectionTitle.features}>
-        <h3 className="pv-h3">{t("savingsTitle")}</h3>
-        <ol className="mt-3 grid gap-3 sm:grid-cols-3">
-          {[
-            [t("manual"), sv.manualHours],
-            [t("withReuse"), sv.withReuse],
-            [t("final"), sv.final],
-          ].map(([label, h], i) => (
-            <li key={String(label)} className={`rounded-xl border p-4 ${i === 2 ? "border-line-2 bg-surface-2" : "border-line"}`}>
-              <p className="pv-meta">{label}</p>
-              <p className="pv-num mt-1 text-2xl">{t("hours", { count: hrs(Number(h)) })}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="pv-small mt-2">{t("saved", { percent: formatPercent(sv.savedShare, locale) })}</p>
-
-        <h3 className="pv-h3 mt-10">{t("prioritiesTitle")}</h3>
-        <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-          {priorities(page, o, "usd").map((p) => (
-            <div key={p.priority} className="rounded-xl border border-line p-4">
-              <dt className="pv-meta">{t(p.priority)}</dt>
-              <dd className="pv-num mt-1 text-xl">{p.hours ? t("hours", { count: hrs(p.hours) }) : t("none")}</dd>
-              {p.cumulativePrice !== null && (
-                <dd className="pv-small mt-1">
-                  {t("stopsHere")}: {money((c) => priorities(page, o, c).find((x) => x.priority === p.priority)!.cumulativePrice!)}
-                </dd>
-              )}
-            </div>
-          ))}
-        </dl>
-
-        <ul className="mt-10 border-b border-line">
-          {groupTotals(o, "epic").map((epic) => (
-            <li key={epic.id} className="border-t border-line">
+        <ul className="border-b border-line">
+          {epics.map((epic) => (
+            <li key={epic.id} id={`epic-${epic.id}`} className="border-t border-line">
               <details className="group/row">
-                <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 py-3 sm:grid-cols-[minmax(0,1fr)_7rem_5rem_7rem] sm:items-baseline [&::-webkit-details-marker]:hidden">
+                <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_4.5rem_6rem] [&::-webkit-details-marker]:hidden">
                   <span className="pv-row-title">
                     {tr(epic.name, locale)}
                     <span aria-hidden="true" className="ml-2 inline-block text-ink-3 group-open/row:rotate-90">
                       ›
                     </span>
                   </span>
-                  <span className="pv-meta hidden sm:block">{t("featureCount", { count: epic.features.length })}</span>
-                  <span className="pv-meta text-right sm:text-left">{t("hours", { count: hrs(epic.hours) })}</span>
+                  <span className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto">
+                    <Meter share={epic.hours / maxEpic} />
+                    <span className="pv-meta mt-1 block sm:hidden">{t("featureCount", { count: epic.features.length })}</span>
+                  </span>
+                  <span className="pv-meta text-right">{t("hours", { count: hrs(epic.hours) })}</span>
                   <span className="hidden text-right font-semibold text-ink sm:block">{money((c) => featurePrice(page, epic.hours, c))}</span>
                 </summary>
                 <ScrollTable label={tr(epic.name, locale)} className="pb-4">
@@ -296,7 +335,21 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
       </SectionSplit>
 
       <SectionSplit id="running" title={sectionTitle.running} intro={t("scenarioNote")}>
-        <ScrollTable label={sectionTitle.running}>
+        <h3 className="pv-h3">{t("costSplitTitle")}</h3>
+        <ul className="mt-4 grid gap-4" data-testid="cost-split">
+          {SCENARIOS.map((sc) => (
+            <li key={sc} className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1 sm:grid-cols-[8rem_minmax(0,1fr)_8rem]">
+              <span className="text-sm text-ink">{t(sc)}</span>
+              <SplitBar shares={monthlySplit(sc)} tones={["running", "maintenance"]} />
+              <span className="pv-num col-start-2 text-sm text-ink sm:col-start-auto sm:text-right">{money((c) => monthly(page, data, o, sc, c).total, formatTable, t("perMonthShort"))}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="pv-small mt-3 flex flex-wrap gap-x-5 gap-y-1">
+          <Swatch tone="running">{t("atCost")}</Swatch>
+          <Swatch tone="maintenance">{t("maintenance")}</Swatch>
+        </p>
+        <ScrollTable label={sectionTitle.running} className="mt-10">
           <thead>
             <tr>
               <th scope="col">{t("colComponent")}</th>
@@ -446,37 +499,37 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
       </SectionSplit>
 
       <SectionSplit id="payments" title={sectionTitle.payments}>
-        <ScrollTable label={sectionTitle.payments}>
-          <thead>
-            <tr>
-              <th scope="col">{t("colMilestone")}</th>
-              <th scope="col">{t("colWeek")}</th>
-              <th scope="col" className="text-right">
-                {t("colShare")}
-              </th>
-              <th scope="col" className="text-right">
-                {t("colAmount")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {d.payments.map((p) => (
-              <tr key={p.name}>
-                <th scope="row" className="font-normal">
-                  <span className="text-ink">{tr(p.name, locale)}</span>
-                  <span className="mt-0.5 block text-ink-3">{tr(p.trigger, locale)}</span>
-                </th>
-                <td>{t("weekOf", { n: p.week.replace(/^W/, "") })}</td>
-                <td className="text-right">{formatPercent(p.share, locale)}</td>
-                <td className="whitespace-nowrap text-right">{money((c) => build[c].total * p.share)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </ScrollTable>
-        <p className="pv-small mt-3">
+        <PaymentTimeline
+          weekLabel={(n) => t("weekOf", { n })}
+          items={d.payments.map((p) => ({
+            name: tr(p.name, locale),
+            trigger: tr(p.trigger, locale),
+            week: Number(p.week.replace(/^W/, "")),
+            share: formatPercent(p.share, locale),
+            amount: money((c) => build[c].total * p.share),
+          }))}
+        />
+        <p className="pv-small mt-8">
           {t("rateFrom")}: <Money amounts={each((c) => formatExact(page.rates[c], c, locale))} suffix={t("perHour")} />
         </p>
       </SectionSplit>
+
+      {proof.length > 0 && (
+        <SectionSplit id="proof" title={sectionTitle.proof} intro={t("builtBeforeIntro")}>
+          <ul className="grid gap-4 sm:grid-cols-2" data-testid="built-before">
+            {proof.map((pod) => (
+              <li key={pod.slug} className="hq-glow relative rounded-[var(--radius-card)] border border-line bg-surface p-5">
+                <h3 className="pv-h3">
+                  <Link href={`/labs/${pod.slug}`} className="pv-stretch">
+                    {pod.title[locale]}
+                  </Link>
+                </h3>
+                <p className="pv-small mt-2 text-ink-2">{pod.tagline[locale]}</p>
+              </li>
+            ))}
+          </ul>
+        </SectionSplit>
+      )}
 
       <SectionSplit id="assumptions" title={sectionTitle.assumptions} intro={t("quoteNote")}>
         <ol className="grid list-decimal gap-2 pl-5">
