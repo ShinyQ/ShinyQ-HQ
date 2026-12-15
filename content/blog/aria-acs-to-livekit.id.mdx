@@ -2,28 +2,30 @@
 title: "Migrasi Voice AI dari ACS ke LiveKit"
 date: "2026-10-27"
 updated: "2026-11-10"
-excerpt: "Voice agent AI pindah dari ACS ke LiveKit self-hosted. Drill PoC mencatat median hand-back 425 ms dalam 20 putaran; speedup terhadap ACS belum diukur setara."
+excerpt: "Jalur panggilan ACS keluar dari dukungan, jadi voice agent AI pindah ke LiveKit. Drill PoC: median hand-back 425 ms dari 20 putaran, tanpa pembanding setara."
 tags: ["voice-ai", "azure-openai-realtime", "evaluation", "case-study"]
 readingTime: "9 min"
 ---
 
-Saya memimpin migrasi voice agent AI realtime dengan grounding dari Azure Communication Services (ACS) ke LiveKit self-hosted di Metrodata. Dalam drill pada lingkungan proof-of-concept yang aktif, pengembalian panggilan dari operator ke AI mencatat median 425 ms dari 20 putaran. Hasil itu mengukur jalur baru. Saya belum punya perbandingan ACS dan LiveKit dengan kondisi setara yang dapat memisahkan pengaruh migrasi terhadap latensi.
+Di Metrodata, voice agent AI realtime dengan grounding menerima panggilan lewat Azure Communication Services (ACS), dan produknya masih dalam pengembangan. Namun, streaming audio yang menjadi tumpuannya akan berada di luar cakupan dukungan ACS, jadi saya memimpin migrasinya ke LiveKit self-hosted. Dalam drill pada lingkungan proof-of-concept yang aktif, pengembalian panggilan dari operator ke AI mencatat median 425 ms dari 20 putaran. Hasil itu mengukur jalur baru. Saya belum punya perbandingan ACS dan LiveKit dengan kondisi setara yang dapat memisahkan pengaruh migrasi terhadap latensi.
 
-Pekerjaan ini berawal dari batas dukungan layanan dan keputusan produk. Voice agent ini membutuhkan panggilan lewat browser, jawaban AI, serta pengalihan ke operator manusia. Sambungan ke jaringan telepon dan ketergantungan pada Teams tidak masuk kebutuhan tersebut. Karena itu, saya ingin mengganti jalur audio tanpa memindahkan orkestrasi agent yang sudah ada.
+Batas dukungan itu memaksa saya melihat ulang kebutuhan voice agent ini: panggilan lewat browser, jawaban AI, dan pengalihan ke operator manusia. Sambungan ke jaringan telepon dan ketergantungan pada Teams tidak termasuk di dalamnya. Karena itu, saya cukup mengganti jalur audio tanpa memindahkan orkestrasi agent yang sudah ada.
 
 ## <span id="batas-dukungan-untuk-skenario-panggilan-aria" />Batas Dukungan untuk Panggilan Voice Agent AI
 
 Microsoft mengumumkan penghentian ACS sebagai layanan standalone pada 23 September 2026, efektif 30 September 2028. Dalam [panduan retirement dan breaking changes resminya](https://learn.microsoft.com/en-us/azure/communication-services/acs-retirement-and-breaking-changes-guide), Microsoft membedakan cakupannya: Calling SDK, Call Automation, dan Audio Streaming masuk kategori breaking changes, sedangkan ACS Email dihentikan.
 
-Setelah tanggal tersebut, dukungan untuk layanan panggilan yang terdampak hanya berlaku pada skenario tertentu yang terintegrasi dengan Teams. Menghubungkan layanan AI saja tidak membuat workload standalone memenuhi syarat. Jalur yang dipakai voice agent ini juga disebut secara eksplisit: streaming audio dua arah dari server lewat WebSocket pada Call Automation.
+Setelah tanggal tersebut, layanan panggilan yang terdampak hanya didukung untuk skenario tertentu yang terintegrasi dengan Teams. Menghubungkan layanan AI saja tidak membuat workload standalone memenuhi syarat. Jalur yang dipakai voice agent ini bahkan disebut secara eksplisit: streaming audio dua arah dari server lewat WebSocket pada Call Automation.
 
-API panggilan ACS tidak seluruhnya dihapus, tetapi voice agent standalone kami akan berada di luar cakupan dukungan setelah batas waktu tersebut. Saya juga perlu memeriksa setiap pilihan integrasi Teams sampai ke kapabilitasnya, karena dukungan mengirim audio keluar dari panggilan belum otomatis mencakup pengiriman audio kembali ke dalamnya.
+API panggilan ACS tidak hilang semuanya. Namun, voice agent standalone kami akan berada di luar cakupan dukungan setelah batas waktu itu. Setiap pilihan integrasi Teams juga perlu saya periksa sampai ke kapabilitasnya, karena dukungan mengirim audio keluar dari panggilan belum tentu mencakup pengiriman audio kembali ke dalamnya.
 
-Voice agent ini masih dalam pengembangan, sehingga saya memilih pindah sebelum batas tersebut menjadi tenggat bagi pelanggan. Cakupan produknya tetap panggilan web, dengan layanan media yang kami kelola sendiri di Azure. LiveKit memenuhi kebutuhan itu tanpa menambah ketergantungan pada Teams. Untuk room yang kami butuhkan, Azure VM juga cukup tanpa harus mengoperasikan control plane Kubernetes.
+Voice agent ini masih dalam pengembangan, jadi saya memilih pindah sebelum batas itu menjadi tenggat bagi pelanggan. Cakupan produknya tetap panggilan web, dengan layanan media yang kami kelola sendiri di Azure. LiveKit memenuhi kebutuhan itu tanpa menambah ketergantungan pada Teams. Untuk room yang kami butuhkan, Azure VM juga cukup tanpa harus mengoperasikan control plane Kubernetes.
+
+Tujuan migrasinya sudah jelas. Pertanyaan berikutnya lebih sulit: seberapa banyak bagian agent yang ikut berubah?
 
 ## Mengganti Jalur Media, Mempertahankan Agent
 
-Pemisahan antara transport panggilan dan perilaku agent menentukan seberapa jauh kode perlu berubah. Saya memperkenalkan `CallChannel` untuk bergabung dan mengendalikan panggilan, serta `MediaLink` untuk menerima, mengirim, dan menghentikan audio. Implementasi ACS lebih dulu ditempatkan di balik kontrak tersebut. Setelah itu, LiveKit dapat memakai kontrak yang sama sebelum transport lama dihapus.
+Jawabannya ditentukan oleh pemisahan antara transport panggilan dan perilaku agent. Saya memperkenalkan `CallChannel` untuk bergabung dan mengendalikan panggilan, serta `MediaLink` untuk menerima, mengirim, dan menghentikan audio. Implementasi ACS lebih dulu saya tempatkan di balik kontrak tersebut. Setelah itu, LiveKit dapat memakai kontrak yang sama sebelum transport lama dihapus.
 
 <Architecture diagram="migration" caption="Jalur media sebelum dan sesudah migrasi. Setiap baris menunjukkan jalur tersendiri. Orkestrasi agent dan Azure OpenAI tetap dipakai, sementara transport panggilan beserta adapternya diganti." />
 
@@ -36,7 +38,9 @@ Alurnya dapat dibaca dari browser menuju model:
 
 Dengan batas itu, saya dapat mengganti kredensial untuk join, format pesan media, callback, serta dependency khusus channel tanpa menulis ulang perilaku pencarian knowledge atau eskalasi.
 
-Perilaku saat gagal juga dibuat jelas. Setelah ACS dihapus, panggilan baru ditolak jika channel media production tidak tersedia. Sistem tidak diam-diam memilih transport lain.
+Perilaku saat gagal juga dibuat jelas. Setelah ACS dihapus, panggilan baru ditolak jika channel media production tidak tersedia, bukan dialihkan diam-diam ke transport lain.
+
+Tetapi kontrak yang rapi baru membuktikan bahwa kode bisa berganti transport. Apakah penelepon benar-benar bisa terhubung, pulih, dan terdengar adalah soal lain. Jadi, berikutnya saya menguji jalur baru itu di titik-titik yang bisa gagal.
 
 ## Room yang Terhubung Belum Cukup
 
@@ -44,17 +48,17 @@ Perilaku saat gagal juga dibuat jelas. Setelah ACS dihapus, panggilan baru ditol
 
 Panggilan yang berhasil di jaringan terbuka belum membuktikan browser di jaringan kantor dapat terhubung.
 
-Dalam drill infrastruktur, Chromium berhasil memakai TURN lewat TLS pada port 443 saat UDP keluar diblokir. Sebelumnya, matcher HTTP di depan layanan media menunggu klien TURN sampai timeout. Saya mengganti pembedaan jalurnya dengan pemeriksaan awalan byte, lalu mengeluarkan alamat bridge Docker dari kandidat ICE yang diumumkan.
+Dalam drill infrastruktur, Chromium berhasil memakai TURN lewat TLS pada port 443 saat UDP keluar diblokir. Untuk sampai ke sana, jalurnya perlu diperbaiki: matcher HTTP di depan layanan media menunggu klien TURN sampai timeout. Saya mengganti cara pembedaannya dengan pemeriksaan awalan byte, lalu mengeluarkan alamat bridge Docker dari kandidat ICE yang diumumkan.
 
-Drill browser itu membuktikan jalur relay tersebut bekerja. Kondisi UDP diblokir dengan relay TLS yang sama tidak diulang pada jendela validasi live yang dipersingkat, sehingga hasil kedua pengujian itu tetap saya bedakan.
+Drill browser itu membuktikan jalur relay tersebut bekerja. Kondisi UDP diblokir dengan relay TLS yang sama tidak diulang pada jendela validasi live yang dipersingkat, jadi hasil kedua pengujian itu tetap saya pisahkan.
 
 ### Backend Sudah Pulih, Penelepon Belum Mendengar Apa-Apa
 
-Pada uji pertama dengan mematikan paksa node media, penelepon terus berada dalam keadaan reconnecting dan tidak pulih.
+Uji berikutnya adalah kehilangan node. Pada percobaan pertama, node media dimatikan paksa dan penelepon terus berada dalam keadaan reconnecting tanpa pernah pulih.
 
-Walaupun backend sudah dapat membuat room di node yang masih sehat, browser tetap mencoba node lama karena belum mengetahui bahwa session panggilan sudah dipindahkan. Pada salah satu perbaikan berikutnya, AI juga sempat membacakan kalimat resume sebelum penelepon masuk ke room pengganti. Log server menunjukkan proses resume berhasil, sementara kalimatnya tidak terdengar oleh penelepon.
+Backend sebenarnya sudah dapat membuat room di node yang masih sehat. Namun, browser tetap mencoba node lama karena belum tahu bahwa session panggilan sudah dipindahkan. Pada salah satu perbaikan berikutnya, AI malah sempat membacakan kalimat resume sebelum penelepon masuk ke room pengganti. Log server mencatat resume berhasil, padahal kalimatnya tidak terdengar oleh penelepon.
 
-Saya menghubungkan proses rejoin browser dengan perubahan node media pada session dan membuat audio resume menunggu track penelepon. Pada dua drill terakhir, suara AI kembali terdengar setelah 11,5 detik dan 13,0 detik sejak node dimatikan. Konteks percakapan tetap tersimpan.
+Akhirnya, saya menghubungkan proses rejoin browser dengan perubahan node media pada session dan membuat audio resume menunggu track penelepon. Pada dua drill terakhir, suara AI kembali terdengar setelah 11,5 detik dan 13,0 detik sejak node dimatikan. Konteks percakapan tetap tersimpan.
 
 Pemulihannya membaik dalam drill tersebut, tetapi jedanya masih terdengar. Failover ini belum mulus.
 
@@ -62,27 +66,31 @@ Pemulihannya membaik dalam drill tersebut, tetapi jedanya masih terdengar. Failo
 
 Kegagalan join awal pada perangkat mobile menunjukkan bahwa retry kami hanya menangani satu jenis negotiation error. Saya memperluasnya menjadi retry koneksi yang dibatasi, dengan join token baru pada setiap percobaan. Error izin mikrofon dan error dari permintaan backend tetap tidak diulang lewat jalur itu.
 
-Commit terpisah memperbaiki test mobile untuk skenario "drop 30 detik". Test tersebut memicu reconnecting sebelum join awal selesai, lalu penyelesaian join menimpa state yang sedang ditunggu oleh test. Saya membuat test menunggu state listening dan memeriksa publikasi mikrofon dengan polling. Pengulangan test yang kemudian lulus membuktikan kestabilan test itu, bukan penurunan call drop pada perangkat mobile.
+Commit terpisah memperbaiki test mobile untuk skenario "drop 30 detik". Test tersebut memicu reconnecting sebelum join awal selesai, lalu penyelesaian join menimpa state yang sedang ditunggu test. Saya membuat test menunggu state listening dan memeriksa publikasi mikrofon dengan polling. Pengulangan test yang kemudian lulus membuktikan kestabilan test itu, bukan penurunan call drop pada perangkat mobile.
 
-Ada pula kegagalan koneksi akibat navigasi client-side. Browser mempertahankan Content Security Policy dari dokumen yang pertama kali dimuat. Jika policy yang mengenali host LiveKit hanya diberikan pada halaman panggilan, pengunjung bisa gagal terhubung sampai melakukan reload. Policy runtime itu akhirnya perlu diterapkan pada setiap dokumen halaman.
+Ada pula kegagalan koneksi akibat navigasi client-side. Browser mempertahankan Content Security Policy dari dokumen yang pertama kali dimuat. Jika policy yang mengenali host LiveKit hanya diberikan pada halaman panggilan, pengunjung bisa gagal terhubung sampai me-reload halaman. Karena itu, policy runtime perlu diterapkan pada setiap dokumen halaman.
 
-## Pembaruan Lain di Sekitar Cutover
+Dalam drill, panggilan kini bisa terhubung dan pulih. Sayangnya, ACS masih tertanam di bagian lain sistem, dan bagian itu juga harus dibereskan.
 
-Penghapusan ACS ikut menyentuh email, secrets, observability, dan test. Sebagian mengganti layanan yang dihentikan secara langsung. Sebagian lagi memperbaiki jalur baru setelah cutover.
+## Penghapusan ACS Menjangkau Lebih dari Panggilan
+
+Cutover ini ikut menyentuh email, secrets, observability, dan test. Sebagian mengganti layanan yang dihentikan secara langsung. Sebagian lagi memperbaiki jalur baru setelah cutover.
 
 **Pengiriman email dipisahkan dari transport panggilan.** Email ringkasan memakai interface provider dengan pilihan Microsoft Graph dan SMTP, serta outbox untuk menangani pengiriman. Kami tidak perlu mempertahankan ACS Email hanya karena sebelumnya dipakai bersama layanan suara. Kegagalan pengiriman dapat dicatat dan ditangani terpisah dari panggilan.
 
-**Setiap environment memakai satu vault.** Integrasi media dan email sempat menambah vault tersendiri. Saya menyatukannya ke vault environment dan menambahkan skrip migrasi yang secara default hanya menampilkan rencana perubahan. Saat dijalankan, skrip melakukan drain workload, memperbarui referensi, lalu me-restart dan memeriksa node media satu per satu. Perbaikan berikutnya melengkapi dependency Azure pada helper dan membedakan helper yang crash dari drain yang melewati batas waktu.
+**Setiap environment memakai satu vault.** Integrasi media dan email sempat menambah vault tersendiri. Saya menyatukannya ke vault environment dan menambahkan skrip migrasi yang secara default hanya menampilkan rencana perubahan. Saat dijalankan, skrip itu men-drain workload, memperbarui referensi, lalu me-restart dan memeriksa node media satu per satu. Perbaikan berikutnya melengkapi dependency Azure pada helper dan membedakan helper yang crash dari drain yang melewati batas waktu.
 
-Konfigurasi yang perlu dipelihara berkurang, tetapi cakupan akses juga berubah karena identity node media pada deployment yang memakai access policy dapat membaca lebih banyak secret di vault bersama. Keputusan ini memudahkan operasi dengan konsekuensi pada isolasi akses.
+Konfigurasi yang perlu dipelihara memang berkurang, tetapi cakupan akses ikut berubah: pada deployment yang memakai access policy, identity node media dapat membaca lebih banyak secret di vault bersama. Keputusan ini memudahkan operasi, dengan konsekuensi pada isolasi akses.
 
-**Metric relay akhirnya benar-benar dikirim.** Alert untuk porsi koneksi TURN tidak berguna jika tidak ada komponen yang melaporkan koneksi terpilih. Saya menambahkan `aria.livekit.ice.relay` dari pasangan kandidat ICE yang dipilih browser saat connect, reconnect, dan rejoin. Metric ini membedakan koneksi langsung dan relay agar tim operasional dapat memeriksa transport yang dipakai. Pengirimannya bersifat best-effort dan dihitung per koneksi, sehingga tidak mewakili durasi media atau membuktikan pemakaian relay berkurang.
+**Metric relay akhirnya benar-benar dikirim.** Alert untuk porsi koneksi TURN tidak berguna jika tidak ada komponen yang melaporkan koneksi terpilih. Saya menambahkan `aria.livekit.ice.relay` dari pasangan kandidat ICE yang dipilih browser saat connect, reconnect, dan rejoin. Metric ini membedakan koneksi langsung dan relay agar tim operasional dapat memeriksa transport yang dipakai. Pengirimannya bersifat best-effort dan dihitung per koneksi, jadi tidak mewakili durasi media atau membuktikan pemakaian relay berkurang.
 
 **Takeover perlu membatalkan pekerjaan yang belum selesai.** Prompt tunggu bisa masih dirender ketika operator mengambil panggilan. Pembatalan tidak menemukan prompt yang sedang diputar, lalu hasil render yang terlambat justru terdengar saat operator berbicara. Guard berdasarkan generasi prompt kini membuang render yang selesai setelah pembatalan. Saya juga menambahkan retry pembuatan kalimat resume selama AI masih muted, agar hand-back tidak harus meminta jawaban model baru ketika terjadi throttling.
 
 Drill tersebut menemukan masalah kapasitas model di samping bug media. Response yang gagal mulai dicatat dan diberi retry. Trace frame pada pengujian berikutnya juga mengoreksi diagnosis awal: frame penelepon tetap masuk, sementara deteksi akhir giliran berbasis model terhenti saat throttling. Kebutuhan kapasitas model tetap harus dihitung setelah transport diganti.
 
-**Test memeriksa perilaku yang dijalankan.** Pada backend, pemeriksaan string source diganti dengan menjalankan startup guard, memeriksa izin token, membaca telemetry yang diekspor, dan memastikan event tersimpan. Test frontend yang hanya mengulang nilai konstanta dihapus atau diganti pemeriksaan kontrak. Penghapusan ACS juga membuang dependency SDK-nya serta backend Bun yang sudah tidak dipakai, sehingga jalur runtime tetap memakai layanan realtime Python dan LiveKit.
+**Test memeriksa perilaku yang dijalankan.** Pada backend, pemeriksaan string source diganti dengan menjalankan startup guard, memeriksa izin token, membaca telemetry yang diekspor, dan memastikan event tersimpan. Test frontend yang hanya mengulang nilai konstanta dihapus atau diganti pemeriksaan kontrak. Penghapusan ACS juga membuang dependency SDK-nya serta backend Bun yang sudah tidak dipakai, sehingga jalur runtime tinggal memakai layanan realtime Python dan LiveKit.
+
+Setelah ACS keluar dari runtime, tinggal satu pertanyaan: apa yang bisa dikatakan secara jujur oleh jendela validasi live tentang jalur baru ini?
 
 ## Hasil yang Memang Terukur
 
@@ -94,7 +102,7 @@ Jendela validasi live ini merupakan pengujian PoC yang dipersingkat. Angkanya be
 | Takeover operator dan hand-back, empat panggilan dengan lima putaran per panggilan | 20 putaran berhasil; hand-back yang terdengar oleh penelepon P50 425 ms, P95 2,4 detik; kalimat resume tersedia di cache dalam 19 putaran | Sebagian hand-back masih jauh lebih lambat, dan drill alur persetujuan berikutnya menemukan kegagalan lain |
 | Setup panggilan selama jendela validasi | 70 dari 74 setup berhasil, 94,6%, dengan target 99% | Gate setup gagal; penyebabnya antara lain deployment yang tumpang tindih, cold start, dan kegagalan publikasi track lewat relay |
 
-Referensi harness ACS sebelumnya mencatat P50 2701 ms dan P95 4325 ms dari 30 giliran, tetapi emulator pada pengujian itu memasukkan audio langsung ke backend tanpa melewati media plane ACS. Konfigurasi agent dan kondisi pengujiannya juga berbeda dari panggilan LiveKit.
+Godaan berikutnya adalah membandingkan angka ini dengan jalur lama. Referensi harness ACS sebelumnya mencatat P50 2701 ms dan P95 4325 ms dari 30 giliran. Masalahnya, emulator pada pengujian itu memasukkan audio langsung ke backend tanpa melewati media plane ACS. Konfigurasi agent dan kondisi pengujiannya juga berbeda dari panggilan LiveKit.
 
 Karena itu, angka ACS tersebut belum dapat dipakai untuk menghitung persentase percepatan akibat penggantian transport. Jalur LiveKit sudah diukur dan memenuhi beberapa sasaran drill, tetapi perbandingan sebelum dan sesudah dengan kondisi setara belum tersedia.
 
@@ -106,14 +114,14 @@ Struktur biaya juga berubah. Komponen layanan panggilan bermeter diganti dengan 
 
 Pada 10 November, saya memeriksa catatan instalasi 7/8 November bersama hasil uji panggilan di atas. Instalasi Service Catalog yang lebih baru lolos 27 dari 27 pemeriksaan otomatis: manifest bertanda tangan, hash artefak dan digest image, container media minimal yang berjalan non-root, serta admin API yang tetap nonaktif. Artefak yang sengaja diubah juga ditolak sebelum deployment infrastruktur.
 
-Dari instalasi itu saya menemukan race saat mengambil sertifikat. Node media bisa memintanya sebelum proses instalasi selesai mengimpor sertifikat, lalu menunggu siklus renewal berikutnya. Saya menambahkan retry terbatas khusus pengambilan pertama. Pada drill tercatat, kedua node menerima sertifikat dalam dua menit sejak import.
+Instalasi itu juga memperlihatkan race saat mengambil sertifikat. Node media bisa memintanya sebelum proses instalasi selesai mengimpor sertifikat, lalu menunggu siklus renewal berikutnya. Saya menambahkan retry terbatas khusus untuk pengambilan pertama. Pada drill tercatat, kedua node menerima sertifikat dalam dua menit sejak import.
 
-Hasil tersebut belum membuktikan percakapan berjalan baik. Sign-in admin pertama, pembuatan agent, dan panggilan browser interaktif di instalasi itu masih menunggu validasi langsung. Test instalasi tidak menggantikan jendela PoC terbatas, menghapus kegagalan gate setup, atau membuktikan turn-taking membaik.
+Namun, hasil tersebut belum membuktikan percakapan berjalan baik. Sign-in admin pertama, pembuatan agent, dan panggilan browser interaktif di instalasi itu masih menunggu validasi langsung. Test instalasi tidak menggantikan jendela PoC terbatas, menghapus kegagalan gate setup, atau membuktikan turn-taking membaik.
 
 ## Hal yang Masih Perlu Diuji
 
 Sasaran latensi giliran P50 sebesar 900 ms masih belum tercapai. Validasi dengan mikrofon sungguhan dan cakupan jaringan yang lebih luas juga ditunda.
 
-Turn-taking pun belum selesai. Pada eksperimen start-hold live berikutnya, cut-off tercatat pada 8 dari 15 ujaran sebelum perubahan dan 9 dari 15 sesudahnya. Sampel kecil itu tidak menunjukkan perbaikan. Mekanisme interupsi dan hasil negatif tersebut sudah saya bahas dalam [Cara Kami Membuat Voice Agent Bisa Diinterupsi](/id/blog/making-a-voice-agent-interruptible), sehingga tidak saya hitung lagi sebagai hasil migrasi.
+Turn-taking pun belum selesai. Pada eksperimen start-hold live berikutnya, cut-off tercatat pada 8 dari 15 ujaran sebelum perubahan dan 9 dari 15 sesudahnya. Sampel kecil itu tidak menunjukkan perbaikan. Mekanisme interupsi dan hasil negatif tersebut sudah saya bahas dalam [Cara Kami Membuat Voice Agent Bisa Diinterupsi](/id/blog/making-a-voice-agent-interruptible), jadi tidak saya hitung lagi sebagai hasil migrasi.
 
-Saya mengarahkan AI coding agent untuk sebagian besar implementasi, lalu meninjau dan menggabungkan pekerjaannya. Voice agent ini kini memiliki jalur media self-hosted, hand-back dari cache yang terukur dalam drill, serta kontrol pemulihan dan operasional yang eksplisit. Keunggulan latensi atau biaya terhadap ACS di production belum terbukti, sehingga pemeriksaan setup dan mikrofon sungguhan masih membutuhkan jendela validasi yang lebih besar.
+Saya mengarahkan AI coding agent untuk sebagian besar implementasi, lalu meninjau dan menggabungkan pekerjaannya. Voice agent ini kini memiliki jalur media self-hosted, hand-back dari cache yang terukur dalam drill, serta kontrol pemulihan dan operasional yang eksplisit. Keunggulan latensi atau biaya terhadap ACS di production belum terbukti. Karena itu, pemeriksaan setup dan mikrofon sungguhan masih membutuhkan jendela validasi yang lebih besar.

@@ -2,24 +2,24 @@
 title: "Ten Very Hard Benchmark Tasks in Ten Days"
 date: "2026-11-02"
 updated: "2026-11-10"
-excerpt: "First AI benchmark job: ten Indonesian tasks in ten days, all ten merged in the end, five after a redesign. Over 300 ideas killed. The method I used."
+excerpt: "My first AI benchmark job: ten Indonesian tasks in ten days. Most ideas were unfair or too easy, so I killed over 300. All ten merged, five after a redesign."
 tags: ["ai-benchmarks", "llm-evaluation", "ai-coding-agents", "multi-agent-workflow", "case-study"]
 readingTime: "12 min"
 ---
 
-On 24 October 2026 I started freelancing as an AI benchmark engineer. I had never built a benchmark task before. In the first ten days I opened ten tasks as pull requests. By the time I published this article, five had merged. Most were rated very hard, the benchmark's highest difficulty band.
+On 24 October 2026 I started freelancing as an AI benchmark engineer, building Indonesian-language tasks for Terminal-Bench, a public benchmark for AI coding agents. But I had never built a benchmark task before, and the hard part turned out to be making models fail fairly, not just making them fail. So I wrote every rule down, killed ideas early, and let AI agents do much of the work behind human gates. In the first ten days I opened ten tasks as pull requests. By the time I published this article, five had merged. Most were rated very hard, the benchmark's highest difficulty band.
 
 *Update, 10 November 2026: the work has wrapped up. All ten ideas eventually merged, five of them after a redesign. The full ending is in [How it ended](#how-it-ended).*
 
-I build Indonesian-language tasks for Terminal-Bench, a public benchmark for AI coding agents. In each task, an agent gets a terminal, realistic Indonesian workplace files and an instruction written in Indonesian. It has to write a program that does the job. Hidden tests then grade the output, including on data the agent never saw. Frontier models from OpenAI, Google and Anthropic run every task many times, and their pass rate decides which difficulty band it lands in.
+In each task, an agent gets a terminal, realistic Indonesian workplace files and an instruction written in Indonesian. It has to write a program that does the job. Hidden tests then grade the output, including on data the agent never saw. Frontier models from OpenAI, Google and Anthropic run every task many times, and their pass rate decides which difficulty band it lands in.
 
-I can't show you a single task. The data belongs to the client, and publishing the task would risk teaching future models the answer instead of testing the skill. So this post is about the method, not the tasks: how I checked fairness, rejected ideas early, and kept more than seventy AI sessions from stepping on each other.
+I can't show you a single task, though. The data belongs to the client, and publishing a task would risk teaching future models the answer instead of testing the skill. So this post is about the method, not the tasks: how I checked fairness, rejected ideas early, and kept more than seventy AI sessions from stepping on each other.
 
 The workflow and numbers below describe those first ten days. The later-review section is a separate snapshot.
 
 ## Learning the job from merged work
 
-Being new, I did not start with ideas. I started by reading. Before the first task, I had agents collect the merged and rejected tasks in my language, their review threads and the asks reviewers kept repeating. I turned that into a short playbook: what got tasks merged, what got them closed, and the questions each reviewer tends to ask.
+Having never built a task, I did not start with ideas. I started by reading. Before the first task, I had agents collect the merged and rejected tasks in my language, their review threads and the asks reviewers kept repeating. I turned that into a short playbook: what got tasks merged, what got them closed, and the questions each reviewer tends to ask.
 
 That reading is where I learned that the hard part of this job is not making models fail. It is making them fail fairly.
 
@@ -27,7 +27,7 @@ That reading is where I learned that the hard part of this job is not making mod
 
 The fastest way to build a task that models fail is to cheat: hide a rule nobody could guess, grade against a private word list, or leave the instruction ambiguous. Reviewers reject all three, and they are right to. A benchmark that punishes guessing measures luck.
 
-The bar I work to has two halves.
+So the bar I work to has two halves.
 
 The first is a fairness test. Imagine a second engineer who never sees the tests or the answer key. With only the instruction, the files in the environment and conventions any native Indonesian adult knows, they must be able to pass every hidden check. If a check needs anything beyond those three, it is unfair and it goes.
 
@@ -39,7 +39,7 @@ Between the two there is a narrow window. Here is an illustration, not a benchma
 - **Unfair.** The hidden data uses a suffix scheme that no visible file shows and no common convention defines. A careful human fails too, so reviewers reject it.
 - **Fair, but easy.** Nothing is stated. The visible files show 1.9 sorted before 1.10, and the hidden data has new versions. The examples expose a familiar convention; success would say little about handling an unfamiliar one.
 
-A very hard task has to be fair like the third version and still beat the models after the rule is written out. Most ideas cannot do both.
+A very hard task has to be fair like the third version and still beat the models after the rule is written out. Most ideas cannot do both, which raised the obvious question: where does fair difficulty come from at all?
 
 ### Where the difficulty comes from
 
@@ -56,9 +56,11 @@ And what does not work, from the ideas I killed (categories only):
 - difficulty that comes from hidden vocabulary, which disappears as soon as the task is made fair;
 - engineering depth on its own. A very hard task needs real terminal work, but wrapping a convention the models already know inside a bigger setup added work, not failures.
 
+Finding the rare idea that survives both tests meant screening hundreds of them, and much of that screening ran through AI agents. That created a different problem.
+
 ## A workspace an agent can pick up in sixty seconds
 
-AI agents did much of the research, building and checking in parallel sessions, and every new session started with no memory. The workspace was written for that reader. An agent first read a short entry file, which pointed to three more:
+AI agents did much of the research, building and checking in parallel sessions. The problem was that every new session started with no memory. So the workspace was written for that reader. An agent first read a short entry file, which pointed to three more:
 
 ```text
 workspace/
@@ -85,7 +87,7 @@ If this looks familiar, it is the constitution idea from [spec-driven developmen
 
 ## The funnel
 
-In that first sprint, every idea took the same path, and almost all of them died on it.
+With the state kept in files, every idea in that first sprint could take the same path. Almost all of them died on it.
 
 <Architecture diagram="idea-funnel" caption="From idea to merged task. Most ideas stop at the first two checks." />
 
@@ -101,11 +103,11 @@ In that first sprint, every idea took the same path, and almost all of them died
 
 In ten days that meant twenty numbered research rounds and more than 330 ideas in the backlog. Over 300 were killed, on paper or by a probe. Ten became pull requests.
 
-A high kill rate is the point. A NO-GO backed by evidence is a win: it costs far less than a pull request that dies in review.
+A high kill rate is the point. A NO-GO backed by evidence is a win: it costs far less than a pull request that dies in review. Killing ideas that fast, though, took many agent sessions running at once, and those needed rules of their own.
 
 ## Parallel agents without chaos
 
-The sessions ran in the GitHub Copilot app, with the Copilot CLI for probes and local checks. This is how they were organised:
+The sessions ran in the GitHub Copilot app, with the Copilot CLI for probes and local checks. This is how they were organised so they would not collide:
 
 <Architecture diagram="agent-organisation" caption="One coordinator, fenced lanes, independent researchers and a human gate on everything that leaves the machine." />
 
@@ -120,7 +122,7 @@ The sessions ran in the GitHub Copilot app, with the Copilot CLI for probes and 
 
 ## Human gates
 
-During those first ten days, AI drafted a lot. I decided everything that left the machine.
+During those first ten days, AI drafted a lot. Yet nothing left the machine unless I decided it should.
 
 - **No commit, push or pull request without my explicit OK.** Agents stopped and asked. Before a build pushed, the coordinator re-checked the result on disk and said so in its go message.
 - **I wrote every instruction.** I wrote it in my own Indonesian and pasted it in. The coordinator could suggest mechanical fixes only, and the build applied my text byte for byte, checked with a checksum. The agent listed the sentences the tests depended on, so my edits would not break them.
@@ -130,7 +132,7 @@ During those first ten days, AI drafted a lot. I decided everything that left th
 
 ## Reading failures
 
-Most of my mistakes were in reading results, not in building tasks.
+The gates kept unchecked work in. They did not stop me from misreading my own results, and that is where most of my mistakes were, not in building tasks. So reading got rules too:
 
 - **Separate language failures from coding failures.** Only failures that flip on the Indonesian feature are evidence; the rest are generic errors any task could produce.
 - **Count once per trial.** A failed run is one miss, however many tracebacks it prints.
@@ -140,7 +142,7 @@ Most of my mistakes were in reading results, not in building tasks.
 
 ## After the first ten days
 
-These notes come from later reviews, as of 8 November 2026, not the original ten-day window. Some work was still open on that date. Review approval was not the same as a merge.
+The ten days ended, but the reviews did not, and they taught lessons the first sprint had not. These notes come from later reviews, as of 8 November 2026, not the original ten-day window. Some work was still open on that date. Review approval was not the same as a merge.
 
 ### Verify dependencies against the evidence
 
@@ -172,7 +174,7 @@ The work wound down once the Indonesian quota was full in every difficulty band,
 
 The final count was sixteen pull requests: ten merged and six closed. Every one of the ten ideas from the first ten days made it into the benchmark in the end. The five that had merged by the time I first published this stayed as they were. The other five took a longer road.
 
-Partway through, the submission rules changed. Medium submissions closed, and new tasks were expected to carry real systems work, not only a language judgment. I closed my five pending pull requests myself and rebuilt each one as a harder task. The language skill stayed at the centre, but now it sat inside a realistic engineering job: a tool that reports only totals, an older data export, a library whose output has to be checked rather than trusted. One of those redesigns was closed when open submissions were cleared. Its next version became the last of the ten to merge.
+Partway through, the submission rules changed. Medium submissions closed, and new tasks were expected to carry real systems work, not only a language judgment. So I closed my five pending pull requests myself and rebuilt each one as a harder task. The language skill stayed at the centre, but now it sat inside a realistic engineering job: a tool that reports only totals, an older data export, a library whose output has to be checked rather than trusted. One of those redesigns was closed when open submissions were cleared. Its next version became the last of the ten to merge.
 
 All five redesigns merged. They were harder to build than the first versions, because each one now asked for more of the work an engineer actually does, and rebuilding them taught me more about designing evaluations than anything else in those weeks.
 
@@ -182,7 +184,7 @@ By the end, the backlog held more than 400 ideas from more than two dozen resear
 
 Looking back at the first ten days, I would keep the digest layer, the kill-early habit, real agentic probes, the independent answer check and the human gates.
 
-The changes I had identified at publication were:
+But the first sprint also showed where the method was weak. The changes I had identified at publication were:
 
 - **Fairness first, difficulty second.** A stricter fairness rule arrived on day seven, and I re-audited every task and idea against it. Ideas that looked very hard were often hard only because something was hidden. The fairness check then came before the first probe.
 - **Make the blind checkers truly independent.** My answer-key checkers never saw the key, but they came from the same model family as the agent that wrote it. They can share its blind spots. For the next version, I wanted to mix families.

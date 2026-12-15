@@ -2,35 +2,37 @@
 title: "AI Inbox Triage with Microsoft-Decision-1"
 date: "2026-10-16"
 updated: "2026-11-09"
-excerpt: "An AI inbox assistant pre-sorts Gmail and Outlook email for approval with Microsoft-Decision-1 and guardrails. Evaluation: 40 synthetic emails, not an inbox."
+excerpt: "An AI assistant pre-sorts Gmail and Outlook, but a confident score is not consent, so approval stays in code. Tested on 40 synthetic emails, not an inbox."
 tags: ["microsoft-decision-1", "microsoft-foundry", "cloudflare-workers", "evaluation", "case-study"]
 readingTime: "14 min"
 ---
 
-I built a self-hosted AI inbox assistant for my own Gmail and Outlook accounts. Microsoft-Decision-1 on Microsoft Foundry scores each email as trash, archive, keep or unsure. Code applies guardrails and adds up to three reasons, then groups suggestions by sender with a confidence band. Nothing moves without approval, and approved messages go to Trash or Archive, never permanent deletion. The assistant offers Undo for 24 hours; recovery through the mail provider follows its own policy. The evaluation in this post covered 40 synthetic emails, not an inbox.
+I built a self-hosted AI inbox assistant for my own Gmail and Outlook accounts, and Microsoft-Decision-1 on Microsoft Foundry scores each email as trash, archive, keep or unsure. But a confident score is not permission to act, and the evaluation in this post covered 40 synthetic emails, not an inbox. So code applies guardrails and adds up to three reasons, then groups suggestions by sender with a confidence band. Nothing moves without approval, and approved messages go to Trash or Archive, never permanent deletion. The assistant offers Undo for 24 hours; recovery through the mail provider follows its own policy.
 
-The code is available in a [public MIT repository](https://github.com/ShinyQ/Clearbox), and the project has its own room on the [Labs floor](/en/labs/clearbox). At the snapshot described here, the repository held 179 commits from 15 and 16 October 2026, and a fresh clone passed 1,589 automated tests. The design question was not just whether a model could recognize unwanted mail. It was how to make sorting useful without treating a confident prediction as permission to act.
+The code is available in a [public MIT repository](https://github.com/ShinyQ/Clearbox), and the project has its own room on the [Labs floor](/en/labs/clearbox). At the snapshot described here, the repository held 179 commits from 15 and 16 October 2026, and a fresh clone passed 1,589 automated tests. The design question was never just whether a model could recognize unwanted mail. It was how to make sorting useful without treating a confident prediction as permission to act.
 
 ## The use case: a weekly Clean up
 
-Much of the mail left in my inbox no longer needs attention: promotions, expired notifications, unread newsletters and automated alerts replaced by newer ones. Cleaning it by hand means reading email by email. I wanted the AI to do that sorting before I arrive, and I wanted the mailbox access to stay in my own accounts.
+Much of the mail left in my inbox no longer needs attention: promotions, expired notifications, unread newsletters and automated alerts replaced by newer ones. The trouble is that cleaning it by hand means reading email by email. I wanted the AI to do that sorting before I arrive, and I wanted the mailbox access to stay in my own accounts.
 
-I designed the assistant around one session: a weekly Clean up of five to ten minutes in a desktop browser. That is a design target, not a measured cleanup time. By the time I open it, new mail has already been sorted in the background. The Review screen groups suggestions by sender. Each group shows a verdict, a confidence band (Very sure, Sure, Likely, Unsure) and up to three reasons, such as "You trashed 41 of 44 from this sender". I skim the groups, override what looks wrong and press Clean up. Everything above the confidence threshold goes into one batch, and one confirm moves it to Trash or Archive.
+So I designed the assistant around one session: a weekly Clean up of five to ten minutes in a desktop browser. That is a design target, not a measured cleanup time. By the time I open it, new mail has already been sorted in the background. The Review screen groups suggestions by sender. Each group shows a verdict, a confidence band (Very sure, Sure, Likely, Unsure) and up to three reasons, such as "You trashed 41 of 44 from this sender". I skim the groups, override what looks wrong and press Clean up. Everything above the confidence threshold goes into one batch, and one confirm moves it to Trash or Archive.
 
 <a href="/media/clearbox/01-review.webp"><img src="/media/clearbox/01-review.webp" alt="AI inbox assistant Review on synthetic data: 186 emails ready to clean up, sender groups with verdicts and confidence bands, and the reasons for one group in the detail panel" width="1600" height="1000" loading="lazy" decoding="async" /></a>
 
 *The Review screen with the synthetic dev seed from the repository. Every sender, address and subject is made up.*
 
-Four rules shape that session:
+One confirm that moves a whole batch is convenient, and it is also exactly where a wrong guess would hurt. Four rules shape that session:
 
 - **Nothing moves without approval.** No code path trashes or archives a message unless I approved its pending suggestion in that request.
 - **Recovery has limits.** Undo is available from Activity for 24 hours. Separately, [Gmail keeps messages in Trash for up to 30 days from deletion](https://support.google.com/mail/answer/7401?hl=en), unless permanently deleted sooner. Outlook recovery depends on the account policy and whether Deleted Items has been emptied; [Microsoft's recovery guidance](https://support.microsoft.com/en-us/outlook/mail/recover-and-restore-deleted-items-in-outlook) distinguishes those states. Provider recovery periods do not start when the assistant's Undo expires.
 - **Uncertainty is shown, not hidden.** When the evidence is weak, the suggestion is unsure and waits for me.
 - **Decisions feed later suggestions.** Approvals and overrides update per-sender priors. Nightly threshold calibration runs only once there are enough labels.
 
+Those rules decided what I needed from the model: not a conversation, but a number I could hold to a threshold.
+
 ## Why a decision model, not a chatbot
 
-Sorting email is a classification problem. For each message I need one of four labels and a probability I can compare with a threshold. I do not need the model to write a persuasive explanation. A hostile email may still influence the model's decision, so approval and guardrails have to live outside it.
+Sorting email is a classification problem. For each message I need one of four labels and a probability I can compare with a threshold. I do not need the model to write a persuasive explanation. Yet a hostile email may still influence the model's decision, so approval and guardrails have to live outside it.
 
 Microsoft-Decision-1 is built for that kind of task. [Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision) describes it as a model for classification, routing, ranking, grading and binary decisions that does not generate a free-form response or a written rationale. Instead, it returns a typed, numerical decision. A request carries a `state` (text or JSON) and typed questions:
 
@@ -56,13 +58,13 @@ That shape fits the job for three reasons.
 
 The best practices on Learn match the design. Include an abstention option: in the assistant that is `unsure`. Set thresholds from the cost of false positives and false negatives. Consider randomizing option order: the assistant shuffles the four action options per message, seeded by the account and message id, so a retry sends the same order.
 
-One caveat up front: in my notes from 16 October 2026, I treated Microsoft-Decision-1 as a Preview model. The Azure Resource Manager model catalog listed an inference retirement date of 4 February 2027 for version 1; I did not find either detail on Microsoft Learn then. This is the lifecycle information I recorded for that setup, not a freshly verified retirement schedule. The runbook has a migration plan, covered below.
+The model has a catch, though. In my notes from 16 October 2026, I treated Microsoft-Decision-1 as a Preview model. The Azure Resource Manager model catalog listed an inference retirement date of 4 February 2027 for version 1; I did not find either detail on Microsoft Learn then. This is the lifecycle information I recorded for that setup, not a freshly verified retirement schedule. That is why the model sits behind its own deployment and the runbook has a migration plan, covered below.
 
-## Architecture
+## Architecture: everything in my own accounts
 
 <Architecture diagram="architecture" caption="AI inbox assistant architecture. Each self-hosted installation uses its owner's Cloudflare, Google, Microsoft and Azure accounts." />
 
-Everything runs in my own accounts. There is no shared service and no shared credential: anyone who self-hosts brings their own Cloudflare account, Google and Microsoft OAuth clients and Foundry deployment.
+A model that reads my mail needs somewhere to run, and I wanted every piece of it in my own accounts. There is no shared service and no shared credential: anyone who self-hosts brings their own Cloudflare account, Google and Microsoft OAuth clients and Foundry deployment.
 
 **Cloudflare Access in front.** A Worker-level Access application protects every hostname of the Worker, with a policy that allows only my email. The Worker does not rely on that alone. It verifies the `Cf-Access-Jwt-Assertion` header itself with jose (signature, issuer, audience, expiry and the owner email), and it fails closed when the configuration is missing.
 
@@ -70,13 +72,15 @@ Everything runs in my own accounts. There is no shared service and no shared cre
 
 **D1 for state.** One D1 database, created in the EU jurisdiction, holds messages (metadata and snippet), suggestions, labels, sender priors, the daily write budget and an append-only audit log. Message rows are purged 30 days after a decision, or 90 days if never reviewed.
 
-**Cron Triggers instead of Workflows.** One cron runs a tick every minute and another runs a nightly job at 02:00 UTC. I chose a cron tick because Workflows on the Free plan allows only 50 external subrequests per instance, which makes a multi-page scan unsafe. A tick processes one page and exits, and a retry is simply a later tick.
+**Cron Triggers instead of Workflows.** One cron runs a tick every minute and another runs a nightly job at 02:00 UTC. Workflows looked like the natural fit, but on the Free plan it allows only 50 external subrequests per instance, which makes a multi-page scan unsafe. So I chose a cron tick: it processes one page and exits, and a retry is simply a later tick.
 
 **Mail through my own OAuth clients.** Gmail uses the `gmail.modify` scope, and Microsoft Graph uses delegated `Mail.ReadWrite`. Both connect with an authorization code and PKCE, and the PKCE verifier travels in an HMAC-signed cookie. Refresh and access tokens are encrypted with AES-256-GCM, with a random IV per value and associated data bound to the account, the token kind and the key version.
 
 **The Foundry deployment.** For the 16 October 2026 setup, a Bicep file and an az script in `infra/azure/` created a deployment named `decision-1` of Microsoft-Decision-1 in Sweden Central. That setup used the DataZoneStandard SKU, capacity 300 and no automatic version upgrades, keeping the model version fixed for calibration. According to Learn, [DataZoneStandard is available in Sweden Central](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability#data-zone-standard) and keeps inference processing within that data zone. This describes my deployment, not the only supported configuration. Actual request limits depend on deployment capacity and allocated subscription quota, not a universal capacity-to-RPM conversion. The Worker calls the decision endpoint with an api-key header, and the request's `model` field is the deployment name. A deployment cannot be named `Microsoft-Decision-1` itself, because that name is reserved.
 
 **CI never deploys.** GitHub Actions runs lint, the format check, typecheck, every test suite and the production build, plus ShellCheck, a dry run of the deploy script and a Bicep build. CodeQL runs on every pull request. Deploys are manual: the Azure script for the model, and `pnpm setup:cf` for Cloudflare, which creates the EU database and deploys with provisioning turned off, so the CLI cannot quietly provision a database outside the EU.
+
+With the pieces in place, the real work happens to one email at a time.
 
 ## One email through the pipeline
 
@@ -95,11 +99,11 @@ The core is a pure TypeScript package with no Cloudflare, Hono or DOM imports. E
 
 Approvals and overrides feed the next round of suggestions. Every approval, override or Clean up writes a label and updates the sender and domain priors, and Undo reverses that update. Each night, a calibration job reads the newest 500 labels. Once at least 50 of them would have been trash suggestions at 0.80, it tries every threshold from 0.80 to 0.99 and keeps the smallest one with at least 20 supporting labels and at least 98% agreement with my trash decisions. If none qualifies, the threshold goes to 0.99. The Insights page shows that agreement against the 98% target.
 
-That target is agreement with my labels, not an independent judgment that an email is safe to discard. A mistaken approval can become evidence for later suggestions too. Review and Undo therefore remain part of the feedback loop, even after enough labels exist to calibrate the threshold.
+That loop has a blind spot. The target is agreement with my labels, not an independent judgment that an email is safe to discard, and a mistaken approval can become evidence for later suggestions too. Review and Undo therefore remain part of the feedback loop, even after enough labels exist to calibrate the threshold.
 
 ## Scanning on the Free plan
 
-The assistant runs on Cloudflare Workers Free, and that constraint shaped the scanner more than anything else. The limits below describe the 16 October 2026 setup; provider quotas can change.
+Running that pipeline across a whole mailbox raised a different problem. The assistant runs on Cloudflare Workers Free, and that constraint shaped the scanner more than anything else. The limits below describe the 16 October 2026 setup; provider quotas can change.
 
 Every minute, the tick leases one mailbox that is due, fetches one page of up to 25 messages (metadata and snippet only), decides the new ones and writes everything in one D1 batch. Scan now on the Accounts page runs the same tick on demand. A tick stays within 45 subrequests, D1 calls included, and a benchmark test guards the Free plan's 10 ms of CPU per invocation. If a tick is killed, the next claim halves that mailbox's page size (down to 5), and successful ticks grow it back.
 
@@ -109,7 +113,9 @@ Each mailbox goes through three phases:
 2. **Inbox backfill**, newest to oldest, within the scan history window: the last 90 days by default, or 30 days, a year or all mail on the Rules page. Widening the window later resumes where the backfill stopped.
 3. **New mail**, through Gmail history and Graph delta links, checked every 30 minutes once a mailbox has caught up. The incremental cursor is recorded at connect time, before the backfill starts.
 
-The real limit is D1 writes, not ticks. The Free plan allows 100,000 rows written per day. An email costs about 4.8 rows to ingest and about 13 over its whole life of ingest, decision and purge. The assistant stops claiming ticks at 65,000 rows, stops the nightly purge at 80,000 and refuses my own actions at 90,000, which keeps room for a review session. That works out to about 13,000 emails a day during the first backfill and about 6,800 a day sustained, so all mail in a large inbox takes days. The backfill also pauses at 450 MB of the 500 MB database limit. On Workers Paid, setting `FREE_TIER=false` lifts the gates and raises the page size to 100 without code changes.
+Ticks turned out not to be the bottleneck. The real limit is D1 writes. The Free plan allows 100,000 rows written per day. An email costs about 4.8 rows to ingest and about 13 over its whole life of ingest, decision and purge. So the assistant stops claiming ticks at 65,000 rows, stops the nightly purge at 80,000 and refuses my own actions at 90,000, which keeps room for a review session. That works out to about 13,000 emails a day during the first backfill and about 6,800 a day sustained, which means all mail in a large inbox takes days. The backfill also pauses at 450 MB of the 500 MB database limit. On Workers Paid, setting `FREE_TIER=false` lifts the gates and raises the page size to 100 without code changes.
+
+A scanner that runs every minute on its own is only acceptable if what it can do is narrow, which brings the safety rules.
 
 ## Safety rules
 
@@ -125,7 +131,7 @@ Most of the assistant's safety lives outside the model.
 
 For the 16 October 2026 setup, Cloudflare Workers, D1, Cron Triggers, Workers Logs and Access ran on free plans, with no API call charge for Gmail or Microsoft Graph. Microsoft-Decision-1 billed input tokens only, including the question texts, not output tokens. I budgeted 450 to 800 input tokens per email. The synthetic evaluation against the live model deployment used fewer: about 387 tokens on average and 412 at most.
 
-The limits I accept:
+Keeping it that cheap and that narrow has a price. The limits I accept:
 
 - Gmail and Outlook only, with no IMAP, and one owner per deployment.
 - No permanent deletion and no unsubscribe automation, by design.
@@ -135,7 +141,9 @@ The limits I accept:
 - The `cf` CLI and the Cloudflare Vite plugin are in beta, so their versions are pinned.
 - Given the lifecycle information recorded above, the runbook says to deploy a new version under a new name, run the evaluation against both deployments on the synthetic fixtures and on my exported labels, switch the deployment secret, and let the nightly calibration re-tune the threshold. A `DecisionEngine` interface isolates the model, and a deterministic fake engine keeps the app and the tests running without it.
 
-## What the evaluation showed
+None of that says whether the suggestions are any good. Only the evaluation could start to answer that.
+
+## What the evaluation showed, and what it could not
 
 `pnpm eval` runs the real pipeline (signals, guardrails, Microsoft-Decision-1 and fusion) on 40 synthetic labeled emails: 18 labeled trash, 10 archive and 12 keep. On 16 October 2026 I ran it against the live deployment:
 
@@ -148,7 +156,7 @@ The useful result is the trade-off: guardrails and the threshold reduced recall 
 
 ## Lessons learned
 
-**Treat a Preview API as a moving target.** Before writing code, I documented every API fact with its evidence level: Microsoft Learn, Azure Resource Manager or third-party live captures. Several details were not where I expected. The request's `model` is the deployment name, the deployment cannot be called `Microsoft-Decision-1`, unknown top-level fields are rejected, and the meaning of `confidence` is undocumented, so the assistant ignores it. The response schema tolerates extra fields, and the deployment has automatic version upgrades turned off.
+**Treat a Preview API as a moving target.** Before writing code, I documented every API fact with its evidence level: Microsoft Learn, Azure Resource Manager or third-party live captures. Even so, several details were not where I expected. The request's `model` is the deployment name, the deployment cannot be called `Microsoft-Decision-1`, unknown top-level fields are rejected, and the meaning of `confidence` is undocumented, so the assistant ignores it. The response schema tolerates extra fields, and the deployment has automatic version upgrades turned off.
 
 **Budget tokens for the questions too.** The question texts are billed as input, so the state has a character cap. Real token use turned out lower than planned, but the cap is what keeps that true for long subjects and snippets.
 
@@ -158,4 +166,4 @@ The useful result is the trade-off: guardrails and the threshold reduced recall 
 
 **Deploying finds what tests cannot.** The first live deploy found problems that 1,589 tests could not. The first deploy was refused because the Access audience secret did not exist yet, so the documented fallback is to deploy once with a placeholder. Pasting the Azure key into a hidden prompt over a slow terminal once stored a malformed key; ticks failed safely with an authentication banner and ingested nothing until I replaced the key. And a Google consent screen left in Testing mode only lets listed test users sign in and expires refresh tokens after 7 days, so a personal deployment needs the app set to In production.
 
-The AI prepares the suggestions; I decide what moves. That is the core of the design: the model helps with sorting, approval stays with a person, and the assistant offers Undo for 24 hours.
+So the AI prepares the suggestions, and I decide what moves. That is the core of the design: the model helps with sorting, approval stays with a person, and the assistant offers Undo for 24 hours. What it still lacks is evidence from a real inbox: the numbers above come from 40 synthetic emails, and the 98% target stays unproven until the nightly calibration has enough of my own labels to test it.

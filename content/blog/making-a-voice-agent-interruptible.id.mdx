@@ -2,16 +2,16 @@
 title: "Cara Kami Membuat Voice Agent Bisa Diinterupsi"
 date: "2026-10-09"
 updated: "2026-11-10"
-excerpt: "Latensi barge-in saat pencarian knowledge base ~0,2 s pada harness A/B terkontrol, n=4 panggilan per jalur. Uji cut-off live belum menunjukkan perbaikan."
+excerpt: "Voice agent terus bicara ~2 s saat disela. Pencarian di luar loop memangkasnya ke ~0,2 s di harness, n=4 per jalur, namun uji live belum menunjukkan perbaikan."
 tags: ["voice-ai", "azure-openai-realtime", "latency", "evaluation", "case-study"]
 readingTime: "6 min"
 ---
 
-Saat penelepon menyela di tengah pencarian knowledge base, voice agent kami membutuhkan sekitar dua detik untuk merespons interupsi itu. Selama jeda tersebut, penelepon masih mendengar agent berbicara. Dalam percakapan telepon, dua detik terasa lama.
+Saya memimpin pengembangan voice agent realtime untuk contact center di Metrodata, dan agent ini harus berhenti bicara begitu penelepon menyela. Sayangnya, saat penelepon menyela di tengah pencarian knowledge base, agent masih terus berbicara sekitar dua detik. Jadi, saya memindahkan pencarian keluar dari receive loop, dan latensinya turun ke sekitar 0,2 detik di harness A/B terkontrol, dengan n=4 panggilan per jalur. Namun, uji cut-off live berikutnya belum menunjukkan perbaikan.
 
-Saya memimpin pengembangan voice agent realtime untuk contact center ini di Metrodata dan memperbaiki dua bug barge-in yang berbeda. Setelahnya, latensi pada jalur pencarian knowledge tercatat sekitar 0,2 detik dalam pengujian A/B terkontrol.
+Dalam prosesnya, saya memperbaiki dua bug barge-in yang berbeda. Dalam percakapan telepon, dua detik terasa lama. Tetapi interupsi yang lebih cepat di satu jalur tidak berarti masalah turn-taking secara keseluruhan sudah selesai, dan hasilnya hanya berlaku untuk jalur tersebut.
 
-Pengujian ini hanya memakai n=4 panggilan untuk masing-masing jalur, sehingga hasilnya terbatas pada perbedaan di jalur tersebut. Masalah turn-taking secara keseluruhan masih belum selesai. Pada eksperimen berikutnya, tingkat cut-off di lingkungan live tetap tidak membaik.
+Perbedaan itu terlihat jelas pada eksperimen berikutnya. Untuk memahaminya, mulai dari apa yang sebenarnya dituntut barge-in dari agent.
 
 ## Arti Barge-in untuk Agent Speech-to-Speech
 
@@ -25,7 +25,9 @@ Barge-in terjadi saat penelepon mulai berbicara ketika agent masih berbicara ata
 2. Berhenti menghasilkan sisa jawaban.
 3. Menyesuaikan riwayat percakapan agent dengan apa yang benar-benar didengar penelepon.
 
-Langkah ketiga mudah terlewat. Model mungkin sudah menghasilkan satu paragraf ketika penelepon baru mendengar separuhnya. Jika conversation history tidak dikoreksi, jawaban berikutnya akan dibuat dengan konteks seolah-olah penelepon sudah mendengar seluruh paragraf.
+Langkah ketiga mudah terlewat. Model mungkin sudah menghasilkan satu paragraf ketika penelepon baru mendengar separuhnya. Jika conversation history tidak dikoreksi, jawaban berikutnya akan dibuat seolah-olah penelepon sudah mendengar seluruh paragraf.
+
+Jadi, ada tiga langkah, dan masing-masing bisa menjadi titik tempat interupsi gagal ditangani.
 
 ## Alur Penanganan Barge-in
 
@@ -36,9 +38,9 @@ Saat ini, interupsi dari penelepon melewati jalur ini:
 1. Audio penelepon masuk ke media layer lewat WebRTC, lalu diteruskan sebagai stream ke backend realtime FastAPI.
 2. Backend meneruskannya ke Azure OpenAI Realtime dan membaca setiap event dari model di satu receive loop.
 3. Saat model memanggil tool, misalnya pencarian knowledge di Azure AI Search, tool itu berjalan sebagai task tersendiri yang bisa di-cancel, dengan batas waktu 2,5 detik. Receive loop tetap membaca event.
-4. Begitu event "penelepon mulai bicara" masuk, backend menghentikan audio di media channel, membatalkan response jika masih dihasilkan, lalu melakukan truncate percakapan sampai bagian yang sudah didengar penelepon.
+4. Begitu event "penelepon mulai bicara" masuk, backend menghentikan audio di media channel, membatalkan response jika masih dihasilkan, lalu memotong (truncate) percakapan sampai bagian yang sudah didengar penelepon.
 
-Masalah pertama di bawah membuat langkah 4 gagal. Masalah kedua membuat receive loop di langkah 2 berhenti membaca.
+Dulu jalurnya belum seperti ini. Masalah pertama di bawah membuat langkah 4 gagal. Masalah kedua membuat receive loop di langkah 2 berhenti membaca.
 
 ## Masalah Pertama: Generation Selesai, Playback Masih Berjalan
 
@@ -46,9 +48,9 @@ Logika cancel kami langsung return begitu model melaporkan response selesai. Awa
 
 Media channel yang saat itu memakai Azure Communication Services masih bisa menyimpan antrean audio setelah model selesai menghasilkan jawaban. Penelepon masih mendengar agent berbicara, tetapi jika ia menyela pada saat itu, playback tetap berjalan.
 
-Posisi truncate kami juga keliru. Kami menghitung dari jumlah byte audio yang sudah diteruskan ke channel, bukan audio yang sudah didengar. Akibatnya, audio yang masih tertahan di buffer ikut dianggap sudah tersampaikan.
+Ternyata posisi truncate kami juga keliru. Kami menghitung dari jumlah byte audio yang sudah diteruskan ke channel, bukan audio yang sudah didengar. Akibatnya, audio yang masih tertahan di buffer ikut dianggap sudah tersampaikan.
 
-Saya mengubah barge-in agar memperhitungkan audio yang sudah didengar penelepon. Tracker kecil memperkirakan durasinya dalam milidetik untuk response yang sedang diputar. Berikut sketsa sederhananya, bukan kode produksi:
+Karena itu, saya mengubah barge-in agar memperhitungkan audio yang sudah didengar penelepon. Tracker kecil memperkirakan durasinya dalam milidetik untuk response yang sedang diputar. Berikut sketsa sederhananya, bukan kode produksi:
 
 ```
 on caller speech start:
@@ -60,13 +62,13 @@ on caller speech start:
 
 Urutannya penting: hentikan playback dulu, batalkan generation jika masih berjalan, lalu truncate conversation item pada posisi yang sudah didengar. Audio berhenti lebih dulu, dan riwayat percakapan model berakhir di titik yang sama dengan audio yang didengar penelepon.
 
-Saya tidak punya pengukuran sebelum dan sesudah khusus untuk perbaikan ini. Perbaikannya dirilis sebagai salah satu prioritas tertinggi dari architecture review internal. A/B di bawah mengukur jalur kode yang berbeda.
+Saya tidak punya pengukuran sebelum dan sesudah khusus untuk perbaikan ini. Perbaikannya dirilis sebagai salah satu prioritas tertinggi dari architecture review internal. A/B di bawah mengukur jalur kode yang berbeda, yaitu jalur di balik delay dua detik tadi.
 
 ## Masalah Kedua: Receive Loop Terhenti Selama Pencarian
 
-Delay sekitar dua detik tadi berasal dari tool pencarian knowledge. Tool ini berjalan inline di receive loop provider, coroutine yang membaca setiap event dari model realtime.
+Delay sekitar dua detik itu berasal dari tool pencarian knowledge. Tool ini berjalan inline di receive loop provider, coroutine yang membaca setiap event dari model realtime.
 
-Selama menunggu hasil pencarian, loop tidak bisa membaca event lain, termasuk sinyal bahwa penelepon mulai bicara. Operasi I/O yang kami jalankan di sana menghambat pembacaan event yang seharusnya terus berlangsung.
+Selama menunggu hasil pencarian, loop tidak bisa membaca event lain, termasuk sinyal bahwa penelepon mulai bicara. Operasi I/O yang kami jalankan di sana menghambat pembacaan event yang seharusnya terus berlangsung. Jadi, yang perlu diperbaiki bukan kecepatan pencarian, melainkan jalur agar event interupsi tetap terbaca.
 
 Saya memindahkan setiap tool call ke asyncio task tersendiri yang bisa dibatalkan, dengan satu batas waktu 2,5 detik. Perubahan ini juga menambahkan satu response gate agar hanya ada satu response yang berjalan pada satu waktu, serta membuat hand-off ke operator manusia menjadi non-blocking. Sketsa sederhananya:
 
@@ -79,9 +81,11 @@ task = asyncio.create_task(
 
 Receive loop sekarang tetap membaca event selama pencarian berjalan, sehingga task pencarian dapat dibatalkan saat terjadi barge-in. Saya memilih satu batas waktu daripada timeout bertumpuk agar perilakunya lebih mudah ditelusuri. Jika waktunya habis, agent tetap melanjutkan percakapan tanpa tertahan oleh pencarian.
 
+Di atas kertas, masalahnya selesai. Namun, perubahan ini tetap perlu diukur.
+
 ## Metode Pengukuran
 
-Saya ingin mengukur perbedaan jalur kode dalam environment yang sama. Voice evaluation harness kami sudah memiliki media emulator untuk mengirim rekaman audio penelepon ke backend seperti panggilan sungguhan, golden question set, dan LLM judge terkalibrasi untuk menilai kualitas jawaban. Saya menambahkan pengujian A/B untuk jalur lama dan baru, memakai legacy adapter agar jalur lama tetap dapat dijalankan.
+Saya ingin mengukur perbedaan jalur kode dalam environment yang sama. Voice evaluation harness kami sudah memiliki media emulator untuk mengirim rekaman audio penelepon ke backend seperti panggilan sungguhan, golden question set, dan LLM judge terkalibrasi untuk menilai kualitas jawaban. Saya menambahkan pengujian A/B untuk jalur lama dan baru, memakai legacy adapter agar jalur lama tetap bisa dijalankan.
 
 Kedua jalur memakai model deployment, search index, dan audio penelepon yang sama. Pengujian utama berjalan dari runner sekali pakai di Azure Container Instances agar jaringan laptop saya tidak memengaruhi hasil. Run dari laptop hanya disimpan sebagai lampiran.
 
@@ -91,19 +95,19 @@ Hasil pada giliran yang memakai knowledge base:
 - Latensi barge-in pada jalur baru: 93 sampai 220 ms.
 - Jalur baru menjawab pertanyaan knowledge di 4 dari 4 panggilan. Jalur lama mengalihkan ke manusia di 4 dari 4 panggilan.
 
-Dengan n=4 panggilan di masing-masing jalur, selisih sekitar sepuluh kali lipat terlihat berulang. Sampel ini tetap tidak cukup untuk menghitung persentil atau confidence interval.
+Dengan n=4 panggilan di masing-masing jalur, selisih sekitar sepuluh kali lipat terlihat berulang. Namun, sampel ini tidak cukup untuk menghitung persentil atau confidence interval.
 
-Seluruh panggilan dijalankan oleh harness di runner eksperimen tanpa traffic pelanggan. Saya belum memiliki angka barge-in dari produksi untuk dilaporkan. Pengujian ini juga hanya mencakup knowledge turn, belum percakapan biasa.
+Seluruh panggilan dijalankan oleh harness di runner eksperimen tanpa traffic pelanggan. Saya belum memiliki angka barge-in dari produksi untuk dilaporkan. Pengujian ini juga hanya mencakup knowledge turn, belum percakapan biasa, dan batas inilah yang kemudian terbukti penting.
 
 ## Hasil Negatif pada Pengujian Berikutnya
 
 Belakangan, kami memindahkan voice channel ke LiveKit self-hosted dan menemui masalah berbeda: agent mulai berbicara sebelum penelepon selesai. Tingkat cut-off di lingkungan live tercatat 53,3%.
 
-Awalnya saya menduga sinyal berhenti terlambat sampai ke media layer. Saya membuat reproduksi LiveKit lokal dengan trace berbasis monotonic clock, lalu mengujinya dengan model palsu dan model sungguhan. Kriteria untuk menerima atau menolak perubahan sudah saya tetapkan sebelum pengujian.
+Awalnya saya menduga sinyal berhenti terlambat sampai ke media layer. Untuk mengujinya, saya membuat reproduksi LiveKit lokal dengan trace berbasis monotonic clock, lalu mencobanya dengan model palsu dan model sungguhan. Kriteria untuk menerima atau menolak perubahan sudah saya tetapkan sebelum pengujian.
 
-Dari trace tersebut, sebagian besar bukti tidak mendukung dugaan saya: hanya sekitar 80 ms audio yang terdengar setelah clear. Masalahnya justru terjadi karena provider menetapkan giliran penelepon selesai saat jeda alami, serta adanya stale response yang tidak pernah dibatalkan.
+Sebagian besar bukti dari trace tersebut tidak mendukung dugaan saya: hanya sekitar 80 ms audio yang terdengar setelah clear. Penyebab sebenarnya adalah provider yang menetapkan giliran penelepon selesai saat jeda alami, serta stale response yang tidak pernah dibatalkan.
 
-Saya merilis start-hold dan stale-response cancel, lalu mengukur ulang di lingkungan live. Tingkat cut-off tercatat 60,0%, lebih tinggi daripada pengukuran sebelumnya.
+Saya merilis start-hold dan stale-response cancel, lalu mengukur ulang di lingkungan live. Sayangnya, tingkat cut-off tercatat 60,0%, lebih tinggi daripada pengukuran sebelumnya.
 
 Klarifikasi bukti, 10 November 2026: catatan eksperimen ternyata mencantumkan penyebutnya, 8 dari 15 ujaran sebelum perubahan dan 9 dari 15 sesudahnya. Sampelnya kecil dan hasilnya tetap negatif. Interupsi yang lebih cepat saat pencarian knowledge belum membuktikan turn-taking live membaik.
 
@@ -119,4 +123,4 @@ Saat debugging barge-in, bedakan audio yang dihasilkan model, yang dikirim backe
 
 Setelah itu, periksa apakah receive loop terhambat oleh I/O yang lambat. Tool perlu dijalankan sebagai task yang dapat dibatalkan dengan satu batas waktu. Untuk mengukur dampaknya, bandingkan jalur lama dan baru dalam kondisi yang sama, gunakan runner di luar laptop, dan cantumkan ukuran sampelnya.
 
-Setiap perbaikan di atas dimulai dengan spec tertulis. Saya mengarahkan AI coding agent untuk mengerjakan sebagian besar implementasi, lalu meninjau dan menggabungkan perubahannya. Untuk mengetahui apakah perbaikan itu berhasil, spec dan PR yang sudah di-merge tetap perlu diuji. Kriteria pengujian harus ditetapkan sejak awal agar hasil negatif dapat diterima dan perubahan yang tidak memenuhi kriteria dihapus. Masalah cut-off kami masih belum selesai.
+Setiap perbaikan di atas dimulai dengan spec tertulis. Saya mengarahkan AI coding agent untuk mengerjakan sebagian besar implementasi, lalu meninjau dan menggabungkan perubahannya. Namun, spec dan PR yang sudah di-merge belum membuktikan perbaikan itu berhasil. Karena itu, kriteria pengujian harus ditetapkan sejak awal, hasil negatif diterima, dan perubahan yang tidak memenuhi kriteria dihapus. Masalah cut-off kami masih belum selesai.

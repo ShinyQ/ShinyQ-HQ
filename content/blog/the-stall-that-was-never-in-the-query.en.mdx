@@ -1,14 +1,12 @@
 ---
 title: "The Stall That Was Never in the Query"
 date: "2026-10-24"
-excerpt: "A Fabric dashboard took ~21 s per request, static files included. A zero-row probe showed capacity throttling, not query cost. I had blamed indexes first."
+excerpt: "A Fabric dashboard waited ~21 s per request, static files included. Index fixes failed, so I probed the capacity and found throttling, not query cost."
 tags: ["microsoft-fabric", "performance", "graphql", "capacity-planning", "case-study"]
 readingTime: "7 min"
 ---
 
-Every request to the dashboard took about 21 seconds before the first byte. That included static JavaScript files, which never touch the database.
-
-Two optimization passes on the read path had not changed it. My third attempt seemed to fix it, and I wrote down the wrong cause. The stall came back the same day. The cause was the Fabric capacity's admission delay, not the query.
+Planners used this dashboard to compare forecast with actual sales, and it ran on F2, the smallest Fabric capacity. But every request waited about 21 seconds for its first byte, even static JavaScript files that never touch the database. Two rounds of query tuning changed nothing, and a third looked like a fix until the stall came back the same day. So I stopped tuning the query and measured the one thing every request shared: the capacity. The cause was its admission delay, not the query.
 
 The figures below come from my commit and pull request notes on this project. They were measured once, under the conditions described, and not re-measured independently.
 
@@ -27,21 +25,21 @@ A page load follows this path:
 3. Data API builder reads the views and tables in Fabric.
 4. Every one of those steps draws on the same capacity. Fabric meters and throttles at the capacity, not per component.
 
-Step 4 is the one I missed.
+Step 4 is the one I missed, and it sent my first three attempts to the wrong layer.
 
 ## The fix that was not the fix
 
 The first two passes narrowed reads and tuned the read path. The stall did not move. Because static files were slow too, those passes concluded the cause was platform infrastructure that could not be fixed.
 
-On 24 August I tried something else. Two secondary indexes had been added to serve a cursor sort. I dropped them and changed nothing else. First byte went from about 21 s to about 1.1 s across nine measurements. I recorded the indexes as the root cause in the performance document and moved on.
+On 24 August I tried something else. Two secondary indexes had been added to serve a cursor sort. I dropped them and changed nothing else. First byte went from about 21 s to about 1.1 s across nine measurements. It looked like proof, so I recorded the indexes as the root cause in the performance document and moved on.
 
-The same day, with no indexes left, the stall was back.
+The same day, with no indexes left, the stall was back. My explanation was wrong, and I needed a measurement that query cost could not explain away.
 
 ## A probe that reads no rows
 
-I needed a measurement that could separate query cost from everything else. GraphQL allows a query for `{__typename}`, which Data API builder answers from its schema. It reads no table and returns 49 bytes.
+GraphQL allows a query for `{__typename}`, which Data API builder answers from its schema. It reads no table and returns 49 bytes. If the wait lived in the query, this request should have been fast.
 
-That query took 21.4 to 25.6 seconds. The same endpoint rejected an unauthorized request in 0.84 seconds.
+It was not. That query took 21.4 to 25.6 seconds. The same endpoint rejected an unauthorized request in 0.84 seconds.
 
 The zero-row request made row retrieval a poor explanation for the 21-second wait. The fast rejection narrowed it further: the delay was on the authorized request path, not simply the cost of reaching the endpoint.
 
@@ -49,37 +47,41 @@ A second measurement helped locate it. Three identical queries took 23 seconds w
 
 That pattern matches Fabric's documented interactive delay, one of the stages of capacity throttling. F2 has 2 capacity units. By my arithmetic at the time, one page making about 14 GraphQL requests could use roughly 70 seconds of the whole capacity's budget.
 
-The indexes did consume capacity. My explanation after the probes was that dropping them had temporarily reduced pressure while the capacity's carried-forward overuse burned down. I could not verify that directly in capacity metrics. The recovery was real; attributing the stall to query execution was wrong. The indexes stayed retired on their own merits, about 82 ms a page against a stall of about 20 s, and I corrected the performance document.
+So why had dropping the indexes helped? They did consume capacity. My explanation after the probes was that dropping them had temporarily reduced pressure while the capacity's carried-forward overuse burned down. I could not verify that directly in capacity metrics. The recovery was real; attributing the stall to query execution was wrong. The indexes stayed retired on their own merits, about 82 ms a page against a stall of about 20 s, and I corrected the performance document.
 
 The trap is worth writing down. "This static file does not touch the database" does not rule the database out when both share a capacity that throttles as a whole.
 
+The probe answered one question, yet it exposed another problem: three passes had each timed the stall with a different ad hoc method, so none of their results could be compared. That had to change before anything else.
+
 ## Measuring the capacity, not the query
 
-Three passes had each timed the problem with a different ad hoc method, so their results could not be compared. I committed a probe instead. It reports one of three verdicts: THROTTLED, THROTTLES UNDER LOAD or HEALTHY. A `--load` mode reproduces a throttle rather than waiting for one. The middle verdict exists because a capacity can pass a single probe and throttle on the second wave, which an earlier version of the script reported as healthy.
+I committed a probe instead. It reports one of three verdicts: THROTTLED, THROTTLES UNDER LOAD or HEALTHY. A `--load` mode reproduces a throttle rather than waiting for one. The middle verdict exists because a capacity can pass a single probe and throttle on the second wave, which an earlier version of the script reported as healthy.
 
 Then a capacity A/B: the same 140-request load took 61.02 s on F2 and 9.50 s on F8, with no throttle episode on F8.
 
-The larger capacity removed the stall. Whether to pay for it was a cost decision for whoever owned the capacity bill, not mine to make alone. I recorded the measurement and the recommendation. In October the dashboard was still on F2, so the rest of the work went into making each request cheaper.
+The larger capacity removed the stall. The problem was that paying for it was a cost decision for whoever owned the capacity bill, not mine to make alone. I recorded the measurement and the recommendation. In October the dashboard was still on F2, so the rest of the work went into making each request cheaper.
 
 ## Making each request cheaper
 
 **Ask for fewer columns.** The original read fetched 35 columns everywhere. Per-use-case projections cut the data read by about three times.
 
-**Stop sending rows when the page needs totals.** In September, three pages showed no plan at all at their default filters. The default window held 83,824 rows, and a guard that refuses reads over 50,000 detailed rows stopped them. The guard was correct: a truncated read would understate every total. The page never needed the rows. It needed a fold per store and SKU pair, so the read now streams through an accumulator and the browser receives about 3,000 pair aggregates instead. A test still asserts that a materializing read of the same volume is refused.
+**Stop sending rows when the page needs totals.** In September, three pages showed no plan at all at their default filters. The default window held 83,824 rows, and a guard that refuses reads over 50,000 detailed rows stopped them. The guard was correct: a truncated read would understate every total. Yet the page never needed the rows. It needed a fold per store and SKU pair, so the read now streams through an accumulator and the browser receives about 3,000 pair aggregates instead. A test still asserts that a materializing read of the same volume is refused.
 
 Measuring that read showed where the time went. Payload transfer accounted for about 99.7% of wall-clock time, while server compute was 45 to 61 ms. The same 83,824 rows took 1.57 s at one column, 4.48 s at five and 21.79 s at eighteen. On this stack, column width was the lever that worked.
 
-All of this passed with fixtures. The fixtures held far fewer rows and never built a projection, so they could not fail the way live mode did. The fixture repository now projects too.
+All of this had passed with fixtures. The fixtures held far fewer rows and never built a projection, so they could not fail the way live mode did. The fixture repository now projects too.
 
 **Keep the capacity awake, on purpose.** After an idle night, the first GraphQL request took 6.61 s against a steady 0.16 to 0.48 s. I measured the idle tolerance at between 16 and 25 minutes, so a scheduled job sends the same zero-row probe every 10 minutes during business hours on weekdays. It holds no Azure credentials, because it needs none.
 
-The trade-off is written at the top of the workflow file. An idle database releases its compute; a ping every ten minutes prevents that release and keeps using capacity. I limited it to business hours rather than keeping it warm overnight, and widening the window remains a cost decision for the capacity owner. It also does not guarantee a warm response: in the same session, a 9.91 s stall landed five minutes after a successful ping.
+That fix has a cost, and the trade-off is written at the top of the workflow file. An idle database releases its compute; a ping every ten minutes prevents that release and keeps using capacity. I limited it to business hours rather than keeping it warm overnight, and widening the window remains a cost decision for the capacity owner. It also does not guarantee a warm response: in the same session, a 9.91 s stall landed five minutes after a successful ping.
+
+All of that was tuned on a synthetic dataset. The real test came when the client's data arrived.
 
 ## Real data, the same lesson
 
-In October a new build of the dashboard went onto the client's real data, still on F2. Two sections of the summary page timed out after 30 seconds, and the forecast output table took about 2 minutes. Query Store showed the SQL finishing in 0.7 s. The time was going into Data API builder serializing wide pages, with up to 25 requests in flight at once.
+In October a new build of the dashboard went onto the client's real data, still on F2. Two sections of the summary page timed out after 30 seconds, and the forecast output table took about 2 minutes. The query looked guilty again, but Query Store showed the SQL finishing in 0.7 s. The time was going into Data API builder serializing wide pages, with up to 25 requests in flight at once.
 
-The fixes followed the same rule: measure where the time goes, then send less.
+So the fixes followed the same rule: measure where the time goes, then send less.
 
 - Narrower projections for the plan and KPI reads, pages sized to about 1 MB, a shared gate of 4 requests in flight, and retries on timeouts.
 - Per-scope plan and deviation summaries computed in Fabric, using the dashboard's own arithmetic, with parity tests against the browser's calculation.
@@ -94,4 +96,4 @@ Measured on a fixture built at the scale of one real planning scope (838 stores 
 - **Several numbers are estimates or fixture measurements.** The October sizes come from a scaled fixture, and the forecast output time after the change is an estimate. They show direction, not a live result.
 - **Fixtures need production's shape.** Two of these problems passed every test because the fixtures were small and did not project columns.
 
-The stall was never in the query. It was in the shared capacity in front of it, and the zero-row probe was the cheapest way to show that.
+The stall was never in the query. It was in the shared capacity in front of it, and the zero-row probe was the cheapest way to show that. Next time I would reach for that probe first, before I tune anything.

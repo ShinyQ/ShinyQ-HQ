@@ -11572,8 +11572,8 @@
             "id"
           ],
           "excerpt": {
-            "en": "A memory from university, a friend who learned faster, and the slow years of practice that came before anyone called it talent.",
-            "id": "Kenangan dari masa kuliah, teman yang lebih cepat paham, dan latihan bertahun-tahun sebelum semuanya terlihat seperti bakat."
+            "en": "A university friend got it in minutes while I needed several slow tries. But years of practice came first, long before anyone called it talent.",
+            "id": "Temanku paham dalam hitungan menit, sementara aku harus mengulang berkali-kali. Tapi ada latihan bertahun-tahun sebelum semuanya terlihat seperti bakat."
           },
           "summary": [
             {
@@ -11603,8 +11603,8 @@
             "id"
           ],
           "excerpt": {
-            "en": "First AI benchmark job: ten Indonesian tasks in ten days, all ten merged in the end, five after a redesign. Over 300 ideas killed. The method I used.",
-            "id": "Pekerjaan benchmark AI pertama: sepuluh task bahasa Indonesia dalam sepuluh hari, akhirnya merged semua, lima setelah didesain ulang. Metode yang saya pakai."
+            "en": "My first AI benchmark job: ten Indonesian tasks in ten days. Most ideas were unfair or too easy, so I killed over 300. All ten merged, five after a redesign.",
+            "id": "Pekerjaan benchmark AI pertama: 10 task dalam 10 hari. Banyak ide tidak adil, jadi lebih dari 300 digugurkan. Semuanya merged, lima setelah didesain ulang."
           },
           "summary": [
             {
@@ -11633,8 +11633,8 @@
             "id"
           ],
           "excerpt": {
-            "en": "The AI voice agent moved from ACS to self-hosted LiveKit. A PoC drill measured 425 ms median hand-back over 20 rounds; no matched ACS speedup was measured.",
-            "id": "Voice agent AI pindah dari ACS ke LiveKit self-hosted. Drill PoC mencatat median hand-back 425 ms dalam 20 putaran; speedup terhadap ACS belum diukur setara."
+            "en": "The voice agent ran on ACS, but its calling path was leaving support, so it moved to LiveKit: 425 ms median hand-back in 20 PoC rounds, no matched ACS speedup.",
+            "id": "Jalur panggilan ACS keluar dari dukungan, jadi voice agent AI pindah ke LiveKit. Drill PoC: median hand-back 425 ms dari 20 putaran, tanpa pembanding setara."
           },
           "summary": [
             {
@@ -11664,8 +11664,8 @@
             "id"
           ],
           "excerpt": {
-            "en": "An audit showed a repository's code could run inside the API holding production secrets. Same-day stopgap, then isolated workers and a 9-minute outage.",
-            "id": "Audit menemukan kode repositori dapat berjalan di API dengan secret production. Solusi sementara hari itu juga, lalu worker terisolasi dan outage 9 menit."
+            "en": "My security platform scanned code inside an API holding production secrets. An audit showed repo code could run there, so I moved scans to isolated workers.",
+            "id": "Platform keamanan saya men-scan kode di dalam API yang menyimpan secret production. Audit membuktikan kode repo bisa berjalan di sana, jadi scan saya isolasi."
           },
           "summary": [
             {
@@ -11695,8 +11695,8 @@
             "id"
           ],
           "excerpt": {
-            "en": "A Fabric dashboard took ~21 s per request, static files included. A zero-row probe showed capacity throttling, not query cost. I had blamed indexes first.",
-            "id": "Dashboard Fabric butuh ~21 s per request, termasuk file statis. Probe tanpa baris menunjukkan throttling kapasitas. Awalnya saya menyalahkan index."
+            "en": "A Fabric dashboard waited ~21 s per request, static files included. Index fixes failed, so I probed the capacity and found throttling, not query cost.",
+            "id": "Dashboard Fabric menunggu ~21 s per request, termasuk file statis. Menghapus index gagal, jadi saya mengukur kapasitas: penyebabnya throttling, bukan query."
           },
           "summary": [
             {
@@ -11726,8 +11726,8 @@
             "id"
           ],
           "excerpt": {
-            "en": "In the first managed application test installs, every AI call failed with correct roles. The lock blocked the app's own identities. 36 defects followed.",
-            "id": "Pada test install managed application pertama, semua panggilan AI gagal meski role benar. Lock memblokir identity aplikasi sendiri. Ditemukan 36 defect."
+            "en": "Test installs had the right roles, yet every AI call failed: the managed app lock blocked the app's identities. Exception lists fixed it; 36 defects followed.",
+            "id": "Pada test install, role sudah benar, tetapi semua panggilan AI gagal karena lock memblokir identity aplikasi. Pengecualian memperbaikinya; 36 defect menyusul."
           },
           "summary": [
             {
@@ -11757,8 +11757,8 @@
             "id"
           ],
           "excerpt": {
-            "en": "An AI inbox assistant pre-sorts Gmail and Outlook email for approval with Microsoft-Decision-1 and guardrails. Evaluation: 40 synthetic emails, not an inbox.",
-            "id": "Asisten inbox AI memilah Gmail dan Outlook untuk ditinjau sebelum dipindahkan. Pipeline Microsoft-Decision-1 diuji pada 40 email sintetis, bukan inbox nyata."
+            "en": "An AI assistant pre-sorts Gmail and Outlook, but a confident score is not consent, so approval stays in code. Tested on 40 synthetic emails, not an inbox.",
+            "id": "Asisten AI memilah Gmail dan Outlook, tetapi skor tinggi belum berarti izin, jadi persetujuan tetap di kode. Diuji pada 40 email sintetis, bukan inbox nyata."
           },
           "summary": [
             {
@@ -11788,8 +11788,8 @@
             "id"
           ],
           "excerpt": {
-            "en": "Voice-agent barge-in reached ~0.2 s in a controlled knowledge-search harness, n=4 calls per arm. Later live cut-off tests showed no improvement.",
-            "id": "Latensi barge-in saat pencarian knowledge base ~0,2 s pada harness A/B terkontrol, n=4 panggilan per jalur. Uji cut-off live belum menunjukkan perbaikan."
+            "en": "Our voice agent kept talking ~2 s after callers cut in. Moving search off the loop got ~0.2 s in a harness, n=4 per arm, but live tests showed no improvement.",
+            "id": "Voice agent terus bicara ~2 s saat disela. Pencarian di luar loop memangkasnya ke ~0,2 s di harness, n=4 per jalur, namun uji live belum menunjukkan perbaikan."
           },
           "summary": [
             {
@@ -11819,8 +11819,8 @@
             "id"
           ],
           "excerpt": {
-            "en": "In offline tests on the noisy-clean development slice, FPR fell 36.4% to 9.1%, but High-risk recall fell. The engine shipped only in shadow mode.",
-            "id": "Uji offline di set development: FPR paket bersih yang noisy turun 36,4% ke 9,1%, tetapi recall High-risk turun. Dirilis hanya dalam shadow mode."
+            "en": "Offline, on the noisy-clean development slice, FPR fell 36.4% to 9.1%. But High-risk recall fell, so the new engine shipped only in shadow mode.",
+            "id": "Uji offline di set development: FPR paket bersih yang noisy turun 36,4% ke 9,1%. Namun, recall High-risk turun, jadi engine dirilis hanya dalam shadow mode."
           },
           "summary": [
             {
@@ -11850,8 +11850,8 @@
             "id"
           ],
           "excerpt": {
-            "en": "About 45% of 22 CV/job pairs failed. Two parsing bugs were fixed with seven regression tests, but no rerun of the original batch was recorded.",
-            "id": "Sekitar 45% dari 22 pasangan CV/lowongan gagal. Dua bug parsing diperbaiki dengan tujuh regression test, tetapi run ulang batch awal tidak tercatat."
+            "en": "A CV screening batch of 22 pairs lost about 45% of its results. Two parsing bugs got fixes and seven tests, but no rerun of that batch was recorded.",
+            "id": "Batch screening 22 pasangan CV/lowongan kehilangan sekitar 45% hasilnya. Dua bug parsing diperbaiki dengan tujuh test, tetapi run ulang batch tidak tercatat."
           },
           "summary": [
             {
@@ -11881,8 +11881,8 @@
             "id"
           ],
           "excerpt": {
-            "en": "AI agents wrote most of a solo-built vendor portal. CI missed a skipped integration tier and two sign-in bugs. Productivity gains were not measured.",
-            "id": "AI agent menulis mayoritas kode portal vendor. CI melewatkan integration tier yang di-skip dan dua bug login. Peningkatan produktivitas belum diukur."
+            "en": "AI agents wrote most of my solo vendor portal behind CI. But CI missed a skipped integration tier and two sign-in bugs. Productivity gains were not measured.",
+            "id": "Mayoritas kode portal vendor ditulis AI agent dan dijaga CI. Namun, CI melewatkan integration tier yang di-skip dan dua bug login. Produktivitas belum diukur."
           },
           "summary": [
             {
