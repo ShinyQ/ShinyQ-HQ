@@ -53,7 +53,7 @@ let meta2: PackMeta;
 beforeAll(() => {
   const a = buildRepoPack("2026-10-11");
   ({ json, meta } = buildPackArtifacts(a.pack));
-  const b = buildRepoPack("2026-12-01");
+  const b = buildRepoPack("2099-12-31");
   ({ json: json2, meta: meta2 } = buildPackArtifacts(b.pack));
 });
 

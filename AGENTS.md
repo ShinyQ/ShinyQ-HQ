@@ -70,7 +70,7 @@ Full text and the tests that enforce them: [content-style-and-safety.md](docs/ag
     preserved exceptions. The complete Sun/Moon essay family stays unchanged.
   - Owner stories explain the owner's decisions, spec/plan review and accountability without erasing factual
     AI or team contributions. Never claim an entire colleague-led platform for work on one component.
-  - Sole exception: the owner's CV PDF in `public/cv/`, committed byte for byte (never edit or regenerate it),
+  - Sole exception: the owner's CV PDF in `public/cv/`, committed byte for byte (never edit or regenerate it; it may carry the owner's phone number),
     and its page images in `public/cv/pages/` (`bun run cv:pages`). Never OCR them into site text or alt text
     (alt text is "CV page N of M").
 - **Content is data.** Pages, rooms, pods and missions are generated from `content/site-content.json`. Never
