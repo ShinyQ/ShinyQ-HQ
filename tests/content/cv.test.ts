@@ -16,7 +16,7 @@ const pdf = cvPdfPath(fileName);
  * replace the PDF under the same name, run `bun run cv:pages`, update this pin and the site facts
  * in `tests/content/cv-facts.test.ts` in the same PR.
  */
-const CV_SHA256 = "ece8731a77681d75f665224efd7484705c35c69756a83bf7b78b59917e9ef662";
+const CV_SHA256 = "14751c9e3831aee0735dd8d536e880eaffdb3aaca9a9c0e2e5028e0381bd0382";
 const pdfSha = () => createHash("sha256").update(readFileSync(path.join(root, "public", pdf))).digest("hex");
 
 describe("CV PDF (owner's file, served as-is for every locale)", () => {
@@ -33,7 +33,7 @@ describe("CV PDF (owner's file, served as-is for every locale)", () => {
   });
 
   it("is the owner's current CV (pinned sha256)", () => {
-    expect(pdfSha(), "public/cv PDF is not the 2026-10-23 CV").toBe(CV_SHA256);
+    expect(pdfSha(), "public/cv PDF is not the 2026-12-15 CV").toBe(CV_SHA256);
   });
 
   it("is the only PDF in public/cv (no per-locale copies); page images live in public/cv/pages", () => {
