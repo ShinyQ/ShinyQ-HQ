@@ -28,6 +28,7 @@ const TEMPLATES = [
   "/en/cv",
   "/en/build",
   "/en/security",
+  "/en/pricing",
   "/id",
   "/id/labs",
 ];
@@ -167,6 +168,59 @@ test("Home keeps the deep-link anchors used by the room catalog", async ({ page 
   for (const id of ["stats", "office", "skills", "certifications"]) await expect(page.locator(`#${id}`)).toBeAttached();
   await openPage(page, staticTier("/en/contact"));
   for (const id of ["cv", "channels"]) await expect(page.locator(`#${id}`)).toBeAttached();
+});
+
+test("the pricing page: locale picks the currency, the switch flips every amount and remembers it, without JS too", async ({ page, browser }) => {
+  const usd = (scope: Locator) => scope.locator('[data-cur="usd"]');
+  const idr = (scope: Locator) => scope.locator('[data-cur="idr"]');
+  const section = page.locator("#pricing");
+  await openPage(page, staticTier("/en/pricing"));
+  await expect(page.locator("h1")).toHaveText("Example Pricing");
+  await expect(section).toHaveAttribute("data-currency", "usd");
+  await expect(usd(section).first()).toHaveText("$30 / hour");
+  await expect(idr(section).first()).toBeHidden();
+  const rows = section.locator("section[aria-labelledby=offerings-title] li details");
+  await expect(rows).toHaveCount(5);
+  await expect(usd(rows.first()).first()).toHaveText("$1.4K");
+
+  await page.getByRole("group", { name: en.pricing.currency }).getByRole("button", { name: "IDR" }).click();
+  await expect(section).toHaveAttribute("data-currency", "idr");
+  await expect(idr(rows.first()).first()).toBeVisible();
+  for (const hidden of await usd(section).all()) await expect(hidden).toBeHidden();
+  await page.reload();
+  await expect(section).toHaveAttribute("data-currency", "idr");
+
+  await rows.first().locator("summary").click();
+  await expect(rows.first().getByText(en.pricing.bestFor)).toBeVisible();
+  await expect(page.locator("#excluded").getByRole("link", { name: en.pricing.cta })).toHaveAttribute("href", "/en/contact");
+
+  const noScript = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await noScript.newPage();
+  await plain.goto(staticTier("/id/pricing"));
+  await expect(plain.locator("#pricing")).toHaveAttribute("data-currency", "idr");
+  await expect(idr(plain.locator("#pricing")).first()).toHaveText(/^Rp\s300\.000 \/ jam$/);
+  await expect(usd(plain.locator("#pricing")).first()).toBeHidden();
+  await noScript.close();
+});
+
+test("a pricing detail page: key numbers, the brief, epics that open to priced features, scenarios and totals, in both currencies", async ({ page }) => {
+  const scope = page.locator("#pricing");
+  await openPage(page, staticTier("/en/pricing/enterprise-rag-mvp"));
+  await expect(page.locator("h1")).toHaveText("Enterprise Knowledge Assistant MVP");
+  await expect(page.getByRole("link", { name: "Example Pricing" }).first()).toHaveAttribute("href", "/en/pricing");
+  for (const id of ["brief", "features", "schedule", "running", "totals", "payments", "assumptions"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
+  const epic = page.locator("#features li details").first();
+  await expect(epic.locator("tbody tr").first()).toBeHidden();
+  await epic.locator("summary").click();
+  await expect(epic.locator("tbody tr").first()).toBeVisible();
+  await expect(page.locator("#totals tbody tr")).toHaveCount(3);
+  const firstTotal = page.locator("#totals tbody tr").first().locator("td").nth(1);
+  await expect(firstTotal.locator('[data-cur="usd"]')).toBeVisible();
+  await page.getByRole("group", { name: en.pricing.currency }).getByRole("button", { name: "IDR" }).click();
+  await expect(scope).toHaveAttribute("data-currency", "idr");
+  await expect(firstTotal.locator('[data-cur="idr"]')).toBeVisible();
+  await expect(firstTotal.locator('[data-cur="usd"]')).toBeHidden();
+  await expectNoSeriousViolations(page);
 });
 
 test("the security page: impact first, sections by id, a working table of contents, the diagram and case study links", async ({ page }) => {

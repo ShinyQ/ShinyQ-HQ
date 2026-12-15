@@ -1,0 +1,125 @@
+{
+  "$comment": "Example pricing page (/[locale]/pricing; owner decision 2026-12-15). Page copy and public rates. Hours, schedules and at-cost figures per offering come from content/generated/pricing-offerings.json (bun run pricing:sync <workbook.xlsx>); src/content/pricing.ts computes every price at build time. Offering ids are the sync slugs.",
+  "title": { "en": "Example Pricing", "id": "Contoh Harga" },
+  "published": "2026-12-15",
+  "lead": {
+    "en": "How I price AI engineering work: hours from a feature breakdown, times one hourly rate, plus 10% contingency. The figures below are starting points for typical scopes, not quotes.",
+    "id": "Cara saya menghitung harga pekerjaan AI engineering: jam kerja dari rincian fitur, dikali satu tarif per jam, ditambah contingency 10%. Angka di bawah adalah titik awal untuk scope yang umum, bukan penawaran."
+  },
+  "rates": { "usd": 30, "idr": 300000 },
+  "contingency": 0.1,
+  "payments": [0.3, 0.4, 0.3],
+  "warrantyDays": 30,
+  "fxIdrPerUsd": 18400,
+  "method": [
+    {
+      "title": { "en": "Hours From a Feature Breakdown", "id": "Jam Kerja dari Rincian Fitur" },
+      "text": {
+        "en": "Every feature gets its own hour estimate. Reusable starter templates and AI-assisted coding cut the hours on eligible work, and the estimate shows where.",
+        "id": "Setiap fitur punya estimasi jam sendiri. Starter template yang bisa dipakai ulang dan coding berbantuan AI memangkas jam pada pekerjaan yang memenuhi syarat, dan estimasinya menunjukkan di mana."
+      }
+    },
+    {
+      "title": { "en": "One Hourly Rate", "id": "Satu Tarif Per Jam" },
+      "text": {
+        "en": "The same rate covers discovery, build, testing and handover. Calls and workshops count as hours, not extras.",
+        "id": "Tarif yang sama berlaku untuk discovery, build, testing, dan handover. Rapat dan workshop dihitung sebagai jam kerja, bukan biaya tambahan."
+      }
+    },
+    {
+      "title": { "en": "10% Contingency", "id": "Contingency 10%" },
+      "text": {
+        "en": "Added on top of the development subtotal for the unknowns every AI project has: messy data, model behaviour, integration surprises.",
+        "id": "Ditambahkan di atas subtotal pengembangan untuk hal yang belum diketahui di setiap proyek AI: data yang berantakan, perilaku model, dan kejutan saat integrasi."
+      }
+    },
+    {
+      "title": { "en": "Milestone Payments", "id": "Pembayaran Per Milestone" },
+      "text": {
+        "en": "30% at kickoff, 40% when user acceptance testing starts and 30% at final acceptance. A 30-day warranty covers defects after go-live.",
+        "id": "30% saat kickoff, 40% saat user acceptance testing dimulai, dan 30% saat serah terima akhir. Garansi 30 hari menanggung defect setelah go-live."
+      }
+    }
+  ],
+  "running": {
+    "en": "Running costs are hosting and AI usage billed at cost, plus a maintenance package of 4 or 8 hours a month at the same rate.",
+    "id": "Biaya operasional adalah hosting dan pemakaian AI sesuai biaya aktual, ditambah paket maintenance 4 atau 8 jam per bulan dengan tarif yang sama."
+  },
+  "offerings": [
+    {
+      "id": "rag-chatbot-poc",
+      "title": { "en": "Document Q&A Chatbot PoC", "id": "PoC Chatbot Tanya Jawab Dokumen" },
+      "summary": {
+        "en": "A proof of concept that answers questions from your own documents with citations, an evaluation report and a working web interface.",
+        "id": "Proof of concept yang menjawab pertanyaan dari dokumen Anda sendiri dengan sitasi, laporan evaluasi, dan antarmuka web yang berfungsi."
+      },
+      "bestFor": {
+        "en": "Validating GenAI value on your own documents before committing budget.",
+        "id": "Menguji nilai GenAI pada dokumen sendiri sebelum menyiapkan anggaran."
+      }
+    },
+    {
+      "id": "enterprise-rag-mvp",
+      "title": { "en": "Enterprise Knowledge Assistant MVP", "id": "MVP Asisten Pengetahuan Enterprise" },
+      "summary": {
+        "en": "A governed, multi-user knowledge assistant with hybrid retrieval, reranking, document-level access control, evaluation gates and observability.",
+        "id": "Asisten pengetahuan multi-user yang terkelola, dengan hybrid retrieval, reranking, kontrol akses per dokumen, evaluation gate, dan observability."
+      },
+      "bestFor": {
+        "en": "Organisations rolling out a secure internal knowledge assistant.",
+        "id": "Organisasi yang meluncurkan asisten pengetahuan internal yang aman."
+      }
+    },
+    {
+      "id": "multi-agent-workflow",
+      "title": { "en": "Multi-Agent Workflow Automation", "id": "Otomasi Workflow Multi-Agent" },
+      "summary": {
+        "en": "Orchestrated agents that run a bounded business workflow with typed tools, persisted state, guardrails and human approval.",
+        "id": "Agent yang diorkestrasi untuk menjalankan workflow bisnis yang terbatas, dengan typed tools, state yang tersimpan, guardrail, dan persetujuan manusia."
+      },
+      "bestFor": {
+        "en": "Automating multi-step back-office processes with human control points.",
+        "id": "Mengotomasi proses back-office multi-langkah dengan titik kontrol manusia."
+      }
+    },
+    {
+      "id": "document-processing",
+      "title": { "en": "Document Processing Pipeline", "id": "Pipeline Pemrosesan Dokumen" },
+      "summary": {
+        "en": "A pipeline that turns PDFs and images into validated structured data, with confidence routing, human review and export.",
+        "id": "Pipeline yang mengubah PDF dan gambar menjadi data terstruktur yang tervalidasi, dengan routing berdasarkan confidence, review manusia, dan ekspor."
+      },
+      "bestFor": {
+        "en": "Replacing manual data entry from invoices, forms and contracts.",
+        "id": "Menggantikan input data manual dari invoice, formulir, dan kontrak."
+      }
+    },
+    {
+      "id": "voice-agent",
+      "title": { "en": "Voice Agent for Inbound Calls", "id": "Voice Agent untuk Panggilan Masuk" },
+      "summary": {
+        "en": "A real-time Bahasa Indonesia voice agent on a phone line with speech-to-text, LLM dialogue, tool calling, text-to-speech, barge-in and human transfer.",
+        "id": "Voice agent real-time berbahasa Indonesia di jalur telepon, dengan speech-to-text, dialog LLM, tool calling, text-to-speech, barge-in, dan pengalihan ke manusia."
+      },
+      "bestFor": {
+        "en": "Contact centres automating repetitive inbound calls.",
+        "id": "Contact center yang mengotomasi panggilan masuk yang berulang."
+      }
+    }
+  ],
+  "excludes": [
+    { "en": "VAT (PPN), withholding tax (PPh 23) and bank charges", "id": "PPN, PPh 23, dan biaya bank" },
+    {
+      "en": "Third-party licences, and cloud or API usage beyond the planned budget (billed at cost)",
+      "id": "Lisensi pihak ketiga, serta pemakaian cloud atau API di atas anggaran yang direncanakan (ditagih sesuai biaya aktual)"
+    },
+    {
+      "en": "Dedicated UI/UX design, formal penetration testing, compliance certification and 24/7 support, unless added to the scope",
+      "id": "Desain UI/UX khusus, penetration testing formal, sertifikasi compliance, dan dukungan 24/7, kecuali ditambahkan ke scope"
+    },
+    {
+      "en": "Delays caused by late inputs (data, credentials, approvals), which extend the timeline",
+      "id": "Keterlambatan karena input yang terlambat (data, kredensial, persetujuan), yang memperpanjang timeline"
+    }
+  ]
+}

@@ -60,6 +60,9 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
             <Link href="/security" className="pv-go">
               {tn("security")}
             </Link>
+            <Link href="/pricing" className="pv-go">
+              {tn("pricing")}
+            </Link>
           </p>
         </div>
         <div className="min-w-0 lg:col-span-4 lg:col-start-9 lg:pt-12">

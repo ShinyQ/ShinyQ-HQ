@@ -7,6 +7,7 @@ import { getBuildFacts, getBuildStory } from "@/content/build-story";
 import { getContact, getPod, getPost, getProfile, getSkills, getTimeline, getTimelineEntry } from "@/content/load";
 import { LOCALES } from "@/content/locales";
 import type { Locale, Pod, PostRef } from "@/content/schema";
+import { getPricing } from "@/content/pricing";
 import { getSecurity } from "@/content/security";
 import { podLiveLink } from "@/content/selectors";
 import { OG_PHOTO_PATH } from "@/lib/og-layout";
@@ -232,7 +233,7 @@ export function breadcrumbJsonLd(crumbs: { name: string; path: string }[], local
   };
 }
 
-type Section = "quick" | "journey" | "labs" | "library" | "contact" | "cv" | "build" | "security";
+type Section = "quick" | "journey" | "labs" | "library" | "contact" | "cv" | "build" | "security" | "pricing";
 
 /** Structured data a page adds to the layout's Person and WebSite: its breadcrumb, plus the pod or post itself. */
 export function pageJsonLd(locale: Locale, path: string): JsonLdObject[] {
@@ -257,6 +258,9 @@ export function pageJsonLd(locale: Locale, path: string): JsonLdObject[] {
       crumbs.push({ name: post.title[locale], path });
       extra.push(postJsonLd(post, locale, getPostSource(slug, locale)?.locale ?? locale));
     }
+  } else if (slug && section === "pricing") {
+    const offering = getPricing().offerings.find((o) => o.id === slug);
+    if (offering) crumbs.push({ name: offering.title[locale], path });
   } else if (slug && section === "journey") {
     const entry = getTimelineEntry(slug);
     if (entry) crumbs.push({ name: `${entry.role[locale]}, ${entry.org}`, path });

@@ -102,7 +102,7 @@ export const RULES: Rule[] = [
   { test: /^(docs|tests|\.github)\/|\.md$|^scripts\/(e2e-|validate-|build-facts|content-lastmod|floor-thumbs|og-stills|visual-gate|perf-|shot-diff|ci-status|merge-gate|rollback|flaky-report)|^lighthouserc\.json$|^eslint\.config\.mjs$|^vitest\.config\.mts$/, specs: [] },
   // Offline tools (captures, Ask evaluation and upkeep, media and PDF renders, deploy and uptime checks, the docs index, the field performance report): never part of the export.
   {
-    test: /^scripts\/(arrival-shots|ask-embed|ask-eval|ask-pack|ask-samples|ask-staleness|b1-reactor-shots|b1-shots|brand-marks|brand-wordmark|capture-dev|ci-nightly|content-gap|cv-pages|deploy-smoke|docs-index|hall-shots|indexnow|intro-shots|media-sizes|office-shots|paper-pages|pdf-pages|provision-ask|purge-ask-logs|readme-hero|refresh-facts|rum-report|sky-shots|study-guides|subset-fonts|title-case|uptime|check-client-chunks)\./,
+    test: /^scripts\/(arrival-shots|ask-embed|ask-eval|ask-pack|ask-samples|ask-staleness|b1-reactor-shots|b1-shots|brand-marks|brand-wordmark|capture-dev|ci-nightly|content-gap|cv-pages|deploy-smoke|docs-index|hall-shots|indexnow|intro-shots|media-sizes|office-shots|paper-pages|pdf-pages|pricing-sync|xlsx-read|provision-ask|purge-ask-logs|readme-hero|refresh-facts|rum-report|sky-shots|study-guides|subset-fonts|title-case|uptime|check-client-chunks)\./,
     specs: [],
   },
   // Build-time scans of the export: the script policy and the deploy rules.
@@ -425,6 +425,7 @@ const ALSO_RULES: Rule[] = [
     specs: ["guides", "guides-vault"],
   },
   // The other PDF readers on the shared reader: the CV (pageview, csp, the RF kiosk in library-roof) and the paper reader (library-roof).
+  { test: /^src\/components\/pricing\/|^src\/content\/pricing(-data)?\.ts$|^content\/(pricing(-id)?\.json|generated\/pricing-offerings\.json)$|^src\/app\/\[locale\]\/pricing\//, specs: ["pageview", "static-routes", "csp"] },
   { test: /^src\/components\/(pdf-reader|cv|paper)\/|^src\/lib\/page-images\.ts$|^src\/app\/\[locale\]\/cv\/page\.tsx$/, specs: ["pageview", "csp", "library-roof"] },
   // The L4 Study Vault (e2e/guides-vault.spec.ts): its layout and scene, the book targets and the hq:hud command they send.
   {

@@ -52,7 +52,7 @@ Full text and the tests that enforce them: [content-style-and-safety.md](docs/ag
   OG card text. Body text and stories keep the first person. Enforced by `hasFirstPerson`
   (`src/lib/first-person.ts`) and the content, SEO, OG and tagline tests.
 - **Public repo.** Never commit private evidence, private repository names, cloud resource names, phone numbers,
-  addresses, ID numbers, money amounts, salary or review text, the Master's degree, or any photo.
+  addresses, ID numbers, money amounts (except the prices `/pricing` computes from `content/pricing.json`), salary or review text, the Master's degree, or any photo.
   - 2026 hackathon entries are excluded by default. An entry the owner approves explicitly may appear and is
     named openly as a hackathon entry: the made-to-measure sewing pattern generator (approved), allowlisted by
     its stable ID in `tests/content/dataset.test.ts`.

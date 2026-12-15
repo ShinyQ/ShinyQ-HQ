@@ -1,0 +1,102 @@
+import { z } from "zod";
+
+/**
+ * Shape of content/generated/pricing-offerings.json, written by `bun run pricing:sync` from the owner's private financial
+ * model (owner decision 2026-12-15). Numbers are hours, days, shares and at-cost IDR figures only: no amount derived
+ * from the private hourly rate is ever stored. Indonesian text lives in content/pricing-id.json, keyed by the English
+ * string. No zod-free consumer: server-side and scripts only.
+ */
+
+/** Rates of the private model that must never reach the public site (list and negotiated). */
+export const PRIVATE_RATES = [400000, 450000] as const;
+
+const Text = z.string();
+/** A monthly or one-time IDR figure per scenario; null when the item is not needed in that scenario. */
+const Scenarios = z.strictObject({ lean: z.number().nullable(), standard: z.number().nullable(), production: z.number().nullable() });
+const Id = z.string().regex(/^[A-Z0-9]+(?:-\d+)?$/);
+
+const FeatureSchema = z.strictObject({
+  id: Id,
+  epic: Text,
+  name: Text,
+  implementation: Text,
+  deliverable: Text,
+  priority: z.enum(["Must", "Should", "Could"]),
+  hours: z.number().positive(),
+  phase: Text,
+  baselineHours: z.number().nonnegative(),
+  aiEligible: z.boolean(),
+  reuse: Text,
+  dependsOn: z.array(Id),
+});
+
+export const OfferingDataSchema = z.strictObject({
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  tier: Text,
+  brief: z.strictObject({
+    problem: Text,
+    solution: Text,
+    users: Text,
+    architecture: Text,
+    scope: Text,
+    assumptions: Text,
+    deliverables: Text,
+    acceptance: Text,
+  }),
+  stack: z.strictObject({ frontend: Text, backend: Text, data: Text, ai: Text }),
+  contingency: z.number().min(0).max(0.5),
+  savings: z.strictObject({ manualHours: z.number(), reuseSavedHours: z.number(), aiSavedHours: z.number(), aiAssisted: z.boolean() }),
+  epics: z.array(z.strictObject({ id: Id, name: Text })).min(1),
+  phases: z.array(z.strictObject({ id: Id, name: Text })).min(1),
+  features: z.array(FeatureSchema).min(1),
+  schedule: z.array(z.strictObject({ id: Id, allocation: z.number(), start: z.number(), duration: z.number(), finish: z.number() })),
+  milestones: z.array(z.strictObject({ name: Text, anchor: Id, finish: z.number() })),
+  calendarDays: z.number().positive(),
+  weeks: z.number().int().positive(),
+  infra: z.array(
+    z.strictObject({ type: Text, category: Text, component: Text, note: Text, provider: Text, configuration: Text, purpose: Text, lean: z.number().nullable(), standard: z.number().nullable(), production: z.number().nullable() }),
+  ),
+  setup: z.array(z.strictObject({ item: Text, basis: Text, ...Scenarios.shape })),
+  maintenance: z.strictObject({ lean: Text, standard: Text, production: Text }),
+  payments: z.array(z.strictObject({ name: Text, trigger: Text, week: Text, share: z.number().positive() })).min(1),
+  assumptions: z.array(Text),
+});
+export type OfferingData = z.infer<typeof OfferingDataSchema>;
+
+export const PricingOfferingsSchema = z.strictObject({
+  source: z.string(),
+  packages: z.array(z.strictObject({ name: Text, hours: z.number().nonnegative(), response: Text, bestFor: Text })).min(1),
+  packageNote: Text,
+  inclusions: z.array(z.strictObject({ service: Text, basic: Text, standard: Text, extended: Text, definition: Text })),
+  offerings: z.array(OfferingDataSchema).min(1),
+});
+export type PricingOfferings = z.infer<typeof PricingOfferingsSchema>;
+
+/**
+ * Every string of the data, for the safety lint; with `translatable`, only the prose the pages show in the reader's
+ * language (technical specs, provider names, configurations and IDs stay as written).
+ */
+export function offeringTexts(data: PricingOfferings, options: { translatable?: boolean } = {}): string[] {
+  const out: string[] = [];
+  const add = (...texts: string[]) => out.push(...texts.filter((t) => t && t !== "N/A"));
+  add(data.packageNote);
+  for (const p of data.packages) add(p.response, p.bestFor);
+  for (const i of data.inclusions) add(i.service, i.basic, i.standard, i.extended, i.definition);
+  for (const o of data.offerings) {
+    add(o.tier, ...Object.values(o.brief), ...o.epics.map((e) => e.name), ...o.phases.map((p) => p.name));
+    for (const f of o.features) add(f.name, f.deliverable);
+    add(...o.milestones.map((m) => m.name));
+    for (const i of o.infra) add(i.category, i.component, i.note, i.purpose);
+    for (const s of o.setup) add(s.item, s.basis);
+    for (const p of o.payments) add(p.name, p.trigger);
+    add(...o.assumptions);
+    if (!options.translatable) {
+      add(...Object.values(o.stack), o.maintenance.lean, o.maintenance.standard, o.maintenance.production);
+      for (const f of o.features) add(f.implementation, f.reuse, f.epic, f.phase);
+      for (const i of o.infra) add(i.type, i.provider, i.configuration);
+      for (const p of o.payments) add(p.week);
+    }
+  }
+  for (const p of data.packages) if (!options.translatable) add(p.name);
+  return out;
+}
