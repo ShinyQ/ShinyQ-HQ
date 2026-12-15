@@ -61,7 +61,7 @@ describe("knowledge pack", () => {
     expect(pack.packVersion).toMatch(/^[0-9a-f]{16}$/);
     const again = buildRepoPack("2026-10-11").pack;
     expect(again.packVersion).toBe(pack.packVersion);
-    expect(buildRepoPack("2026-12-01").pack.packVersion).not.toBe(pack.packVersion);
+    expect(buildRepoPack("2099-12-31").pack.packVersion).not.toBe(pack.packVersion);
   });
 
   it("never contains the CV or an em dash", () => {
