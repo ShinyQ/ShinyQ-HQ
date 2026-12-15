@@ -10,7 +10,9 @@ import { AwardList, SkillsWall } from "@/components/ProfileBlocks";
 import { SideProjectGrid } from "@/components/WorkshopAnnex";
 import { leadStats, scaleStats } from "@/content/selectors";
 import { getAwards, getPods, getPosts, getProfile, getRoof, getSideProjects, getSkills, getStats, getTimeline } from "@/content/load";
+import { defaultCurrency, formatExact, getPricing } from "@/content/pricing";
 import { assertLocale } from "@/i18n/locale";
+import { Link } from "@/i18n/navigation";
 import { formatYearMonth } from "@/lib/format";
 import { seoMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
@@ -38,6 +40,7 @@ export default async function QuickViewPage({ params }: PageProps<"/[locale]/qui
   const t = await getTranslations({ locale, namespace: "quick" });
   const tc = await getTranslations({ locale, namespace: "common" });
   const th = await getTranslations({ locale, namespace: "home" });
+  const tp = await getTranslations({ locale, namespace: "pricing" });
   const profile = getProfile();
   const roof = getRoof();
   // The latest roles only (jobs and freelance), newest first; the rest of the timeline lives on Journey.
@@ -147,6 +150,11 @@ export default async function QuickViewPage({ params }: PageProps<"/[locale]/qui
             <CvButton className="pv-btn pv-btn-ghost">{tc("viewCv")}</CvButton>
           </li>
         </ul>
+        <p className="mt-4">
+          <Link href="/pricing" className="pv-go pv-uline" data-testid="quick-pricing">
+            {tp("quickRates", { rate: formatExact(getPricing().rates[defaultCurrency(locale)], defaultCurrency(locale), locale) })}
+          </Link>
+        </p>
       </SectionSplit>
     </>
   );

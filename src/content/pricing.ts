@@ -6,7 +6,7 @@ import { IsoDateSchema, LocalizedTextSchema, SlugSchema, type Locale } from "./s
 import { z } from "zod";
 
 /**
- * The example pricing pages (/[locale]/pricing and /[locale]/pricing/[offering]; owner decision 2026-12-15).
+ * The pricing pages (/[locale]/pricing and /[locale]/pricing/[offering]; owner decision 2026-12-15).
  * - `content/pricing.json`: page copy, public rates and each offering's title, summary and audience.
  * - `content/generated/pricing-offerings.json` (`bun run pricing:sync`): hours, schedule, scenarios and at-cost figures
  *   from the owner's financial model, English text; `content/pricing-id.json` translates that text.
@@ -23,12 +23,21 @@ export const HORIZONS = [3, 6, 12] as const;
 const item = z.strictObject({ title: LocalizedTextSchema, text: LocalizedTextSchema });
 const positive = z.number().positive();
 
-const OfferingCopySchema = z.strictObject({ id: SlugSchema, title: LocalizedTextSchema, summary: LocalizedTextSchema, bestFor: LocalizedTextSchema });
+const OfferingCopySchema = z.strictObject({
+  id: SlugSchema,
+  title: LocalizedTextSchema,
+  summary: LocalizedTextSchema,
+  bestFor: LocalizedTextSchema,
+  /** Labs pod slugs that show this kind of work was done before ("Built before"; the pod links back, "Similar scope"). */
+  proof: z.array(SlugSchema).max(4).default([]),
+});
 
 export const PricingPageSchema = z
   .strictObject({
     $comment: z.string().optional(),
     title: LocalizedTextSchema,
+    /** The short line under the title ("Starting points, not quotes"). */
+    kicker: LocalizedTextSchema,
     /** ISO date the page first went public (JSON-LD `datePublished`). */
     published: IsoDateSchema,
     lead: LocalizedTextSchema,
@@ -184,6 +193,53 @@ export function scheduleView(o: Offering) {
   return { days: weeks * 7, weeks, phases, tasks, milestones };
 }
 
+// ---------- estimator ----------
+
+export type EstimatorScope = "Must" | "Should" | "Could";
+/** One estimator result in one currency: formatted amounts and the bar shares (build, running, maintenance; sum 1). */
+export type EstimatorCell = { total: string; build: string; running: string; maintenance: string; shares: [number, number, number] };
+export type EstimatorMatrix = {
+  scopes: EstimatorScope[];
+  /** Keyed `${scope}|${scenario}|${months}`. */
+  cells: Record<string, Record<Currency, EstimatorCell>>;
+};
+
+/** Rounds to three significant digits, so an estimate never looks like a quote. */
+export function roundEstimate(amount: number): number {
+  if (amount <= 0) return 0;
+  const step = 10 ** (Math.floor(Math.log10(amount)) - 2);
+  return Math.round(amount / step) * step;
+}
+
+/** Every estimator combination (scope x scenario x horizon x currency), computed and formatted at build time. */
+export function estimatorMatrix(page: PricingPage, data: PricingOfferings, o: Offering, locale: Locale): EstimatorMatrix {
+  const scopes: EstimatorScope[] = [];
+  const cells: EstimatorMatrix["cells"] = {};
+  let hours = 0;
+  for (const priority of ["Must", "Should", "Could"] as const) {
+    const h = o.data.features.filter((f) => f.priority === priority).reduce((n, f) => n + f.hours, 0);
+    if (!h) continue;
+    hours += h;
+    scopes.push(priority);
+    for (const scenario of SCENARIOS) {
+      for (const months of HORIZONS) {
+        const entry = {} as Record<Currency, EstimatorCell>;
+        for (const currency of CURRENCIES) {
+          const m = monthly(page, data, o, scenario, currency);
+          const build = fee(page, hours, currency) * (1 + o.data.contingency);
+          const running = setupCost(page, o, scenario, currency) + months * (m.infra + m.ai);
+          const maintenance = Math.max(0, months - warrantyMonths(page)) * m.maintenance;
+          const total = build + running + maintenance;
+          const f = (n: number) => formatExact(roundEstimate(n), currency, locale);
+          entry[currency] = { total: f(total), build: f(build), running: f(running), maintenance: f(maintenance), shares: [build / total, running / total, maintenance / total] };
+        }
+        cells[`${priority}|${scenario}|${months}`] = entry;
+      }
+    }
+  }
+  return { scopes, cells };
+}
+
 // ---------- formatting ----------
 
 /** USD always reads as "$1.4K"; IDR follows the page ("Rp 14 jt" in Indonesian, "IDR 14M" in English). */
@@ -264,4 +320,9 @@ export function getOfferings(): Offering[] {
 
 export function getOffering(slug: string): Offering | undefined {
   return getOfferings().find((o) => o.id === slug);
+}
+
+/** Offerings whose "Built before" list names this Labs pod (the pod's "Similar scope" link). */
+export function offeringsForPod(podSlug: string): Offering[] {
+  return getOfferings().filter((o) => o.proof.includes(podSlug));
 }

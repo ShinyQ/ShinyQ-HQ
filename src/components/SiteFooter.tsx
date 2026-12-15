@@ -4,7 +4,7 @@ import { getContact } from "@/content/load";
 import { Link } from "@/i18n/navigation";
 import { CvButton } from "./cv/CvButton";
 import { ExternalLink } from "./ExternalLink";
-import { PRIMARY_NAV } from "./SiteHeader";
+import { PRIMARY_NAV, SECONDARY_NAV } from "./SiteHeader";
 
 const linkClass = "inline-flex min-h-10 items-center gap-1 text-ink-2 transition-colors hover:text-ink";
 
@@ -24,7 +24,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
     ...(contact.medium ? [{ label: "Medium", href: contact.medium }] : []),
     ...(contact.googleScholar ? [{ label: "Google Scholar", href: contact.googleScholar }] : []),
   ];
-  const pages = [...PRIMARY_NAV.map((item) => ({ href: item.href, label: tn(item.key) })), { href: "/quick", label: tn("quick") }, { href: "/build", label: tn("build") }, { href: "/security", label: tn("security") }, { href: "/pricing", label: tn("pricing") }];
+  const pages = [...PRIMARY_NAV.map((item) => ({ href: item.href, label: tn(item.key) })), { href: "/quick", label: tn("quick") }, { href: "/build", label: tn("build") }, { href: "/security", label: tn("security") }, ...SECONDARY_NAV.map((item) => ({ href: item.href, label: tn(item.key) }))];
   return (
     <footer className="no-print mt-24 border-t border-line sm:mt-32 lg:mt-40">
       <div className="pv-wrap pt-16 pb-28">

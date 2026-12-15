@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/JsonLd";
-import { PageIntro, SectionSplit } from "@/components/page/Layout";
+import { SectionSplit } from "@/components/page/Layout";
+import { Meter } from "@/components/pricing/Charts";
 import { CurrencySwitch } from "@/components/pricing/CurrencySwitch";
 import { CURRENCY_SCOPE_ID, each, Money } from "@/components/pricing/Money";
 import { ScrollTable } from "@/components/pricing/ScrollTable";
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/pricing"
   return seoMetadata(assertLocale((await params).locale), "/pricing");
 }
 
-/** Example pricing (content/pricing.json + the synced model): how the owner prices, then five example offerings, in USD or IDR. */
+/** Pricing (content/pricing.json + the synced model): the starting rate, the example offerings as cards, the method, in USD or IDR. */
 export default async function PricingPage({ params }: PageProps<"/[locale]/pricing">) {
   const locale: Locale = assertLocale((await params).locale);
   setRequestLocale(locale);
@@ -36,98 +37,124 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
   const page = getPricing();
   const data = getPricingData();
   const offerings = getOfferings();
+  const maxHours = Math.max(...offerings.map(totalHours));
   const facts = [
-    { label: t("rateFrom"), value: <Money amounts={each((c) => formatExact(page.rates[c], c, locale))} suffix={t("perHour")} /> },
     { label: t("contingency"), value: `${Math.round(page.contingency * 100)}%` },
     { label: t("payments"), value: paymentSplit(page) },
     { label: t("warranty"), value: t("days", { count: page.warrantyDays }) },
   ];
-  const cols = "grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-[minmax(0,1fr)_5rem_5rem_7rem_9rem] sm:items-baseline sm:gap-x-4";
+  const card = "hq-glow relative flex flex-col rounded-[var(--radius-card)] border p-6";
 
   return (
     <div id={CURRENCY_SCOPE_ID} data-currency={defaultCurrency(locale)} className="group/cur">
       <JsonLd data={pageJsonLd(locale, "/pricing")} />
-      <PageIntro title={page.title[locale]} lead={page.lead[locale]} />
+      <header className="pv-wrap pt-10 sm:pt-16 lg:pt-24">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="min-w-0 lg:col-span-7">
+            <h1 className="pv-d-l">{page.title[locale]}</h1>
+            <p className="pv-lead mt-4 text-ink">{page.kicker[locale]}</p>
+            <p className="pv-body mt-4 max-w-[52ch] text-ink-2">{page.lead[locale]}</p>
+          </div>
+          <aside aria-labelledby="rate-title" className="min-w-0 lg:col-span-5 lg:self-end">
+            <div className="rounded-[var(--radius-card)] border border-line-2 bg-surface p-6 sm:p-7">
+              <div className="flex items-start justify-between gap-4">
+                <h2 id="rate-title" className="pv-meta">
+                  {t("rateTitle")}
+                </h2>
+                <CurrencySwitch target={CURRENCY_SCOPE_ID} initial={defaultCurrency(locale)} label={t("currency")} />
+              </div>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-3" data-testid="pricing-rate">
+                <span className="pv-num text-[length:var(--text-display)] leading-none text-ink">
+                  <Money amounts={each((c) => formatExact(page.rates[c], c, locale))} />
+                </span>
+                <span className="pv-meta">{t("perHour").trim()}</span>
+              </p>
+              <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-4">
+                {facts.map((f) => (
+                  <div key={f.label} className="min-w-0">
+                    <dt className="pv-meta">{f.label}</dt>
+                    <dd className="pv-num mt-1 text-lg text-ink">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </aside>
+        </div>
+      </header>
 
-      <section aria-labelledby="offerings-title" className="pv-wrap pv-sec">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <section aria-labelledby="offerings-title" className="pv-wrap pv-sec-s">
+        <div className="max-w-[48rem]">
           <h2 id="offerings-title" className="pv-h2">
             {t("offeringsTitle")}
           </h2>
-          <CurrencySwitch target={CURRENCY_SCOPE_ID} initial={defaultCurrency(locale)} label={t("currency")} />
+          <p className="pv-body mt-3 text-ink-2">{page.running[locale]}</p>
         </div>
-
-        <dl className="mt-6 grid grid-cols-2 border-y border-line md:grid-cols-4">
-          {facts.map((f, i) => (
-            <div key={f.label} className={`flex flex-col gap-1 py-4 md:pr-6 ${i % 2 ? "border-l border-line pl-4 md:pl-6" : ""} ${i > 1 ? "border-t border-line md:border-t-0" : ""} ${i === 2 ? "md:border-l md:pl-6" : ""}`}>
-              <dt className="pv-meta">{f.label}</dt>
-              <dd className="pv-num text-2xl">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className={`${cols} pv-meta mt-8 hidden pb-2 sm:grid`} aria-hidden="true">
-          <span>{t("colOffering")}</span>
-          <span>{t("colEffort")}</span>
-          <span>{t("colWeeks")}</span>
-          <span>{t("colBuild")}</span>
-          <span>{t("colRunning")}</span>
-        </div>
-        <ul className="border-b border-line">
-          {offerings.map((o) => (
-            <li key={o.id} id={o.id} className="border-t border-line">
-              <details className="group/row">
-                <summary className={`${cols} cursor-pointer list-none py-4 [&::-webkit-details-marker]:hidden`}>
-                  <span className="pv-row-title col-span-2 sm:col-span-1">
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="offering-cards">
+          {offerings.map((o) => {
+            const hours = totalHours(o);
+            return (
+              <li key={o.id} id={o.id} className={`${card} border-line bg-surface`}>
+                <p className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="chip">{tr(o.data.tier, locale)}</span>
+                  <span className="pv-meta">{t("weeks", { count: o.data.weeks })}</span>
+                </p>
+                <h3 className="pv-h3 mt-5">
+                  <Link href={`/pricing/${o.id}`} className="pv-stretch">
                     {o.title[locale]}
-                    <span aria-hidden="true" className="ml-2 inline-block text-ink-3 group-open/row:rotate-90">
-                      ›
-                    </span>
-                  </span>
-                  <span>
-                    <span className="pv-meta sm:sr-only">{t("colEffort")} </span>
-                    {t("hours", { count: Math.round(totalHours(o)) })}
-                  </span>
-                  <span>
-                    <span className="pv-meta sm:sr-only">{t("colWeeks")} </span>
-                    {t("weeks", { count: o.data.weeks })}
-                  </span>
-                  <span className="font-semibold text-ink">
-                    <span className="pv-meta font-normal sm:sr-only">{t("colBuild")} </span>
-                    <Money amounts={each((c) => formatCompact(buildFrom(page, o, c), c, locale))} />
-                  </span>
-                  <span>
-                    <span className="pv-meta sm:sr-only">{t("colRunning")} </span>
-                    <Money amounts={each((c) => formatCompact(runningFrom(page, o, c, data), c, locale))} suffix={t("perMonth")} />
-                  </span>
-                </summary>
-                <div className="grid gap-2 pb-5 sm:max-w-[48rem]">
-                  <p className="pv-body">{o.summary[locale]}</p>
-                  <p className="pv-body text-ink-2">
+                  </Link>
+                </h3>
+                <p className="pv-small mt-2 text-ink-2">{o.summary[locale]}</p>
+                <div className="mt-auto pt-6">
+                  <p className="flex items-baseline justify-between text-sm">
+                    <span className="text-ink-2">{t("colEffort")}</span>
+                    <span className="pv-num text-ink">{t("hours", { count: Math.round(hours) })}</span>
+                  </p>
+                  <Meter share={hours / maxHours} className="mt-2" />
+                  <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
+                    <div>
+                      <dt className="pv-meta">{t("colBuild")}</dt>
+                      <dd className="pv-num mt-1 text-2xl text-ink">
+                        <Money amounts={each((c) => formatCompact(buildFrom(page, o, c), c, locale))} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="pv-meta">{t("colRunning")}</dt>
+                      <dd className="pv-num mt-1 text-2xl text-ink">
+                        <Money amounts={each((c) => formatCompact(runningFrom(page, o, c, data), c, locale))} suffix={t("perMonthShort")} />
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="pv-small mt-4">
                     <span className="text-ink">{t("bestFor")}</span> {o.bestFor[locale]}
                   </p>
-                  <p className="mt-1">
-                    <Link href={`/pricing/${o.id}`} className="pv-go">
-                      {t("fullBreakdown")}
-                    </Link>
-                  </p>
                 </div>
-              </details>
-            </li>
-          ))}
+              </li>
+            );
+          })}
+          <li className={`${card} justify-between border-dashed border-line-2`} data-testid="custom-scope">
+            <div>
+              <h3 className="pv-h3">{t("customTitle")}</h3>
+              <p className="pv-small mt-2 text-ink-2">{t("customText")}</p>
+            </div>
+            <Link href="/contact" className="pv-go pv-stretch mt-6">
+              {t("cta")}
+            </Link>
+          </li>
         </ul>
-        <p className="pv-small mt-4 max-w-[48rem]">{page.running[locale]}</p>
       </section>
 
       <SectionSplit id="method" title={t("methodTitle")}>
-        <ul className="grid gap-8 sm:grid-cols-2">
-          {page.method.map((m) => (
+        <ol className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
+          {page.method.map((m, i) => (
             <li key={m.title.en}>
-              <h3 className="pv-h3">{m.title[locale]}</h3>
+              <p aria-hidden="true" className="pv-num text-4xl text-ink-3">
+                {String(i + 1).padStart(2, "0")}
+              </p>
+              <h3 className="pv-h3 mt-3">{m.title[locale]}</h3>
               <p className="pv-body mt-2">{m.text[locale]}</p>
             </li>
           ))}
-        </ul>
+        </ol>
       </SectionSplit>
 
       <SectionSplit id="maintenance" title={t("packagesTitle")} intro={t("packagesIntro")}>

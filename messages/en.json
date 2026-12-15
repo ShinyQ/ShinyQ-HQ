@@ -9,7 +9,7 @@
     "cv": "CV",
     "build": "How this site was built",
     "security": "Security",
-    "pricing": "Example pricing"
+    "pricing": "Pricing"
   },
   "nav": {
     "label": "Main navigation",
@@ -22,7 +22,7 @@
     "cv": "CV",
     "build": "How this site was built",
     "security": "Security",
-    "pricing": "Example pricing",
+    "pricing": "Pricing",
     "language": "Language",
     "skip": "Skip to content",
     "work": "Work",
@@ -227,6 +227,30 @@
     "source": "Source code on GitHub"
   },
   "pricing": {
+    "estimatorTitle": "Estimate This Project",
+    "scopeLabel": "Scope",
+    "scenarioLabel": "Running setup",
+    "horizonLabel": "Period",
+    "scopeMust": "Must have only",
+    "scopeShould": "Must and Should have",
+    "scopeCould": "Everything",
+    "estimateTotal": "Estimated total",
+    "estimateBuild": "Build",
+    "estimateRunning": "Setup, hosting and AI at cost",
+    "estimateMaintenance": "Maintenance",
+    "estimateNote": "Rounded at the starting rate. Maintenance starts after the {days}-day warranty.",
+    "atCost": "Hosting and AI at cost",
+    "costSplitTitle": "Monthly Cost by Setup",
+    "builtBeforeTitle": "Built Before",
+    "builtBeforeIntro": "Delivered work of the same kind, with its results.",
+    "similarScope": "Pricing for similar work",
+    "teaserText": "From {rate} an hour: {count} example scopes with hours, schedules and running costs, in USD or IDR.",
+    "seePricing": "See pricing",
+    "quickRates": "Rates from {rate} an hour",
+    "rateTitle": "Starting rate",
+    "atAGlance": "At a glance",
+    "customTitle": "Something Else",
+    "customText": "Every project gets its own quote from a feature breakdown, at the same rate and with the same method.",
     "offeringsTitle": "Example Offerings",
     "currency": "Currency",
     "rateFrom": "Rate from",
@@ -250,7 +274,7 @@
     "cta": "Discuss a project",
     "na": "n/a",
     "fullBreakdown": "Full breakdown",
-    "back": "Example Pricing",
+    "back": "Pricing",
     "toc": "On this page",
     "briefTitle": "Project Brief",
     "featuresTitle": "Features and Effort",
@@ -1234,14 +1258,14 @@
     "buildDescription": "How {name} builds ShinyQ HQ with AI coding agents: written specs and plans, small pull requests and automated gates on every merge.",
     "securityTitle": "Application and AI security by {name}",
     "securityDescription": "How {name} secures software and AI apps: keyless Azure, least privilege, LLM defenses and CI security gates.",
-    "pricingTitle": "Example pricing for AI engineering by {name}",
-    "pricingOfferingTitle": "{title}: example pricing by {name}",
+    "pricingTitle": "Pricing for AI engineering by {name}",
+    "pricingOfferingTitle": "{title}: pricing by {name}",
     "pricingOfferingTails": {
       "1": "Hours, schedule, running costs and totals, in USD or IDR.",
       "2": "Hours, schedule and running costs, in USD or IDR.",
       "3": "In USD or IDR."
     },
-    "pricingOfferingShort": "Example pricing.",
+    "pricingOfferingShort": "Pricing.",
     "pricingDescription": "How {name} prices freelance AI engineering: hours from a feature breakdown, one hourly rate and 10% contingency, in USD or IDR.",
     "podTitle": "{title} by {name}",
     "postTitle": "{title} by {name}",
@@ -1352,9 +1376,9 @@
           "eyebrow": "Security"
         },
         "pricing": {
-          "title": "Example pricing",
+          "title": "Pricing",
           "subtitle": "Hours, one rate and 10% contingency, in USD or IDR",
-          "eyebrow": "Pricing"
+          "eyebrow": "Freelance AI engineering"
         }
       }
     }

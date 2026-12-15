@@ -1,0 +1,5 @@
+# Content: Pricing
+
+- Date: 2026-12-16
+
+"Example Pricing" was too long: the page is now "Pricing" / "Harga" (URL unchanged, `/pricing`), with a kicker that keeps "starting points, not quotes". Visitors reach it from a Pricing item in the header (after the four floors, without a floor code; a fifth tab on mobile), a card on About, a line in the Quick view contact block, and Labs case studies: each offering lists the projects that prove it (`proof` pod slugs in `content/pricing.json`) and those project pages link back ("Similar scope"). The About card and the Quick view line show the starting hourly rate, computed from `content/pricing.json` like every other price; prices still never reach share cards or Ask. The pages were revamped: a live estimator on each offering (scope, running scenario, 3 / 6 / 12 months, currency; every combination computed at build time, the browser only picks one), an effort scale and offering cards on the overview, and server-drawn charts (hours by epic, savings, schedule, cost split, payment timeline).

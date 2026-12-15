@@ -65,7 +65,8 @@ Pure helpers in `src/lib/view-param.ts`; storage and the in-place URL rewrite in
 
 - The header is a search-led bar: the brand (the rover mark `hq-header-mark` beside "ShinyQ HQ", `meta.siteName`,
   linking home; never the owner's name, owner decision 2026-10-27), the four sections with their floor codes, then
-  the Rover menu and the visible ⌘K search pill (`HudLaunchers`, `pv-tool`) and the language switch. The current
+  Pricing behind a hairline without a floor code (`SECONDARY_NAV`, pages that are not floors; a fifth tab on phones,
+  owner decision 2026-12-16), then the Rover menu and the visible ⌘K search pill (`HudLaunchers`, `pv-tool`) and the language switch. The current
   section carries a bottom rule in its floor colour.
 - Below 64rem (the two-row phone and tablet header) the header hides while the visitor reads down and returns on any
   scroll up, near the top of the page or when focus enters it (owner decision 2026-11-02, every Classic page).

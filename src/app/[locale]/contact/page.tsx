@@ -10,6 +10,7 @@ import { Portrait } from "@/components/page/Portrait";
 import { ProductionSection } from "@/components/page/Production";
 import { VisitsSection } from "@/components/stats/VisitsSection";
 import { getProfile, getRoof, getSkills } from "@/content/load";
+import { defaultCurrency, formatExact, getPricing } from "@/content/pricing";
 import { experienceDataVersion } from "@/experience/gate-data";
 import { ExperienceGate } from "@/experience/ExperienceGate";
 import { assertLocale } from "@/i18n/locale";
@@ -37,6 +38,9 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
   const tc = await getTranslations({ locale, namespace: "common" });
   const tq = await getTranslations({ locale, namespace: "quick" });
   const tn = await getTranslations({ locale, namespace: "nav" });
+  const tp = await getTranslations({ locale, namespace: "pricing" });
+  const pricing = getPricing();
+  const currency = defaultCurrency(locale);
   const roof = getRoof();
   const profile = getProfile();
   const [lead, rest] = splitStory(profile.story[locale]);
@@ -60,10 +64,14 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
             <Link href="/security" className="pv-go">
               {tn("security")}
             </Link>
-            <Link href="/pricing" className="pv-go">
-              {tn("pricing")}
-            </Link>
           </p>
+          <div className="hq-glow relative mt-6 max-w-md rounded-[var(--radius-card)] border border-line bg-surface p-5" data-testid="pricing-teaser">
+            <p className="pv-meta">{tn("pricing")}</p>
+            <p className="pv-body mt-1 text-ink">{tp("teaserText", { rate: formatExact(pricing.rates[currency], currency, locale), count: pricing.offerings.length })}</p>
+            <Link href="/pricing" className="pv-go pv-stretch mt-1">
+              {tp("seePricing")}
+            </Link>
+          </div>
         </div>
         <div className="min-w-0 lg:col-span-4 lg:col-start-9 lg:pt-12">
           <ContactPanel roof={roof} profile={profile} locale={locale} />

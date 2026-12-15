@@ -20,6 +20,7 @@ import { DecisionList, EngineeringList, Lesson } from "@/components/page/Story";
 import { CrumbLink } from "@/components/page/Layout";
 import { getContent, getLibrary, getPod, getPods, getTimelineEntryById } from "@/content/load";
 import { toGalleryImages } from "@/content/media";
+import { offeringsForPod } from "@/content/pricing";
 import { LOCALES } from "@/content/schema";
 import { caseChapters, hasResultsChapter, type ChapterId } from "@/content/case";
 import { adjacent, clientLabel, headlineResults, podLiveLink } from "@/content/selectors";
@@ -52,6 +53,8 @@ export default async function PodPage({ params }: PageProps<"/[locale]/labs/[slu
   const tcase = await getTranslations({ locale, namespace: "case" });
   const tc = await getTranslations({ locale, namespace: "common" });
   const tg = await getTranslations({ locale, namespace: "gallery" });
+  const tp = await getTranslations({ locale, namespace: "pricing" });
+  const similar = offeringsForPod(pod.slug)[0];
   const siblings = getPods(pod.wing);
   const { prev, next } = adjacent(siblings, siblings.findIndex((p) => p.id === pod.id));
   const entry = pod.timelineRef ? getTimelineEntryById(pod.timelineRef) : undefined;
@@ -228,6 +231,11 @@ export default async function PodPage({ params }: PageProps<"/[locale]/labs/[slu
         </section>
       </article>
       <ClosingCta locale={locale}>
+        {similar && (
+          <Link href={`/pricing/${similar.id}`} className="pv-btn pv-btn-ghost" data-testid="similar-scope">
+            {tp("similarScope")}
+          </Link>
+        )}
         <AskAboutButton question={tcase("askAbout", { title: pod.title[locale] })} label={tcase("askAboutLabel")} />
       </ClosingCta>
     </ClientMessages>

@@ -1,10 +1,11 @@
 {
-  "$comment": "Example pricing page (/[locale]/pricing; owner decision 2026-12-15). Page copy and public rates. Hours, schedules and at-cost figures per offering come from content/generated/pricing-offerings.json (bun run pricing:sync <workbook.xlsx>); src/content/pricing.ts computes every price at build time. Offering ids are the sync slugs.",
-  "title": { "en": "Example Pricing", "id": "Contoh Harga" },
+  "$comment": "Pricing pages (/[locale]/pricing; owner decision 2026-12-15). Page copy and public rates. Hours, schedules and at-cost figures per offering come from content/generated/pricing-offerings.json (bun run pricing:sync <workbook.xlsx>); src/content/pricing.ts computes every price at build time. Offering ids are the sync slugs.",
+  "title": { "en": "Pricing", "id": "Harga" },
+  "kicker": { "en": "Starting points, not quotes", "id": "Titik awal, bukan penawaran" },
   "published": "2026-12-15",
   "lead": {
-    "en": "How I price AI engineering work: hours from a feature breakdown, times one hourly rate, plus 10% contingency. The figures below are starting points for typical scopes, not quotes.",
-    "id": "Cara saya menghitung harga pekerjaan AI engineering: jam kerja dari rincian fitur, dikali satu tarif per jam, ditambah contingency 10%. Angka di bawah adalah titik awal untuk scope yang umum, bukan penawaran."
+    "en": "How I price AI engineering work: hours from a feature breakdown, times one hourly rate, plus 10% contingency. Every figure below is computed from that method for a typical scope.",
+    "id": "Cara saya menghitung harga pekerjaan AI engineering: jam kerja dari rincian fitur, dikali satu tarif per jam, ditambah contingency 10%. Setiap angka di bawah dihitung dengan metode itu untuk scope yang umum."
   },
   "rates": { "usd": 30, "idr": 300000 },
   "contingency": 0.1,
@@ -48,6 +49,7 @@
   "offerings": [
     {
       "id": "rag-chatbot-poc",
+      "proof": ["ai-solutions-assistant", "mining-coa-assistant"],
       "title": { "en": "Document Q&A Chatbot PoC", "id": "PoC Chatbot Tanya Jawab Dokumen" },
       "summary": {
         "en": "A proof of concept that answers questions from your own documents with citations, an evaluation report and a working web interface.",
@@ -60,6 +62,7 @@
     },
     {
       "id": "enterprise-rag-mvp",
+      "proof": ["bank-genai-governance", "ai-app-accelerator", "ai-solutions-assistant"],
       "title": { "en": "Enterprise Knowledge Assistant MVP", "id": "MVP Asisten Pengetahuan Enterprise" },
       "summary": {
         "en": "A governed, multi-user knowledge assistant with hybrid retrieval, reranking, document-level access control, evaluation gates and observability.",
@@ -72,6 +75,7 @@
     },
     {
       "id": "multi-agent-workflow",
+      "proof": ["ticketing-assistant-replatform", "ai-code-security-platform", "agent-orchestrated-delivery"],
       "title": { "en": "Multi-Agent Workflow Automation", "id": "Otomasi Workflow Multi-Agent" },
       "summary": {
         "en": "Orchestrated agents that run a bounded business workflow with typed tools, persisted state, guardrails and human approval.",
@@ -84,6 +88,7 @@
     },
     {
       "id": "document-processing",
+      "proof": ["bank-statement-analyzer", "fraud-review-platform", "ai-cv-screening-platform"],
       "title": { "en": "Document Processing Pipeline", "id": "Pipeline Pemrosesan Dokumen" },
       "summary": {
         "en": "A pipeline that turns PDFs and images into validated structured data, with confidence routing, human review and export.",
@@ -96,6 +101,7 @@
     },
     {
       "id": "voice-agent",
+      "proof": ["voice-ai-contact-center"],
       "title": { "en": "Voice Agent for Inbound Calls", "id": "Voice Agent untuk Panggilan Masuk" },
       "summary": {
         "en": "A real-time Bahasa Indonesia voice agent on a phone line with speech-to-text, LLM dialogue, tool calling, text-to-speech, barge-in and human transfer.",

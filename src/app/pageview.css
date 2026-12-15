@@ -838,3 +838,11 @@
     }
   }
 }
+
+/* Pricing estimator: the total settles in when a choice changes (a response to input, not an entrance). */
+@keyframes pricing-pop {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+}
