@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { modelBreaker, resetModelBreakers, secondsToMidnight } from "../../functions/_lib/limits";
 import {
+  attempt,
+  bindingClient,
   CHAIN_MS,
   generate,
   GPT_OSS_STYLE,
   groqKey,
+  isBusyError,
   isQuotaError,
   modelInput,
   UpstreamError,
@@ -75,6 +78,42 @@ describe("quota classification", () => {
     expect(isQuotaError(new Error("code 30360"))).toBe(false);
     expect(isQuotaError("3036")).toBe(false);
     expect(isQuotaError(null)).toBe(false);
+  });
+});
+
+describe("busy Workers AI (rejectIfBusy)", () => {
+  it("recognises the out-of-capacity error, and nothing else", () => {
+    expect(isBusyError(new Error("3040: Capacity temporarily exceeded, please try again."))).toBe(true);
+    expect(isBusyError(new Error("AiError: Capacity temporarily exceeded, please try again."))).toBe(true);
+    expect(isBusyError(new Error("code 30400"))).toBe(false);
+    expect(isBusyError(new Error("3036: daily free allocation"))).toBe(false);
+    expect(isBusyError(null)).toBe(false);
+  });
+
+  it("asks the binding to reject instead of queueing, with and without a gateway", async () => {
+    const seen: (Record<string, unknown> | undefined)[] = [];
+    const ai = {
+      run: async (_model: string, _inputs: Record<string, unknown>, options?: Record<string, unknown>) => {
+        seen.push(options);
+        return { response: "ok" };
+      },
+    };
+    for (const client of [bindingClient(ai, "gw", { locale: "en" }), bindingClient(ai)]) {
+      await expect(attempt(client, "p", modelInput("p", []), fast)).resolves.toBe("ok");
+    }
+    expect(seen).toEqual([{ rejectIfBusy: true, gateway: { id: "gw", metadata: { locale: "en" } } }, { rejectIfBusy: true }]);
+  });
+
+  it("moves a rejected primary to the fallback at once, as rate_limited, without pausing Workers AI", async () => {
+    const ai = {
+      run: async (model: string) => {
+        if (model === "p") throw new Error("3040: Capacity temporarily exceeded, please try again.");
+        return { response: "from fallback" };
+      },
+    };
+    const result = await generate(bindingClient(ai), models, [], fast);
+    expect(result).toMatchObject({ text: "from fallback", source: "fallback", model: "f" });
+    expect(result.failures).toEqual([{ model: "p", reason: "rate_limited" }]);
   });
 });
 

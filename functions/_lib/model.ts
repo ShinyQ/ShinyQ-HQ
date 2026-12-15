@@ -82,6 +82,15 @@ export function isQuotaError(error: unknown): boolean {
   return typeof message === "string" && /\b(3036|4006)\b|daily free allocation|neurons/i.test(message);
 }
 
+/**
+ * Workers AI code 3040 ("Capacity temporarily exceeded"): what `rejectIfBusy` returns instead of queueing the
+ * request, so the chain moves to the next model at once instead of waiting out the first-token timeout.
+ */
+export function isBusyError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : (error as { message?: unknown } | null | undefined)?.message;
+  return typeof message === "string" && /\b3040\b|capacity temporarily exceeded/i.test(message);
+}
+
 /** Text of one streamed or whole Workers AI result in either the classic or the OpenAI-compatible shape. */
 export function extractText(payload: unknown): string {
   if (typeof payload === "string") return payload;
@@ -133,11 +142,14 @@ export async function* parseModelStream(stream: ReadableStream<Uint8Array>, sign
   }
 }
 
-/** ModelClient over the Workers AI binding, routed through AI Gateway when a gateway id is set. */
+/**
+ * ModelClient over the Workers AI binding, routed through AI Gateway when a gateway id is set. `rejectIfBusy`
+ * fails a request (3040) when Workers AI has no capacity instead of holding it in a queue.
+ */
 export function bindingClient(ai: AiBinding, gatewayId?: string, metadata?: Record<string, string>): ModelClient {
   return {
     async *stream(model, input, signal) {
-      const options = gatewayId ? { gateway: { id: gatewayId, metadata } } : undefined;
+      const options = gatewayId ? { rejectIfBusy: true, gateway: { id: gatewayId, metadata } } : { rejectIfBusy: true };
       const result = await ai.run(model, { ...input, stream: true }, options);
       if (signal.aborted) return;
       if (result instanceof ReadableStream) {
@@ -203,7 +215,7 @@ export async function attempt(client: ModelClient, model: string, input: ModelIn
   } catch (error) {
     if (error instanceof AttemptError) throw error;
     if (error instanceof UpstreamError) throw new AttemptError(error.reason, error.retryAfterSec);
-    throw new AttemptError(isQuotaError(error) ? "quota" : "error");
+    throw new AttemptError(isQuotaError(error) ? "quota" : isBusyError(error) ? "rate_limited" : "error");
   } finally {
     controller.abort();
     void iterator?.return?.()?.catch(() => {});
