@@ -5,16 +5,21 @@ import { LOCALES } from "@/content/locales";
 import {
   buildFrom,
   defaultCurrency,
+  estimatorMatrix,
   formatCompact,
   formatExact,
   getOfferings,
   getPricing,
   getPricingData,
+  HORIZONS,
   monthly,
+  offeringsForPod,
   paymentSplit,
   priorities,
   runningFrom,
+  roundEstimate,
   savings,
+  SCENARIOS,
   scheduleView,
   setupCost,
   totalFor,
@@ -23,6 +28,7 @@ import {
 } from "@/content/pricing";
 import { offeringTexts, PRIVATE_RATES } from "@/content/pricing-data";
 import { collectStrings, findForbiddenPatterns } from "@/content/safety";
+import { getContent } from "@/content/load";
 import { titleCase } from "@/content/title-case";
 import { hasFirstPerson } from "@/lib/first-person";
 import { safetyProblems, scrub } from "../../scripts/pricing-sync";
@@ -38,8 +44,8 @@ function files(dir: string): string[] {
   });
 }
 
-/** Example pricing (owner decision 2026-12-15): money only as numbers, computed at build time at the public rates. */
-describe("example pricing pages", () => {
+/** Pricing (owner decisions 2026-12-15 and 2026-12-16): money only as numbers, computed at build time at the public rates. */
+describe("pricing pages", () => {
   const page = getPricing();
   const data = getPricingData();
   const offerings = getOfferings();
@@ -53,6 +59,7 @@ describe("example pricing pages", () => {
         expect(titleCase(title[locale]), title[locale]).toBe(title[locale]);
       }
     }
+    for (const locale of LOCALES) expect(hasFirstPerson(page.kicker[locale], locale)).toBe(false);
   });
 
   it("joins every page offering with its synced model data", () => {
@@ -121,6 +128,34 @@ describe("example pricing pages", () => {
     expect(view.milestones.at(-1)!.week).toBe(3);
   });
 
+  it("names only existing Labs pods as proof, and finds the offerings of a pod", () => {
+    const pods = new Set(getContent().floors.labs.pods.map((p) => p.slug));
+    for (const o of offerings) for (const slug of o.proof) expect(pods.has(slug), `${o.id}: ${slug}`).toBe(true);
+    expect(offeringsForPod("voice-ai-contact-center").map((o) => o.id)).toEqual(["voice-agent"]);
+    expect(offeringsForPod("no-such-pod")).toEqual([]);
+  });
+
+  it("precomputes every estimator combination, matching the totals table at full scope", () => {
+    for (const o of offerings) {
+      const m = estimatorMatrix(page, data, o, "en");
+      expect(m.scopes[0]).toBe("Must");
+      const full = m.scopes.at(-1);
+      expect(Object.keys(m.cells)).toHaveLength(m.scopes.length * SCENARIOS.length * HORIZONS.length);
+      for (const scenario of SCENARIOS) {
+        for (const months of HORIZONS) {
+          for (const c of ["usd", "idr"] as const) {
+            const cell = m.cells[`${full}|${scenario}|${months}`][c];
+            expect(cell.total).toBe(formatExact(roundEstimate(totalFor(page, data, o, scenario, months, c)), c, "en"));
+            expect(cell.shares.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9);
+          }
+        }
+      }
+    }
+    expect(roundEstimate(7412.4)).toBe(7410);
+    expect(roundEstimate(136_480_000)).toBe(136_000_000);
+    expect(estimatorMatrix(page, data, poc, "id").cells["Must|lean|3"].idr.total).toMatch(/^Rp\s?[\d.]+$/);
+  });
+
   it("scrubs unit prices and workbook references from model text", () => {
     expect(scrub("PostgreSQL container on a Biznet elastic volume (Rp1.500/GB). Prod: managed")).toBe("PostgreSQL container on a Biznet elastic volume. Prod: managed");
     expect(scrub("Billed at the Rate Card hourly rate.")).toBe("Billed at the hourly rate.");
@@ -131,8 +166,10 @@ describe("example pricing pages", () => {
     const allowed = new Set([
       "src/app/[locale]/pricing/page.tsx",
       "src/app/[locale]/pricing/[offering]/page.tsx",
-      "src/components/pricing/Money.tsx",
-      "src/components/pricing/ScheduleBars.tsx",
+      // Teasers that show the starting rate (owner decision 2026-12-16) and the Labs "Similar scope" link:
+      "src/app/[locale]/contact/page.tsx",
+      "src/app/[locale]/quick/page.tsx",
+      "src/app/[locale]/labs/[slug]/page.tsx",
       "src/content/pricing.ts",
       "src/content/pricing-data.ts",
       // Titles and summaries only, for the sitemap, search metadata, breadcrumbs and the 404 index:
@@ -145,7 +182,7 @@ describe("example pricing pages", () => {
     const importers = [...files(path.join(root, "src")), ...files(path.join(root, "functions")), ...files(path.join(root, "scripts"))]
       .filter((file) => /@\/content\/pricing|content\/pricing(-data|-id)?(\.json)?["']|generated\/pricing-offerings/.test(readFileSync(file, "utf8")))
       .map((file) => path.relative(root, file).split(path.sep).join("/"));
-    expect(importers.filter((f) => !allowed.has(f))).toEqual([]);
+    expect(importers.filter((f) => !allowed.has(f) && !f.startsWith("src/components/pricing/"))).toEqual([]);
     expect(importers.some((f) => f.startsWith("functions/") || f.startsWith("src/ask/"))).toBe(false);
   });
 });
