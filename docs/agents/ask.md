@@ -221,6 +221,7 @@ Owner decision 2026-10-31. Code: `functions/_lib/answer-cache.ts`, read and writ
 Code: `generate` in `functions/_lib/model.ts`, the Groq client in `functions/_lib/groq.ts`, `modelBreaker` in `functions/_lib/limits.ts`.
 
 - Chain, never in parallel: Gemma (primary), Mistral (fallback), then each `ASK_BACKUP_MODELS` model on Groq (source `backup`), then the canned fallback message. A tier is tried after an error, a missing first token, a total timeout or an empty answer.
+- Busy Workers AI: `bindingClient` passes `rejectIfBusy: true`, so a model without capacity fails at once with 3040 (`isBusyError`, reason `rate_limited`) instead of queueing until the first-token timeout; the chain moves to the next tier and Workers AI is not paused.
 - Every tier gets the same prompt, retrieval, scope routing and output checks; backup answers are cached like the others. Keep the system prompt a stable prefix (Groq caches it).
 - Dashes: `normalizeDashes` (`functions/_lib/text.ts`) runs on every tier's answer before the output checks and on cached answers when served: hyphen variants and the minus sign become `-`, an en dash between digits closes up (`2019-2021`), an em dash becomes a comma. `raw` in eval reports keeps the model text.
 - gpt-oss only: `modelInput` appends one final system message, `GPT_OSS_STYLE(locale)` (reply language, no heading or bold title line, numbers copied as CONTEXT writes them, plain hyphens), after the unchanged shared prompt; the other models get byte-identical input. `reasoning_effort` stays `low`.
