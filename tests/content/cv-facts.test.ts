@@ -9,6 +9,8 @@ import { getContent, getPod, getProfile, getSkills, getTimelineEntry } from "@/c
  * with what the site must say. The site side always runs; the PDF side needs `pdftotext` (poppler,
  * not installed on CI) and proves each marker is in the committed PDF. Markers never name an employer's client (C3).
  * New CV: replace the PDF, run `bun run cv:pages`, then update these rows and the content together.
+ * A `cv: null` row is a fact the current CV (2026-12-15) no longer lists but does not contradict: the site
+ * keeps it on stronger evidence and only the site side is checked.
  */
 
 const content = getContent();
@@ -38,43 +40,45 @@ function pod(slug: string) {
 
 interface PeriodRow {
   slug: string;
-  cv: string;
+  cv: string | null;
   start: string;
   end: string;
 }
 interface RoleRow {
   slug: string;
-  cv: string;
+  cv: string | null;
   role: string;
 }
 interface FactRow {
-  cv: string;
+  cv: string | null;
   site: string[];
 }
 
 const PERIODS: PeriodRow[] = [
   { slug: "metrodata-2026", cv: "(Feb 2026 - Now)", start: "2026-02", end: "present" },
+  { slug: "lilt-ai-2026", cv: "(Okt 2026 - Now)", start: "2026-10", end: "present" },
   { slug: "jenius-2024", cv: "(June 2024 - Dec 2025)", start: "2024-06", end: "2025-12" },
   { slug: "jatis-2023", cv: "(Mar 2023 - June 2024)", start: "2023-03", end: "2024-06" },
   { slug: "mnc-2022", cv: "(Feb 2022 - Feb 2023)", start: "2022-02", end: "2023-02" },
-  { slug: "temmpat-2025", cv: "(Nov 2025 - Dec 2025)", start: "2025-11", end: "2025-12" },
+  { slug: "temmpat-2025", cv: null, start: "2025-11", end: "2025-12" },
   { slug: "jublia-2023", cv: "(Sep 2023 - Dec 2023)", start: "2023-09", end: "2023-12" },
   { slug: "telkom-university-2019", cv: "(2019 - 2023)", start: "2019-08", end: "2023-02" },
 ];
 
 const ROLES: RoleRow[] = [
   { slug: "metrodata-2026", cv: "Technical Consultant Software & AI at PT Mitra Integrasi Informatika (Metrodata)", role: "Technical Consultant, Software & AI" },
+  { slug: "lilt-ai-2026", cv: "AI Benchmark Engineer - Indonesia Language SWE & Finance Freelance at LILT AI", role: "AI Benchmark Engineer, Indonesian Language SWE & Finance (freelance)" },
   { slug: "jenius-2024", cv: "(Jenius)", role: "Software Engineer" },
   { slug: "jatis-2023", cv: "Full Stack Developer at PT Informasi Teknologi Indonesia", role: "Full Stack Developer" },
   { slug: "mnc-2022", cv: "Backend Engineer at PT MNC Asia Holding Tbk", role: "Backend Engineer" },
-  { slug: "temmpat-2025", cv: "Backend Engineer Freelance at TEMMPAT-ID", role: "Backend Engineer (freelance)" },
+  { slug: "temmpat-2025", cv: null, role: "Backend Engineer (freelance)" },
   { slug: "jublia-2023", cv: "Backend Engineer Freelance at Jublia Pte Ltd.", role: "Backend Engineer (freelance, remote)" },
   { slug: "telkom-university-2019", cv: "Telkom University - Bachelor Computer Science", role: "BSc Computer Science (Informatics)" },
 ];
 
 /** Numbers and wording from the CV; `site` strings must appear somewhere in site-content.json. */
 const FACTS: FactRow[] = [
-  { cv: "4+ years", site: ["4+ years", "4+ tahun"] },
+  { cv: "5+ years", site: ["5+ years", "5+ tahun"] },
   { cv: "12+ enterprise clients", site: ["12+ enterprise clients", "12+ klien enterprise"] },
   { cv: "10+ client projects", site: ["10+ client projects", "10+ proyek klien"] },
   { cv: "cutting prompt tokens by 23%", site: ["-23%"] },
@@ -88,7 +92,7 @@ const FACTS: FactRow[] = [
   { cv: "6 weeks", site: ["6 weeks"] },
   { cv: "reducing manual workloads by 90%", site: ["about 90%"] },
   { cv: "five insurance partners", site: ["five insurance partners"] },
-  { cv: "99% uptime", site: ["99% uptime"] },
+  { cv: null, site: ["99% uptime"] },
   { cv: "500+ users", site: ["500+ users"] },
   { cv: "Reduced SonarQube-reported technical debt by 60%", site: ["SonarQube-reported technical debt by 60%"] },
   { cv: "AWS API Gateway WebSocket and Redis, cutting latency by 15%", site: ["AWS API Gateway WebSocket and Redis"] },
@@ -96,10 +100,16 @@ const FACTS: FactRow[] = [
   { cv: "96% accuracy", site: ["96% accuracy"] },
   { cv: "GPA: 3.88 / 4.00", site: ["GPA 3.88 / 4.00"] },
   { cv: "200+ software engineering students", site: ["200+ students"] },
-  { cv: "Evaluating 21 teams", site: ["21 teams"] },
+  { cv: null, site: ["21 teams"] },
+  { cv: "14 Indonesian-language tasks for Terminal-Bench and SkillsBench", site: ["designed 14 such tasks", "merancang 14 task"] },
+  { cv: "Delivered 9 merged Terminal-Bench tasks, about 30% of its Indonesian task set", site: ["9 merged Terminal-Bench tasks", "about 30% of its Indonesian task set"] },
+  { cv: "frontier models failed in 84% of runs", site: ["failed 84% of runs", "gagal pada 84% run"] },
+  { cv: "Four were never solved in any of 15 runs", site: ["never solved in any of 15 runs"] },
+  { cv: "raised Claude's success rate from 0% to 55%", site: ["raised Claude's success rate from 0% to 55%", "dari 0% menjadi 55%"] },
+  { cv: "Ran 150+ multi-model agentic evaluations", site: ["150+ multi-model agentic evaluations", "150+ evaluasi agentic"] },
   { cv: "It has reviewed 540+ PRs organization-wide", site: ["628 PRs"] },
   { cv: "TOEFL ITP - 547 (2024)", site: ["TOEFL ITP (score 547)"] },
-  { cv: "Agentic AI Systems GH-600 (2026)", site: ["GH-600", "GitHub Certified: Agentic AI Developer"] },
+  { cv: "Agentic AI Systems (GH-600) (2026)", site: ["GH-600", "GitHub Certified: Agentic AI Developer"] },
   { cv: "Google Generative AI Leader (2026)", site: ["Google Certified: Generative AI Leader"] },
 ];
 
@@ -134,9 +144,9 @@ describe("CV-derived facts on the site", () => {
 
   it("states the summary numbers in both locales", () => {
     const { bio } = getProfile();
-    expect(bio.en).toContain("4+ years");
+    expect(bio.en).toContain("5+ years");
     expect(bio.en).toContain("12+ enterprise clients");
-    expect(bio.id).toContain("4+ tahun");
+    expect(bio.id).toContain("5+ tahun");
     expect(bio.id).toContain("12+ klien enterprise");
     const summary = entry("metrodata-2026").summary;
     expect(summary.en).toContain("12+ enterprise clients");
@@ -177,8 +187,8 @@ describe("CV-derived facts on the site", () => {
 describe.skipIf(!hasPdftotext)("CV markers in the committed PDF", () => {
   it("carries every period, role and fact marker", () => {
     const text = cvText();
-    const markers = [...PERIODS, ...ROLES, ...FACTS].map((row) => row.cv);
-    const missing = [...markers, "AI and Software Engineer with 4+ years"].filter((marker) => !text.includes(marker));
+    const markers = [...PERIODS, ...ROLES, ...FACTS].flatMap((row) => (row.cv === null ? [] : [row.cv]));
+    const missing = [...markers, "AI and Software Engineer with 5+ years"].filter((marker) => !text.includes(marker));
     expect(missing).toEqual([]);
   });
 

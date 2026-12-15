@@ -212,6 +212,7 @@ export const TEXT_ONLY_TECH: ReadonlySet<string> = new Set([
   // Harbor here is the Terminal-Bench evaluation harness, not the CNCF Harbor registry, so it gets no logo.
   "harbor",
   "terminal-bench",
+  "skillsbench",
   "llm-as-judge",
 ]);
 

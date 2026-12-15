@@ -30,7 +30,7 @@ The hard rules in full, the editorial voice and title rules for content, and the
 
 - Never commit:
   - private evidence, private repository names, cloud resource names
-  - phone numbers, addresses, ID numbers
+  - phone numbers, addresses, ID numbers (the owner's own phone number in the CV PDF is the one exception, owner decision 2026-12-15)
   - money amounts, salary or review text
   - the Master's degree
   - 2026 hackathon entries (see below)
