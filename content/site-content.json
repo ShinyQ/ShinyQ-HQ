@@ -8008,7 +8008,7 @@
           "hologram": "chart",
           "assets": [
             {
-              "src": "/media/fabric-forecasting-dashboard/01-national-summary.webp",
+              "src": "/media/fabric-forecasting-dashboard/01-national-plan-summary.webp",
               "alt": {
                 "en": "National summary: AI demand for next week, deviation and shortage against the client plan, sell-through and plan composition",
                 "id": "Ringkasan nasional: permintaan AI minggu depan, deviasi dan kekurangan terhadap rencana klien, sell-through, dan komposisi rencana"
@@ -9304,7 +9304,7 @@
           "hologram": "chart",
           "assets": [
             {
-              "src": "/media/credit-scoring-poc/01-executive-dashboard.webp",
+              "src": "/media/credit-scoring-poc/01-portfolio-dashboard.webp",
               "alt": {
                 "en": "Executive dashboard: portfolio health, NPL trend, risk segments and the priority debtor monitor; names and amounts blurred",
                 "id": "Dashboard eksekutif: kesehatan portofolio, tren NPL, segmen risiko, dan pemantauan debitur prioritas; nama dan nominal diburamkan"
@@ -10344,7 +10344,7 @@
               "redacted": true
             },
             {
-              "src": "/media/healthcare-outreach-dashboard/03-broadcast-approval.webp",
+              "src": "/media/healthcare-outreach-dashboard/03-approve-and-send.webp",
               "alt": {
                 "en": "Broadcast approval step with a message preview, recipient estimate, safety checks and activity; names and numbers blurred",
                 "id": "Tahap persetujuan broadcast dengan pratinjau pesan, estimasi penerima, pemeriksaan keamanan, dan aktivitas; nama dan nomor diburamkan"
