@@ -6237,7 +6237,10 @@
           },
           "engineering": [
             {
-              "title": { "en": "Scanner Supply Chain", "id": "Supply Chain Scanner" },
+              "title": {
+                "en": "Scanner Supply Chain",
+                "id": "Supply Chain Scanner"
+              },
               "summary": {
                 "en": "I made rules and dependencies part of the reviewed release, rather than fetching a changing ruleset at scan time.",
                 "id": "Rules dan dependency saya masukkan ke rilis yang ditinjau, bukan mengambil ruleset yang bisa berubah saat scan."
@@ -6263,7 +6266,10 @@
               "post": "untrusted-code-next-to-production-secrets"
             },
             {
-              "title": { "en": "Fix Validation and Audit", "id": "Validasi Fix dan Audit" },
+              "title": {
+                "en": "Fix Validation and Audit",
+                "id": "Validasi Fix dan Audit"
+              },
               "summary": {
                 "en": "A proposed change needs a reviewable diff; a source audit needs an honest account of what it did not inspect.",
                 "id": "Usulan fix harus bisa ditinjau. Audit source juga harus menjelaskan bagian yang belum diperiksa."
@@ -6704,7 +6710,10 @@
           },
           "engineering": [
             {
-              "title": { "en": "Verdict Boundaries", "id": "Batas Verdict" },
+              "title": {
+                "en": "Verdict Boundaries",
+                "id": "Batas Verdict"
+              },
               "summary": {
                 "en": "I kept a lower false-positive rate from becoming permission to miss more high-risk packets.",
                 "id": "Penurunan false positive tidak saya jadikan alasan untuk menerima lebih banyak paket berisiko yang terlewat."
@@ -6730,7 +6739,10 @@
               "post": "why-the-better-fraud-engine-shipped-in-shadow-mode"
             },
             {
-              "title": { "en": "Deployment and Data", "id": "Deployment dan Data" },
+              "title": {
+                "en": "Deployment and Data",
+                "id": "Deployment dan Data"
+              },
               "summary": {
                 "en": "Install checks need to show what is protected and what is merely configured.",
                 "id": "Pemeriksaan instalasi harus membedakan proteksi yang sudah aktif dari yang baru dikonfigurasi."
@@ -7036,7 +7048,10 @@
           ],
           "engineering": [
             {
-              "title": { "en": "Structured Output and Evaluation", "id": "Structured Output dan Evaluasi" },
+              "title": {
+                "en": "Structured Output and Evaluation",
+                "id": "Structured Output dan Evaluasi"
+              },
               "summary": {
                 "en": "I separated a parser fix from proof that the original screening batch had recovered.",
                 "id": "Perbaikan parser saya bedakan dari bukti bahwa batch screening awal sudah pulih."
@@ -7058,7 +7073,10 @@
               "post": "45-percent-of-our-llm-calls-failed"
             },
             {
-              "title": { "en": "Verifiable Installation", "id": "Instalasi yang Dapat Diverifikasi" },
+              "title": {
+                "en": "Verifiable Installation",
+                "id": "Instalasi yang Dapat Diverifikasi"
+              },
               "summary": {
                 "en": "I made release delivery refuse bad credentials and changed artifacts, not just succeed on the happy path.",
                 "id": "Distribusi rilis saya uji agar menolak kredensial tidak sah dan artefak berubah, bukan hanya berhasil pada alur normal."
@@ -7342,40 +7360,60 @@
           "hologram": "documents",
           "assets": [
             {
-              "src": "/media/bank-statement-analyzer/01-operations-dashboard.webp",
+              "src": "/media/bank-statement-analyzer/01-statement-overview.webp",
               "alt": {
-                "en": "Bank-statement analysis dashboard: exposure under analysis, statements processed, high-risk statements and a work queue; amounts and names blurred",
-                "id": "Dashboard analisis rekening koran: exposure yang dianalisis, rekening koran yang diproses, dokumen berisiko tinggi, dan antrean kerja; nominal dan nama diburamkan"
+                "en": "Statement overview: net income, net cash flow, stability score and liquidity risk, monthly cash flow and the anomalies found; demo data",
+                "id": "Ringkasan rekening koran: pendapatan bersih, arus kas bersih, skor stabilitas dan risiko likuiditas, arus kas bulanan, serta anomali yang ditemukan; data demo"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/bank-statement-analyzer/02-applications.webp",
+              "src": "/media/bank-statement-analyzer/02-cash-flow.webp",
               "alt": {
-                "en": "Credit applications with status, analyst, document count and analysis state; borrower and analyst names blurred",
-                "id": "Daftar pengajuan kredit dengan status, analis, jumlah dokumen, dan status analisis; nama debitur dan analis diburamkan"
+                "en": "Cash flow by month: average inflow and outflow, volatility, peak and lowest balance, and the net cash-flow trend",
+                "id": "Arus kas per bulan: rata-rata pemasukan dan pengeluaran, volatilitas, saldo tertinggi dan terendah, serta tren arus kas bersih"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/bank-statement-analyzer/03-upload.webp",
+              "src": "/media/bank-statement-analyzer/03-behavior.webp",
               "alt": {
-                "en": "Upload flow that opens a credit file and accepts bank statements, identity and trade documents",
-                "id": "Alur upload yang membuka berkas kredit dan menerima rekening koran, dokumen identitas, dan dokumen perdagangan"
+                "en": "Behaviour analytics: income concentration, business versus personal use, spending categories and inflow sources",
+                "id": "Analitik perilaku: konsentrasi pemasukan, penggunaan bisnis versus pribadi, kategori pengeluaran, dan sumber pemasukan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/bank-statement-analyzer/04-usage-trends.webp",
+              "src": "/media/bank-statement-analyzer/04-transaction-anomalies.webp",
               "alt": {
-                "en": "Usage trends for the OCR, statement analysis and fraud services with daily calls, latency and errors",
-                "id": "Tren penggunaan layanan OCR, analisis rekening koran, dan fraud dengan jumlah panggilan harian, latensi, dan error"
+                "en": "Transaction anomalies ranked by severity, such as round-tripping and month-end window dressing, as signals for the analyst rather than decisions",
+                "id": "Anomali transaksi berdasarkan tingkat keparahan, seperti round-tripping dan window dressing akhir bulan, sebagai sinyal bagi analis, bukan keputusan"
+              },
+              "width": 1600,
+              "height": 1000,
+              "redacted": true
+            },
+            {
+              "src": "/media/bank-statement-analyzer/05-alerts-evidence.webp",
+              "alt": {
+                "en": "Alerts with their evidence and a recommended action, plus a false-positive dismissal that goes to review",
+                "id": "Peringatan beserta bukti dan rekomendasi tindakan, ditambah penolakan false positive yang masuk ke peninjauan"
+              },
+              "width": 1600,
+              "height": 1000,
+              "redacted": true
+            },
+            {
+              "src": "/media/bank-statement-analyzer/06-applications.webp",
+              "alt": {
+                "en": "Credit applications with status, analyst, document count and analysis state; fictional borrowers",
+                "id": "Aplikasi kredit dengan status, analis, jumlah dokumen, dan status analisis; debitur fiktif"
               },
               "width": 1600,
               "height": 1000,
@@ -8373,18 +8411,8 @@
             {
               "src": "/media/ai-solutions-assistant/01-assistant-answer.webp",
               "alt": {
-                "en": "AI Solutions Consultant answering a CV screening question, grounded in a published project and linking to it",
-                "id": "AI Solutions Consultant menjawab pertanyaan tentang CV screening, berdasarkan proyek yang sudah dipublikasikan dan menautkannya"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/ai-solutions-assistant/02-indicative-architecture.webp",
-              "alt": {
-                "en": "Expanded indicative architecture in the answer, grouping Azure services into intelligence, data and experience",
-                "id": "Contoh arsitektur yang dibuka di jawaban, mengelompokkan layanan Azure ke intelligence, data, dan experience"
+                "en": "AI Solutions Consultant answering a CV screening question: it names the matching published project and says plainly what the project page does not document",
+                "id": "AI Solutions Consultant menjawab pertanyaan tentang CV screening: menyebut proyek yang dipublikasikan dan sesuai, serta terus terang soal hal yang tidak didokumentasikan di halaman proyek"
               },
               "width": 1600,
               "height": 1000,
@@ -8393,8 +8421,8 @@
             {
               "src": "/media/ai-solutions-assistant/03-project-matcher.webp",
               "alt": {
-                "en": "Hero project matcher returning ranked projects for an IT support ticket challenge",
-                "id": "Project matcher di hero yang menampilkan proyek terurut untuk tantangan tiket IT support"
+                "en": "Hero project matcher returning the closest published project for an IT support ticket routing challenge",
+                "id": "Project matcher di hero yang menampilkan proyek terdekat untuk tantangan routing tiket IT support"
               },
               "width": 1600,
               "height": 1000,
@@ -8403,8 +8431,8 @@
             {
               "src": "/media/ai-solutions-assistant/04-studio-analytics.webp",
               "alt": {
-                "en": "Studio dashboard overview: cookieless page views, unique visitors, project views and outbound clicks over 30 days",
-                "id": "Overview dashboard Studio: page view tanpa cookie, unique visitor, project view, dan outbound click selama 30 hari"
+                "en": "Studio overview: cookieless page views, unique visitors, project views, outbound clicks and daily traffic for the last 30 days",
+                "id": "Overview Studio: page view tanpa cookie, unique visitor, project view, outbound click, dan traffic harian 30 hari terakhir"
               },
               "width": 1600,
               "height": 1000,
@@ -8413,8 +8441,8 @@
             {
               "src": "/media/ai-solutions-assistant/05-studio-conversations.webp",
               "alt": {
-                "en": "Assistant conversation analytics: answer success, response latency percentiles and average tokens",
-                "id": "Analitik percakapan asisten: answer success, persentil latensi respons, dan rata-rata token"
+                "en": "Assistant conversation analytics: conversations, returning visitors, answer success, average and 95th percentile response time and average tokens",
+                "id": "Analitik percakapan asisten: jumlah percakapan, visitor yang kembali, answer success, waktu respons rata-rata dan persentil ke-95, serta rata-rata token"
               },
               "width": 1600,
               "height": 1000,
@@ -8423,8 +8451,8 @@
             {
               "src": "/media/ai-solutions-assistant/06-studio-projects.webp",
               "alt": {
-                "en": "Project catalogue manager with categories, tech tags, featured flags and search",
-                "id": "Pengelola katalog proyek dengan kategori, tech tag, penanda featured, dan pencarian"
+                "en": "Project catalogue manager with covers, categories, tech tags, featured flags, search and filters",
+                "id": "Pengelola katalog proyek dengan cover, kategori, tech tag, penanda featured, pencarian, dan filter"
               },
               "width": 1600,
               "height": 1000,
@@ -8433,8 +8461,8 @@
             {
               "src": "/media/ai-solutions-assistant/07-studio-project-editor.webp",
               "alt": {
-                "en": "Project editor with basics, content, media and case study tabs and a publish control",
-                "id": "Editor proyek dengan tab basics, content, media, dan case study serta kontrol publish"
+                "en": "Project editor with readiness, basics, content, media and case study tabs, and preview, publish and save controls",
+                "id": "Editor proyek dengan status kesiapan, tab basics, content, media, dan case study, serta kontrol preview, publish, dan simpan"
               },
               "width": 1600,
               "height": 1000,
@@ -8443,8 +8471,8 @@
             {
               "src": "/media/ai-solutions-assistant/08-project-page.webp",
               "alt": {
-                "en": "Project page for the AI recruitment solution with a live demo link and product preview",
-                "id": "Halaman proyek solusi AI recruitment dengan tautan live demo dan pratinjau produk"
+                "en": "Project page for the AI recruitment solution: summary, facts column, live demo link, generated cover and At a glance figures",
+                "id": "Halaman proyek solusi AI recruitment: ringkasan, kolom fakta, tautan live demo, cover yang dibuat, dan angka At a glance"
               },
               "width": 1600,
               "height": 1000,
@@ -8453,8 +8481,8 @@
             {
               "src": "/media/ai-solutions-assistant/09-mobile.webp",
               "alt": {
-                "en": "Mobile layouts of the home page with the project matcher, the portfolio and a project page",
-                "id": "Tampilan mobile untuk beranda dengan project matcher, portofolio, dan halaman proyek"
+                "en": "Phone layouts of the home page project matcher, the project catalogue and a project page",
+                "id": "Tampilan ponsel untuk project matcher di beranda, katalog proyek, dan halaman proyek"
               },
               "width": 1600,
               "height": 1000,
