@@ -3293,30 +3293,30 @@
           "hologram": "template",
           "assets": [
             {
-              "src": "/media/vendor-management-portal/01-vendor-dashboard.webp",
+              "src": "/media/vendor-management-portal/01-vendor-home.webp",
               "alt": {
-                "en": "Local demo vendor dashboard: a welcome banner, total outstanding purchase orders and one counter per workflow stage, from delivery note upload to completed; vendor and user names blurred",
-                "id": "Dashboard vendor pada demo lokal: banner sambutan, total purchase order yang masih berjalan, dan jumlah pesanan per tahap workflow, dari upload surat jalan hingga selesai; nama vendor dan pengguna diburamkan"
+                "en": "Vendor dashboard with outstanding purchase orders and document queues by stage; vendor name blurred",
+                "id": "Dashboard vendor dengan purchase order yang belum selesai dan antrean dokumen per tahap; nama vendor diburamkan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/vendor-management-portal/02-purchase-orders.webp",
+              "src": "/media/vendor-management-portal/02-purchase-order-list.webp",
               "alt": {
-                "en": "Local demo Purchasing queue: purchase orders with date, subject and a status per order, from awaiting purchasing verification to revision required; PO numbers, values and supplier names blurred",
-                "id": "Antrean Purchasing pada demo lokal: purchase order dengan tanggal, perihal, dan status per order, dari menunggu verifikasi Purchasing hingga perlu revisi; nomor PO, nilai, dan nama supplier diburamkan"
+                "en": "Purchase order list with dates, descriptions and workflow status; PO numbers, values and vendor names blurred",
+                "id": "Daftar purchase order dengan tanggal, perihal, dan status alur kerja; nomor PO, nilai, dan nama vendor diburamkan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/vendor-management-portal/03-bast-upload.webp",
+              "src": "/media/vendor-management-portal/03-purchase-order-workspace.webp",
               "alt": {
-                "en": "Local demo of the shared purchase order workspace on the vendor side: a six-stage tracker at Upload BAST, a drop zone for the BAST PDF and the PO info panel; numbers, values, codes and the vendor name blurred",
-                "id": "Demo lokal workspace purchase order bersama dari sisi vendor: tracker enam tahap di Upload BAST, area unggah PDF BAST, dan panel info PO; nomor, nilai, kode, dan nama vendor diburamkan"
+                "en": "Purchase order workspace with approval stages and PO details; numbers, values and people blurred",
+                "id": "Workspace purchase order dengan tahap persetujuan dan detail PO; nomor, nilai, dan nama orang diburamkan"
               },
               "width": 1600,
               "height": 1000,
@@ -5812,110 +5812,50 @@
           "hologram": "waveform",
           "assets": [
             {
-              "src": "/media/voice-ai-contact-center/01-landing.webp",
+              "src": "/media/voice-ai-contact-center/01-voice-agent-landing.webp",
               "alt": {
-                "en": "Realtime AI voice agent landing page: realtime voice agents with grounded answers and human handoff",
-                "id": "Halaman landing voice agent AI realtime: voice agent realtime dengan jawaban berbasis knowledge dan handoff ke manusia"
+                "en": "Realtime voice agent landing page with a live voice indicator, grounded answers and human handoff",
+                "id": "Halaman utama agen suara realtime dengan indikator suara langsung, jawaban berbasis knowledge, dan handoff ke manusia"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/voice-ai-contact-center/02-call-replay.webp",
+              "src": "/media/voice-ai-contact-center/02-operations-console.webp",
               "alt": {
-                "en": "Call replay showing the live transcript, knowledge retrieval scores and a confidence below the handoff threshold",
-                "id": "Call replay yang menampilkan transkrip live, skor knowledge retrieval, dan confidence di bawah ambang handoff"
+                "en": "Operations console home: live calls, callers waiting for a human, operators available and recently ended calls",
+                "id": "Beranda konsol operasional: panggilan langsung, penelepon yang menunggu manusia, operator yang tersedia, dan panggilan yang baru selesai"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/voice-ai-contact-center/03-admin-dashboard.webp",
+              "src": "/media/voice-ai-contact-center/03-call-transcript.webp",
               "alt": {
-                "en": "Voice agent operations console home: live calls, operators available, AI containment and escalation reasons over 7 days",
-                "id": "Beranda operations console voice agent: panggilan live, operator tersedia, containment AI, dan alasan eskalasi selama 7 hari"
+                "en": "Call detail with the conversation timeline, knowledge search tool calls, the handoff request and an AI summary",
+                "id": "Detail panggilan dengan timeline percakapan, tool call pencarian knowledge, permintaan handoff, dan ringkasan AI"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/voice-ai-contact-center/04-call-detail.webp",
+              "src": "/media/voice-ai-contact-center/04-voice-agents.webp",
               "alt": {
-                "en": "Call detail with the event timeline, caller turns, knowledge searches and an AI summary of intent and next steps",
-                "id": "Detail panggilan dengan timeline event, ucapan penelepon, pencarian knowledge, dan ringkasan AI tentang intent serta langkah berikutnya"
+                "en": "Published voice agents with their realtime model, knowledge bases and escalation targets",
+                "id": "Agen suara yang dipublikasikan beserta model realtime, knowledge base, dan tujuan eskalasi"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/voice-ai-contact-center/05-intelligence-layer.webp",
+              "src": "/media/voice-ai-contact-center/05-knowledge-bases.webp",
               "alt": {
-                "en": "Reasoning loop diagram: intent, knowledge retrieval, multi-agent reasoning and confidence scoring before resolve or escalate",
-                "id": "Diagram reasoning loop: intent, knowledge retrieval, multi-agent reasoning, dan confidence scoring sebelum resolve atau eskalasi"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/voice-ai-contact-center/06-agents.webp",
-              "alt": {
-                "en": "AI agent list with status, realtime voice model, knowledge bases and escalation targets",
-                "id": "Daftar AI agent dengan status, model voice realtime, knowledge base, dan target eskalasi"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/voice-ai-contact-center/07-knowledge.webp",
-              "alt": {
-                "en": "Knowledge bases with indexing health, document counts and the agents that use them",
-                "id": "Knowledge base dengan status indexing, jumlah dokumen, dan agent yang menggunakannya"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/voice-ai-contact-center/08-analytics.webp",
-              "alt": {
-                "en": "Analytics for containment, resolution, escalation and abandonment with daily call volume; cost blurred",
-                "id": "Analitik containment, resolution, eskalasi, dan abandonment dengan volume panggilan harian; biaya diburamkan"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/voice-ai-contact-center/09-human-handoff.webp",
-              "alt": {
-                "en": "Human handoff with the context packet the agent receives before joining the call",
-                "id": "Handoff ke manusia dengan context packet yang diterima agent sebelum bergabung ke panggilan"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/voice-ai-contact-center/10-assistant-picker.webp",
-              "alt": {
-                "en": "Assistant picker for browser voice calls across claims, health, billing and product agents",
-                "id": "Pemilih asisten untuk panggilan suara di browser: klaim, kesehatan, billing, dan product agent"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/voice-ai-contact-center/11-architecture.webp",
-              "alt": {
-                "en": "Architecture layers: Next.js experience, LiveKit voice, OpenAI Realtime with Azure AI Search, Cosmos DB and Azure Monitor",
-                "id": "Layer arsitektur: experience Next.js, voice LiveKit, OpenAI Realtime dengan Azure AI Search, Cosmos DB, dan Azure Monitor"
+                "en": "Knowledge bases with indexing status, document counts and the agents that use them",
+                "id": "Knowledge base dengan status indexing, jumlah dokumen, dan agen yang memakainya"
               },
               "width": 1600,
               "height": 1000,
@@ -6313,60 +6253,70 @@
           "hologram": "shield",
           "assets": [
             {
-              "src": "/media/ai-code-security-platform/01-overview.webp",
+              "src": "/media/ai-code-security-platform/01-security-overview.webp",
               "alt": {
-                "en": "AI code security platform overview: open critical and high findings, repositories scanned, merge gate status and top risks ranked with KEV and EPSS signals; repository names blurred",
-                "id": "Overview platform keamanan kode AI: temuan critical dan high yang terbuka, repositori yang dipindai, status merge gate, dan risiko teratas dengan sinyal KEV dan EPSS; nama repositori diburamkan"
+                "en": "Security overview: open critical and high findings, repositories scanned, merge gate results and the top risks",
+                "id": "Ringkasan keamanan: temuan critical dan high yang masih terbuka, repositori yang dipindai, hasil merge gate, dan risiko teratas"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ai-code-security-platform/02-repositories.webp",
+              "src": "/media/ai-code-security-platform/02-repository-posture.webp",
               "alt": {
-                "en": "Repositories with severity posture, latest default-branch scan and scan history per repository",
-                "id": "Daftar repositori dengan kondisi temuan menurut severity, scan terakhir di default branch, dan riwayat scan per repositori"
+                "en": "Repositories with default-branch severity posture, the latest scan and scan counts",
+                "id": "Repositori dengan postur severity di default branch, scan terakhir, dan jumlah scan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ai-code-security-platform/03-findings.webp",
+              "src": "/media/ai-code-security-platform/03-scan-findings.webp",
               "alt": {
-                "en": "Findings ranked by risk across repositories, filterable by severity and KEV, with the scanner that reported each one",
-                "id": "Temuan yang diurutkan berdasarkan risiko lintas repositori, dapat difilter berdasarkan severity dan KEV, beserta scanner yang melaporkannya"
+                "en": "Findings of one scan with risk signals, file location, scanner and confidence",
+                "id": "Temuan dari satu scan dengan sinyal risiko, lokasi file, scanner, dan tingkat keyakinan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ai-code-security-platform/04-security-policy.webp",
+              "src": "/media/ai-code-security-platform/04-scan-gate.webp",
               "alt": {
-                "en": "Earlier merge-gate policy screenshot: KEV, verified-secret blocking, EPSS threshold and enforcement mode; live-secret verification was removed in November",
-                "id": "Screenshot policy merge gate versi lama: KEV, blokir secret terverifikasi, ambang EPSS, dan mode enforcement; verifikasi secret aktif dihapus pada November"
+                "en": "Scan overview with the security gate result, severity breakdown and scan details",
+                "id": "Ringkasan scan dengan hasil security gate, rincian severity, dan detail scan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ai-code-security-platform/05-scans.webp",
+              "src": "/media/ai-code-security-platform/05-risk-ranked-findings.webp",
               "alt": {
-                "en": "Scan history across repositories with commit, status, findings by severity and trigger",
-                "id": "Riwayat scan lintas repositori dengan commit, status, temuan per severity, dan pemicunya"
+                "en": "Findings across repositories ranked by risk, with KEV and EPSS signals",
+                "id": "Temuan lintas repositori yang diurutkan berdasarkan risiko, dengan sinyal KEV dan EPSS"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ai-code-security-platform/06-audit-log.webp",
+              "src": "/media/ai-code-security-platform/06-merge-gate-policy.webp",
               "alt": {
-                "en": "Audit log of scans, scanner runs and policy gate evaluations",
-                "id": "Audit log untuk scan, eksekusi scanner, dan evaluasi policy gate"
+                "en": "Security policy for the pull request merge gate: KEV blocking, new secrets, EPSS threshold and scan settings",
+                "id": "Kebijakan keamanan untuk merge gate pull request: blokir KEV, secret baru, ambang EPSS, dan pengaturan scan"
+              },
+              "width": 1600,
+              "height": 1000,
+              "redacted": true
+            },
+            {
+              "src": "/media/ai-code-security-platform/07-ai-security-agent.webp",
+              "alt": {
+                "en": "AI security agent turning a scan's dependency findings into first, next and later steps",
+                "id": "Agen keamanan AI yang menyusun temuan dependency dari satu scan menjadi langkah pertama, berikutnya, dan selanjutnya"
               },
               "width": 1600,
               "height": 1000,
@@ -6783,50 +6733,50 @@
           "hologram": "documents",
           "assets": [
             {
-              "src": "/media/fraud-review-platform/01-home.webp",
+              "src": "/media/fraud-review-platform/01-review-home.webp",
               "alt": {
-                "en": "AI document fraud review home: the October 2026 Calm UI with analyses over 14 days by verdict, risk counts, cases that need attention and the verdict mix; people renamed",
-                "id": "Beranda review fraud dokumen berbasis AI: Calm UI Oktober 2026 dengan analisis 14 hari terakhir per verdict, jumlah per tingkat risiko, kasus yang perlu perhatian, dan komposisi verdict; nama orang diganti"
+                "en": "AI document fraud review home: cases to review, analyses by risk level, partial analyses and the verdict mix",
+                "id": "Beranda review fraud dokumen berbasis AI: kasus yang perlu direview, analisis per tingkat risiko, analisis parsial, dan komposisi verdict"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/fraud-review-platform/02-new-analysis.webp",
+              "src": "/media/fraud-review-platform/02-analysis-history.webp",
               "alt": {
-                "en": "New analysis wizard at the documents step: case details done, main and supporting documents, and a live summary with the safety checks still to confirm",
-                "id": "Wizard analisis baru di langkah dokumen: detail kasus selesai, dokumen utama dan pendukung, serta ringkasan live dengan safety check yang masih perlu dikonfirmasi"
+                "en": "Analysis history with request IDs, verdicts, risk scores, document counts and submitters",
+                "id": "Riwayat analisis dengan request ID, verdict, skor risiko, jumlah dokumen, dan pengaju"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/fraud-review-platform/03-result.webp",
+              "src": "/media/fraud-review-platform/03-analysis-report.webp",
               "alt": {
-                "en": "High-risk result with a score of 88 out of 100, document coverage, top findings with their points and an AI summary that cites its documents; amounts and accounts removed",
-                "id": "Hasil high risk dengan skor 88 dari 100, cakupan dokumen, temuan utama beserta poinnya, dan ringkasan AI yang mengutip dokumennya; nominal dan rekening dihapus"
+                "en": "Analysis report with the risk score, document coverage, an AI summary and evidence for each finding",
+                "id": "Laporan analisis dengan skor risiko, cakupan dokumen, ringkasan AI, dan bukti untuk setiap temuan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/fraud-review-platform/04-history.webp",
+              "src": "/media/fraud-review-platform/04-new-analysis.webp",
               "alt": {
-                "en": "Analysis history with title search, verdict filters, request IDs, partial-analysis badges, risk scores and dates",
-                "id": "Riwayat analisis dengan pencarian judul, filter verdict, request ID, badge analisis parsial, skor risiko, dan tanggal"
+                "en": "New analysis wizard at the case details step, with upload or blob folder as the document source",
+                "id": "Wizard analisis baru di langkah detail kasus, dengan unggahan atau folder blob sebagai sumber dokumen"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/fraud-review-platform/05-ai-transparency.webp",
+              "src": "/media/fraud-review-platform/05-analysis-settings.webp",
               "alt": {
-                "en": "AI transparency card: decision support rather than a decision, intended and out-of-scope use, and an on-this-page index",
-                "id": "Kartu AI transparency: pendukung keputusan, bukan keputusan, penggunaan yang dimaksudkan dan di luar cakupan, serta indeks halaman"
+                "en": "Organization analysis settings: detection checks, upload limits and data retention",
+                "id": "Pengaturan analisis organisasi: pemeriksaan deteksi, batas unggahan, dan retensi data"
               },
               "width": 1600,
               "height": 1000,
@@ -7114,50 +7064,40 @@
           "hologram": "documents",
           "assets": [
             {
-              "src": "/media/ai-cv-screening-platform/01-home.webp",
+              "src": "/media/ai-cv-screening-platform/01-recruiter-home.webp",
               "alt": {
-                "en": "Recruiter home after the October 2026 redesign: candidates waiting for a decision, CVs screened in the last 7 days with a trend line, jobs that need attention and the fit band mix; organization and people renamed",
-                "id": "Beranda recruiter setelah redesign Oktober 2026: kandidat yang menunggu keputusan, CV yang di-screening dalam 7 hari terakhir dengan garis tren, lowongan yang perlu perhatian, dan komposisi fit band; organisasi dan nama orang diganti"
+                "en": "Recruiter home: candidates waiting for a decision, open jobs, jobs that need attention and fit bands",
+                "id": "Beranda recruiter: kandidat yang menunggu keputusan, lowongan aktif, lowongan yang perlu perhatian, dan sebaran tingkat kecocokan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ai-cv-screening-platform/02-job-candidates.webp",
+              "src": "/media/ai-cv-screening-platform/02-jobs.webp",
               "alt": {
-                "en": "Job pipeline with stage tiles, an integrity review notice and candidates listed with their fit band and must-haves met; candidate names replaced",
-                "id": "Pipeline lowongan dengan tile per tahap, pemberitahuan integrity review, dan daftar kandidat dengan fit band serta must-have yang terpenuhi; nama kandidat diganti"
+                "en": "Jobs list with candidates screened, status and requirements that still need confirming",
+                "id": "Daftar lowongan dengan jumlah kandidat yang disaring, status, dan requirement yang masih perlu dikonfirmasi"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ai-cv-screening-platform/03-candidate-result.webp",
+              "src": "/media/ai-cv-screening-platform/03-job-detail.webp",
               "alt": {
-                "en": "Candidate result: must-haves and requirements met, an AI decision-support notice, the fit band, requirement coverage and a decision panel where the recruiter decides",
-                "id": "Hasil kandidat: must-have dan requirement yang terpenuhi, pemberitahuan AI sebagai pendukung keputusan, fit band, cakupan requirement, dan panel keputusan tempat recruiter memutuskan"
+                "en": "Job detail with where candidates are, the description, screening results and the requirements check",
+                "id": "Detail lowongan dengan posisi kandidat, deskripsi, hasil screening, dan pemeriksaan requirement"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ai-cv-screening-platform/04-screening-run.webp",
+              "src": "/media/ai-cv-screening-platform/04-job-requirements.webp",
               "alt": {
-                "en": "Completed screening run: 24 of 24 candidates screened, none failed, a candidate table and the activity feed",
-                "id": "Screening run yang selesai: 24 dari 24 kandidat di-screening, tidak ada yang gagal, tabel kandidat, dan feed aktivitas"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/ai-cv-screening-platform/05-ai-transparency.webp",
-              "alt": {
-                "en": "AI transparency settings: the Responsible AI and security contacts shown in the AI system card, with the settings navigation; addresses replaced",
-                "id": "Pengaturan AI transparency: kontak Responsible AI dan keamanan yang tampil di AI system card, dengan navigasi pengaturan; alamat diganti"
+                "en": "Requirements used for screening, with must-have and preferred counts and the status history",
+                "id": "Requirement yang dipakai untuk screening, dengan jumlah must-have dan preferred serta riwayat status"
               },
               "width": 1600,
               "height": 1000,
@@ -7576,63 +7516,43 @@
           "hologram": "template",
           "assets": [
             {
-              "src": "/media/ai-app-accelerator/01-home.webp",
+              "src": "/media/ai-app-accelerator/01-dashboard-home.webp",
               "alt": {
-                "en": "Template dashboard home: a needs-attention panel, conversations, error rate, response time and a daily conversations chart",
-                "id": "Beranda template dashboard: panel perlu perhatian, percakapan, error rate, waktu respons, dan grafik percakapan harian"
+                "en": "Template dashboard home: needs attention, conversations, error rate, response time, estimated cost and daily conversations",
+                "id": "Beranda dashboard template: perlu perhatian, percakapan, error rate, waktu respons, estimasi biaya, dan percakapan harian"
               },
-              "width": 1440,
-              "height": 900,
+              "width": 1600,
+              "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ai-app-accelerator/02-chat.webp",
+              "src": "/media/ai-app-accelerator/02-agent-chat.webp",
               "alt": {
-                "en": "Multi-agent chat with an agent picker, pinned and dated chat history and an answer with a planning table",
-                "id": "Chat multi-agent dengan pemilih agent, riwayat chat yang disematkan dan dikelompokkan per tanggal, serta jawaban berisi tabel rencana"
+                "en": "Streaming agent chat rendering a risk matrix table, with pinned and dated chat history",
+                "id": "Chat agen dengan streaming yang menampilkan tabel matriks risiko, dengan riwayat chat yang disematkan dan bertanggal"
               },
-              "width": 1440,
-              "height": 900,
+              "width": 1600,
+              "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ai-app-accelerator/03-agents.webp",
+              "src": "/media/ai-app-accelerator/03-agent-catalog.webp",
               "alt": {
-                "en": "Agent catalog with built-in and custom agents, their models, tools and sources in a read-only demo session",
-                "id": "Katalog agent berisi agent bawaan dan kustom, beserta model, tools, dan sumbernya dalam sesi demo read-only"
+                "en": "Agent catalog with the built-in assistant and custom agents, their tools and sources",
+                "id": "Katalog agen dengan asisten bawaan dan agen kustom, beserta tool dan sumbernya"
               },
-              "width": 1440,
-              "height": 900,
+              "width": 1600,
+              "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ai-app-accelerator/04-playground.webp",
+              "src": "/media/ai-app-accelerator/04-usage-analytics.webp",
               "alt": {
-                "en": "Prompt playground to test a live agent with its tools, a system message, multi-turn context and prompt presets",
-                "id": "Prompt playground untuk menguji agent live dengan tools-nya, system message, konteks multi-turn, dan preset prompt"
+                "en": "Usage analytics: API calls, response time, error rate, cost, and requests and tokens by model",
+                "id": "Analitik penggunaan: panggilan API, waktu respons, error rate, biaya, serta request dan token per model"
               },
-              "width": 1440,
-              "height": 900,
-              "redacted": true
-            },
-            {
-              "src": "/media/ai-app-accelerator/05-models.webp",
-              "alt": {
-                "en": "Model deployments with status, requests, share of requests, latency and success rate, plus a comparison chart",
-                "id": "Deployment model dengan status, jumlah request, porsi request, latensi, dan success rate, plus grafik perbandingan"
-              },
-              "width": 1440,
-              "height": 900,
-              "redacted": true
-            },
-            {
-              "src": "/media/ai-app-accelerator/06-analytics.webp",
-              "alt": {
-                "en": "Analytics for API calls, response time, error rate, and requests and tokens by model",
-                "id": "Analitik untuk API call, waktu respons, error rate, serta request dan token per model"
-              },
-              "width": 1440,
-              "height": 900,
+              "width": 1600,
+              "height": 1000,
               "redacted": true
             }
           ],
@@ -8090,58 +8010,48 @@
             {
               "src": "/media/fabric-forecasting-dashboard/01-national-summary.webp",
               "alt": {
-                "en": "National summary: baseline, uplift and buffer roll up to the shipped plan, next to deviation bands and forecast accuracy",
-                "id": "Ringkasan nasional: baseline, uplift, dan buffer dijumlahkan menjadi rencana kirim, berdampingan dengan band deviasi dan akurasi forecast"
+                "en": "National summary: AI demand for next week, deviation and shortage against the client plan, sell-through and plan composition",
+                "id": "Ringkasan nasional: permintaan AI minggu depan, deviasi dan kekurangan terhadap rencana klien, sell-through, dan komposisi rencana"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/fabric-forecasting-dashboard/02-forecast-output.webp",
+              "src": "/media/fabric-forecasting-dashboard/02-deviation.webp",
               "alt": {
-                "en": "Forecast output: the weekly store by SKU plan with baseline, uplift drivers, buffer and the daily delivery split",
-                "id": "Forecast output: rencana mingguan per toko dan SKU dengan baseline, driver uplift, buffer, dan pembagian pengiriman harian"
+                "en": "Deviation view ranking sub outlets by the gap between the shipped plan and sell-out, with critical bands",
+                "id": "Tampilan deviasi yang mengurutkan sub outlet berdasarkan selisih rencana kirim dan sell-out, dengan band critical"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/fabric-forecasting-dashboard/03-forecast-explanation.webp",
+              "src": "/media/fabric-forecasting-dashboard/03-forecast-output.webp",
               "alt": {
-                "en": "Store and SKU drawer explaining where a forecast comes from, with the forecaster adjustment rounds",
-                "id": "Drawer toko dan SKU yang menjelaskan asal sebuah forecast, lengkap dengan ronde penyesuaian forecaster"
+                "en": "Forecast output by sub outlet and SKU with uplift drivers, buffer and export",
+                "id": "Output forecast per sub outlet dan SKU dengan pendorong uplift, buffer, dan ekspor"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/fabric-forecasting-dashboard/04-deviation.webp",
+              "src": "/media/fabric-forecasting-dashboard/04-retail-analyst-agent.webp",
               "alt": {
-                "en": "Deviation view ranking stores by the gap between shipped plan and sell-out, with Ideal, Watch and Critical bands",
-                "id": "Tampilan deviasi yang mengurutkan toko berdasarkan selisih rencana kirim dan sell-out, dengan band Ideal, Perlu perhatian, dan Kritis"
+                "en": "Dialog that opens the retail analyst agent in Microsoft 365 Copilot, with suggested questions",
+                "id": "Dialog yang membuka agen analis retail di Microsoft 365 Copilot, dengan contoh pertanyaan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/fabric-forecasting-dashboard/05-buffer-policy.webp",
+              "src": "/media/fabric-forecasting-dashboard/05-planning-inputs.webp",
               "alt": {
-                "en": "Buffer policy settings with a worked example of the national buffer pool and the late-arrival cut-off",
-                "id": "Pengaturan buffer policy dengan contoh perhitungan pool buffer nasional dan batas waktu kedatangan terlambat"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/fabric-forecasting-dashboard/07-mobile.webp",
-              "alt": {
-                "en": "Mobile layouts of the national summary, forecast output and deviation views",
-                "id": "Tampilan mobile untuk ringkasan nasional, forecast output, dan deviasi"
+                "en": "Read-only planning inputs: the forecast cycle, upload governance and the promotions loaded for the cycle",
+                "id": "Input perencanaan read-only: siklus forecast, tata kelola unggahan, dan promosi yang dimuat untuk siklus tersebut"
               },
               "width": 1600,
               "height": 1000,
@@ -9218,60 +9128,40 @@
           "hologram": "graph",
           "assets": [
             {
-              "src": "/media/ticketing-assistant-replatform/01-home.webp",
+              "src": "/media/ticketing-assistant-replatform/01-kanban-board.webp",
               "alt": {
-                "en": "Ticketing home: tickets assigned, in progress, due soon and overdue, a ticket table across boards and recent boards in the sidebar",
-                "id": "Beranda ticketing: tiket yang ditugaskan, sedang dikerjakan, segera jatuh tempo, dan terlambat, tabel tiket lintas board, serta board terbaru di sidebar"
+                "en": "Kanban board with tickets across five statuses, priorities and assignees",
+                "id": "Kanban board dengan tiket di lima status, prioritas, dan assignee"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ticketing-assistant-replatform/02-kanban-board.webp",
+              "src": "/media/ticketing-assistant-replatform/02-create-ticket-ai.webp",
               "alt": {
-                "en": "Kanban board with status-tinted columns, priority, SLA breach bars and assignees per ticket",
-                "id": "Kanban board dengan kolom berwarna sesuai status, prioritas, bar pelanggaran SLA, dan assignee per tiket"
+                "en": "Create ticket with an AI-drafted description and acceptance criteria and an AI triage suggestion",
+                "id": "Pembuatan tiket dengan deskripsi dan acceptance criteria yang disusun AI serta saran triase AI"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ticketing-assistant-replatform/03-ticket-detail.webp",
+              "src": "/media/ticketing-assistant-replatform/03-assistant-tools.webp",
               "alt": {
-                "en": "Ticket detail drawer with status, priority, SLA, watchers and description, plus AI Assist and AI triage actions",
-                "id": "Drawer detail tiket dengan status, prioritas, SLA, watcher, dan deskripsi, serta aksi AI Assist dan AI triage"
+                "en": "AI assistant answering a question about tickets, with the ticket tools it used",
+                "id": "Asisten AI menjawab pertanyaan tentang tiket, beserta tool tiket yang dipakainya"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/ticketing-assistant-replatform/04-ai-assistant.webp",
+              "src": "/media/ticketing-assistant-replatform/04-ticket-detail.webp",
               "alt": {
-                "en": "AI Assistant ready for questions about tickets, boards, workload and documents, with suggested prompts",
-                "id": "AI Assistant siap menjawab pertanyaan tentang tiket, board, beban kerja, dan dokumen, dengan contoh pertanyaan"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/ticketing-assistant-replatform/05-boards.webp",
-              "alt": {
-                "en": "Boards overview for engineering, operations, data, security and AI teams",
-                "id": "Ringkasan board untuk tim engineering, operations, data, security, dan AI"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/ticketing-assistant-replatform/06-dark-board.webp",
-              "alt": {
-                "en": "The same kanban board in the dark theme",
-                "id": "Kanban board yang sama dalam tema gelap"
+                "en": "Ticket detail with status, priority, AI triage and the description",
+                "id": "Detail tiket dengan status, prioritas, triase AI, dan deskripsi"
               },
               "width": 1600,
               "height": 1000,
@@ -9416,48 +9306,48 @@
             {
               "src": "/media/credit-scoring-poc/01-executive-dashboard.webp",
               "alt": {
-                "en": "Executive dashboard: portfolio health, NPL ratio, average credit score, monthly NPL trend and risk segment mix",
-                "id": "Executive dashboard: kesehatan portofolio, rasio NPL, rata-rata skor kredit, tren NPL bulanan, dan komposisi segmen risiko"
+                "en": "Executive dashboard: portfolio health, NPL trend, risk segments and the priority debtor monitor; names and amounts blurred",
+                "id": "Dashboard eksekutif: kesehatan portofolio, tren NPL, segmen risiko, dan pemantauan debitur prioritas; nama dan nominal diburamkan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/credit-scoring-poc/02-model-performance.webp",
+              "src": "/media/credit-scoring-poc/02-credit-assessment.webp",
               "alt": {
-                "en": "Model performance page comparing XGBoost, LightGBM and logistic regression by AUC, precision and recall",
-                "id": "Halaman performa model yang membandingkan XGBoost, LightGBM, dan logistic regression berdasarkan AUC, presisi, dan recall"
+                "en": "AI credit assessment with a score gauge, an AI summary and the factors behind the score; amounts blurred",
+                "id": "Penilaian kredit AI dengan gauge skor, ringkasan AI, dan faktor di balik skor; nominal diburamkan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/credit-scoring-poc/03-credit-analysis.webp",
+              "src": "/media/credit-scoring-poc/03-default-prediction.webp",
               "alt": {
-                "en": "Credit analysis form for a new applicant covering personal, employment and financial details; amounts blurred",
-                "id": "Form analisis kredit untuk calon debitur, mencakup data pribadi, pekerjaan, dan keuangan; nominal diburamkan"
+                "en": "Default risk prediction with the probability of default and its drivers; debtor name and amounts blurred",
+                "id": "Prediksi risiko gagal bayar dengan probabilitas default dan faktor pemicunya; nama debitur dan nominal diburamkan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/credit-scoring-poc/04-default-prediction.webp",
-              "alt": {
-                "en": "Default risk prediction form with loan, repayment and collateral inputs; amounts blurred",
-                "id": "Form prediksi risiko gagal bayar dengan input pinjaman, angsuran, dan agunan; nominal diburamkan"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/credit-scoring-poc/05-debtor-data.webp",
+              "src": "/media/credit-scoring-poc/04-debtor-data.webp",
               "alt": {
                 "en": "Debtor list with province and occupation; names and income blurred",
                 "id": "Daftar debitur dengan provinsi dan pekerjaan; nama dan pendapatan diburamkan"
+              },
+              "width": 1600,
+              "height": 1000,
+              "redacted": true
+            },
+            {
+              "src": "/media/credit-scoring-poc/05-model-performance.webp",
+              "alt": {
+                "en": "Model performance: accuracy, precision and detection compared across XGBoost, LightGBM, logistic regression and random forest",
+                "id": "Performa model: akurasi, presisi, dan cakupan deteksi dibandingkan antara XGBoost, LightGBM, regresi logistik, dan random forest"
               },
               "width": 1600,
               "height": 1000,
@@ -9882,80 +9772,40 @@
           "hologram": "template",
           "assets": [
             {
-              "src": "/media/mii-cowork/01-home.webp",
+              "src": "/media/mii-cowork/01-workspace-home.webp",
               "alt": {
-                "en": "AI workspace home in MII Light, with workspace navigation, a prompt composer offering Chat and Deck modes, starter ideas and the AI presentation panel; email blurred",
-                "id": "Beranda workspace AI bertema MII Light, dengan navigasi workspace, kolom prompt bermode Chat dan Deck, ide awal, dan panel presentasi AI; email diburamkan"
+                "en": "AI workspace home in a study workspace with the agent composer, model picker and starter actions",
+                "id": "Beranda AI workspace di workspace belajar dengan composer agen, pemilih model, dan aksi awal"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/mii-cowork/02-deck-composer.webp",
+              "src": "/media/mii-cowork/02-agent-steps.webp",
               "alt": {
-                "en": "Deck mode on the home page: the composer turns a prompt into a deck request with title, slug, privacy, theme and archetype chips, plus Enhance for a structured brief; email blurred",
-                "id": "Mode Deck di halaman utama: composer mengubah prompt menjadi permintaan deck dengan chip judul, slug, privasi, tema, dan archetype, serta Enhance untuk brief terstruktur; email diburamkan"
+                "en": "Agent steps on a long task: skills, shell commands, web searches and files written",
+                "id": "Langkah agen pada tugas panjang: skill, perintah shell, pencarian web, dan file yang ditulis"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/mii-cowork/03-conversation-files.webp",
+              "src": "/media/mii-cowork/03-agent-writing-files.webp",
               "alt": {
-                "en": "A conversation from a certification study workspace with the agent's summary in the centered chat column and the workspace files panel beside it; email blurred",
-                "id": "Percakapan dari workspace belajar sertifikasi dengan ringkasan agent di kolom chat tengah dan panel file workspace di sampingnya; email diburamkan"
+                "en": "The agent writing and editing files across a long task, with a progress note",
+                "id": "Agen menulis dan mengedit file sepanjang tugas panjang, dengan catatan progres"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/mii-cowork/04-conversation-tasks.webp",
+              "src": "/media/mii-cowork/04-workspace-files.webp",
               "alt": {
-                "en": "The same conversation with the Tasks panel: the agent's plan with progress, done and pending steps; email blurred",
-                "id": "Percakapan yang sama dengan panel Tasks: rencana agent beserta progres, langkah selesai, dan langkah tertunda; email diburamkan"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/mii-cowork/05-deck-studio-brief.webp",
-              "alt": {
-                "en": "the AI presentation studio beside the chat: a demo deck brief, the agent's first steps and the stage rail from ingest to ready, with a blueprint slide in the live preview; email blurred",
-                "id": "studio presentasi AI di samping chat: brief deck demo, langkah awal agent, dan rail tahap dari ingest hingga ready, dengan slide blueprint di preview live; email diburamkan"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/mii-cowork/06-deck-studio-ready.webp",
-              "alt": {
-                "en": "The demo deck ready in the AI presentation studio: critic scores after three rounds, QA warnings per slide, PPTX download and Publish, with the QA and critic loop slide in the preview; email blurred",
-                "id": "Deck demo yang siap di studio presentasi AI: skor critic setelah tiga putaran, peringatan QA per slide, unduhan PPTX dan Publish, dengan slide loop QA dan critic di preview; email diburamkan"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/mii-cowork/07-home-dark.webp",
-              "alt": {
-                "en": "AI workspace home in the MII Dark theme with the navigation rail, composer, starter ideas and AI presentation promo; email blurred",
-                "id": "Halaman utama workspace AI dengan tema MII Dark beserta navigation rail, composer, ide awal, dan promo presentasi AI; email diburamkan"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/mii-cowork/08-mobile.webp",
-              "alt": {
-                "en": "Phone layouts: the home page with Chat and Deck modes, a conversation, and the AI presentation studio with its stage rail and slide preview",
-                "id": "Tampilan ponsel: halaman utama dengan mode Chat dan Deck, sebuah percakapan, dan studio presentasi AI dengan rail tahap dan preview slide"
+                "en": "Files the agent produced in the workspace, next to the projects, memory, skills and MCP tabs",
+                "id": "File yang dihasilkan agen di workspace, di samping tab projects, memory, skills, dan MCP"
               },
               "width": 1600,
               "height": 1000,
@@ -10474,20 +10324,20 @@
           "sculpture": "broadcast-megaphone",
           "assets": [
             {
-              "src": "/media/healthcare-outreach-dashboard/01-overview.webp",
+              "src": "/media/healthcare-outreach-dashboard/01-broadcasts.webp",
               "alt": {
-                "en": "Overview of the last 30 days in the original green and black theme: chats answered by the bot, a needs-your-attention panel for rejected, paused and pending broadcasts, and chatbot numbers for chats, active healthcare professionals, reply time and satisfaction; names, brands and topics masked, cost card hidden",
-                "id": "Overview 30 hari terakhir dengan tema asli hijau dan hitam: chat yang dijawab bot, panel perlu perhatian untuk broadcast yang ditolak, dijeda, dan menunggu, serta angka chatbot untuk chat, tenaga kesehatan aktif, waktu balas, dan kepuasan; nama, merek, dan topik disamarkan, kartu biaya disembunyikan"
+                "en": "WhatsApp broadcast list with drafts, approval steps, sending and paused campaigns; names blurred",
+                "id": "Daftar broadcast WhatsApp dengan draft, tahap persetujuan, kampanye yang terkirim dan dijeda; nama diburamkan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/healthcare-outreach-dashboard/02-engagement-report.webp",
+              "src": "/media/healthcare-outreach-dashboard/02-sending-progress.webp",
               "alt": {
-                "en": "Engagement report for template sends over 90 days: messages, delivered, read and failed counts, unique healthcare professionals, a delivery funnel and a daily trend",
-                "id": "Laporan engagement untuk pengiriman template selama 90 hari: jumlah pesan, terkirim, dibaca, dan gagal, tenaga kesehatan unik, funnel pengiriman, dan tren harian"
+                "en": "Live sending progress and engagement for a broadcast with two approvals; names and numbers blurred",
+                "id": "Progres pengiriman dan engagement sebuah broadcast dengan dua persetujuan; nama dan nomor diburamkan"
               },
               "width": 1600,
               "height": 1000,
@@ -10496,28 +10346,18 @@
             {
               "src": "/media/healthcare-outreach-dashboard/03-broadcast-approval.webp",
               "alt": {
-                "en": "Broadcast in preview mode waiting for a second approver: a five-step flow, the first approval, an audience frozen at 1,206 recipients, a message preview, safety checks and the activity log; operators, phone numbers and topics masked",
-                "id": "Broadcast dalam mode preview yang menunggu persetujuan kedua: alur lima langkah, persetujuan pertama, daftar tetap berisi 1.206 penerima, pratinjau pesan, safety check, dan log aktivitas; operator, nomor telepon, dan topik disamarkan"
+                "en": "Broadcast approval step with a message preview, recipient estimate, safety checks and activity; names and numbers blurred",
+                "id": "Tahap persetujuan broadcast dengan pratinjau pesan, estimasi penerima, pemeriksaan keamanan, dan aktivitas; nama dan nomor diburamkan"
               },
               "width": 1600,
               "height": 1000,
               "redacted": true
             },
             {
-              "src": "/media/healthcare-outreach-dashboard/04-user-directory.webp",
+              "src": "/media/healthcare-outreach-dashboard/04-import-professionals.webp",
               "alt": {
-                "en": "Directory of 300 synthetic healthcare professionals with breakdowns by role and specialty, filters and a table of masked names and WhatsApp numbers",
-                "id": "Direktori 300 tenaga kesehatan sintetis dengan rincian per peran dan spesialisasi, filter, serta tabel nama dan nomor WhatsApp yang disamarkan"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
-              "src": "/media/healthcare-outreach-dashboard/05-bot-knowledge.webp",
-              "alt": {
-                "en": "Bot knowledge page in preview mode: documents with type, passages, version and status, including one processing and one failed with a retry; brands and topics masked",
-                "id": "Halaman knowledge bot dalam mode preview: dokumen dengan tipe, passage, versi, dan status, termasuk satu yang sedang diproses dan satu yang gagal dengan opsi coba lagi; merek dan topik disamarkan"
+                "en": "Guided import of healthcare professionals from an Excel or CSV file",
+                "id": "Impor tenaga kesehatan secara terpandu dari file Excel atau CSV"
               },
               "width": 1600,
               "height": 1000,
