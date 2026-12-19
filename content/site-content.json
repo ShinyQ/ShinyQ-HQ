@@ -8409,7 +8409,7 @@
           "hologram": "graph",
           "assets": [
             {
-              "src": "/media/ai-solutions-assistant/01-assistant-answer.webp",
+              "src": "/media/ai-solutions-assistant/01-assistant-grounded-answer.webp",
               "alt": {
                 "en": "AI Solutions Consultant answering a CV screening question: it names the matching published project and says plainly what the project page does not document",
                 "id": "AI Solutions Consultant menjawab pertanyaan tentang CV screening: menyebut proyek yang dipublikasikan dan sesuai, serta terus terang soal hal yang tidak didokumentasikan di halaman proyek"
@@ -8419,7 +8419,7 @@
               "redacted": true
             },
             {
-              "src": "/media/ai-solutions-assistant/03-project-matcher.webp",
+              "src": "/media/ai-solutions-assistant/02-project-matcher.webp",
               "alt": {
                 "en": "Hero project matcher returning the closest published project for an IT support ticket routing challenge",
                 "id": "Project matcher di hero yang menampilkan proyek terdekat untuk tantangan routing tiket IT support"
@@ -8429,7 +8429,7 @@
               "redacted": true
             },
             {
-              "src": "/media/ai-solutions-assistant/04-studio-analytics.webp",
+              "src": "/media/ai-solutions-assistant/03-studio-overview.webp",
               "alt": {
                 "en": "Studio overview: cookieless page views, unique visitors, project views, outbound clicks and daily traffic for the last 30 days",
                 "id": "Overview Studio: page view tanpa cookie, unique visitor, project view, outbound click, dan traffic harian 30 hari terakhir"
@@ -8439,7 +8439,7 @@
               "redacted": true
             },
             {
-              "src": "/media/ai-solutions-assistant/05-studio-conversations.webp",
+              "src": "/media/ai-solutions-assistant/04-studio-conversations.webp",
               "alt": {
                 "en": "Assistant conversation analytics: conversations, returning visitors, answer success, average and 95th percentile response time and average tokens",
                 "id": "Analitik percakapan asisten: jumlah percakapan, visitor yang kembali, answer success, waktu respons rata-rata dan persentil ke-95, serta rata-rata token"
@@ -8449,7 +8449,7 @@
               "redacted": true
             },
             {
-              "src": "/media/ai-solutions-assistant/06-studio-projects.webp",
+              "src": "/media/ai-solutions-assistant/05-studio-projects.webp",
               "alt": {
                 "en": "Project catalogue manager with covers, categories, tech tags, featured flags, search and filters",
                 "id": "Pengelola katalog proyek dengan cover, kategori, tech tag, penanda featured, pencarian, dan filter"
@@ -8459,7 +8459,7 @@
               "redacted": true
             },
             {
-              "src": "/media/ai-solutions-assistant/07-studio-project-editor.webp",
+              "src": "/media/ai-solutions-assistant/06-studio-project-editor.webp",
               "alt": {
                 "en": "Project editor with readiness, basics, content, media and case study tabs, and preview, publish and save controls",
                 "id": "Editor proyek dengan status kesiapan, tab basics, content, media, dan case study, serta kontrol preview, publish, dan simpan"
@@ -8469,7 +8469,7 @@
               "redacted": true
             },
             {
-              "src": "/media/ai-solutions-assistant/08-project-page.webp",
+              "src": "/media/ai-solutions-assistant/07-project-page.webp",
               "alt": {
                 "en": "Project page for the AI recruitment solution: summary, facts column, live demo link, generated cover and At a glance figures",
                 "id": "Halaman proyek solusi AI recruitment: ringkasan, kolom fakta, tautan live demo, cover yang dibuat, dan angka At a glance"
@@ -8479,7 +8479,7 @@
               "redacted": true
             },
             {
-              "src": "/media/ai-solutions-assistant/09-mobile.webp",
+              "src": "/media/ai-solutions-assistant/08-mobile-layouts.webp",
               "alt": {
                 "en": "Phone layouts of the home page project matcher, the project catalogue and a project page",
                 "id": "Tampilan ponsel untuk project matcher di beranda, katalog proyek, dan halaman proyek"
