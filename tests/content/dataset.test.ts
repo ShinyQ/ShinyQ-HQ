@@ -319,7 +319,7 @@ describe("vendor management portal (owner request 2026-10-13)", () => {
     const assets = vendor?.assets ?? [];
     expect(assets.length).toBeGreaterThanOrEqual(5);
     expect(assets.length).toBeLessThanOrEqual(8);
-    expect(assets[0].src).toBe("/media/vendor-management-portal/01-vendor-dashboard.webp");
+    expect(assets[0].src).toBe("/media/vendor-management-portal/01-vendor-home.webp");
     expect(assets.every((a) => a.width === 1600 && a.height === 1000 && a.redacted)).toBe(true);
     expect(assets.map((a) => a.src.match(/\/(\d{2})-/)?.[1])).toEqual(assets.map((_, i) => String(i + 1).padStart(2, "0")));
     expect(assets.at(-1)?.src).toMatch(/\/\d{2}-mobile\.webp$/);
