@@ -8419,16 +8419,6 @@
               "redacted": true
             },
             {
-              "src": "/media/ai-solutions-assistant/02-indicative-architecture.webp",
-              "alt": {
-                "en": "Expanded indicative architecture in the answer, grouping Azure services into intelligence, data and experience",
-                "id": "Contoh arsitektur yang dibuka di jawaban, mengelompokkan layanan Azure ke intelligence, data, dan experience"
-              },
-              "width": 1600,
-              "height": 1000,
-              "redacted": true
-            },
-            {
               "src": "/media/ai-solutions-assistant/03-project-matcher.webp",
               "alt": {
                 "en": "Hero project matcher returning the closest published project for an IT support ticket routing challenge",
@@ -8441,8 +8431,8 @@
             {
               "src": "/media/ai-solutions-assistant/04-studio-analytics.webp",
               "alt": {
-                "en": "Studio dashboard overview: cookieless page views, unique visitors, project views and outbound clicks over 30 days",
-                "id": "Overview dashboard Studio: page view tanpa cookie, unique visitor, project view, dan outbound click selama 30 hari"
+                "en": "Studio overview: cookieless page views, unique visitors, project views, outbound clicks and daily traffic for the last 30 days",
+                "id": "Overview Studio: page view tanpa cookie, unique visitor, project view, outbound click, dan traffic harian 30 hari terakhir"
               },
               "width": 1600,
               "height": 1000,
@@ -8451,8 +8441,8 @@
             {
               "src": "/media/ai-solutions-assistant/05-studio-conversations.webp",
               "alt": {
-                "en": "Assistant conversation analytics: answer success, response latency percentiles and average tokens",
-                "id": "Analitik percakapan asisten: answer success, persentil latensi respons, dan rata-rata token"
+                "en": "Assistant conversation analytics: conversations, returning visitors, answer success, average and 95th percentile response time and average tokens",
+                "id": "Analitik percakapan asisten: jumlah percakapan, visitor yang kembali, answer success, waktu respons rata-rata dan persentil ke-95, serta rata-rata token"
               },
               "width": 1600,
               "height": 1000,
@@ -8461,8 +8451,8 @@
             {
               "src": "/media/ai-solutions-assistant/06-studio-projects.webp",
               "alt": {
-                "en": "Project catalogue manager with categories, tech tags, featured flags and search",
-                "id": "Pengelola katalog proyek dengan kategori, tech tag, penanda featured, dan pencarian"
+                "en": "Project catalogue manager with covers, categories, tech tags, featured flags, search and filters",
+                "id": "Pengelola katalog proyek dengan cover, kategori, tech tag, penanda featured, pencarian, dan filter"
               },
               "width": 1600,
               "height": 1000,
@@ -8471,8 +8461,8 @@
             {
               "src": "/media/ai-solutions-assistant/07-studio-project-editor.webp",
               "alt": {
-                "en": "Project editor with basics, content, media and case study tabs and a publish control",
-                "id": "Editor proyek dengan tab basics, content, media, dan case study serta kontrol publish"
+                "en": "Project editor with readiness, basics, content, media and case study tabs, and preview, publish and save controls",
+                "id": "Editor proyek dengan status kesiapan, tab basics, content, media, dan case study, serta kontrol preview, publish, dan simpan"
               },
               "width": 1600,
               "height": 1000,
