@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-21",
   "github": {
     "login": "ShinyQ",
     "contributionsLastYear": 12245,
@@ -13,7 +13,7 @@
   "huggingface": {
     "user": "ShinyQ",
     "models": 3,
-    "downloads": 40
+    "downloads": 38
   },
   "credentials": [
     { "id": "ab-100", "reachable": true },
