@@ -4,7 +4,8 @@
  * Reads the owner's private financial model and writes the public parts of it to
  * content/generated/pricing-offerings.json for the example pricing pages (owner decision 2026-12-15).
  *
- * - Reads only the five project sheets, Project Catalog, Maintenance Packages and Technical Assumptions section 1.
+ * - Reads only the five project sheets, Project Catalog, Maintenance Packages, Technical Assumptions section 1 and the
+ *   volumes and token counts of the usage drivers.
  *   Never the Rate Card, the instructions, the quote calculator or any source / status column.
  * - Keeps hours, weeks, schedule, scenarios and at-cost infrastructure figures (IDR). Drops every amount the workbook
  *   derives from the private hourly rate: the site recomputes prices from hours at its public rates.
@@ -215,6 +216,24 @@ function readOffering(ws: Sheet, slug: string, stack: Record<string, string>) {
   return { slug, brief, stack, contingency, savings, epics, phases, features, schedule, milestones, calendarDays, weeks, infra, setup, maintenance, payments, assumptions };
 }
 
+/** Monthly volumes and tokens per unit from the usage drivers (section B); the unit prices beside them are not read. */
+function readUsage(ws: Sheet, project: string) {
+  const head = findRow(ws, "D", is("Driver"));
+  const rows = rowsAfter(ws, head, (r) => !text(ws, r, "A")).filter((r) => text(ws, r, "A") === project && text(ws, r, "B") === "LLM API");
+  if (rows.length === 0) throw new Error(`No LLM usage drivers for ${project}`);
+  const sum = (test: RegExp) => rows.filter((r) => test.test(text(ws, r, "C"))).reduce((n, r) => n + need(num(ws, r, "I"), `usage I${r}`), 0);
+  const first = rows[0];
+  const planner = { inputTokens: sum(/^LLM_TERRA_IN/), outputTokens: sum(/^LLM_TERRA_OUT/) };
+  return {
+    unit: text(ws, first, "E").replace(/\s*\/\s*month$/, ""),
+    volumes: { lean: need(num(ws, first, "F"), `usage F${first}`), standard: need(num(ws, first, "G"), `usage G${first}`), production: need(num(ws, first, "H"), `usage H${first}`) },
+    inputTokens: sum(/^LLM_LUNA_IN/),
+    outputTokens: sum(/^LLM_LUNA_OUT/),
+    background: /_BG$/.test(text(ws, first, "C")),
+    planner: planner.inputTokens ? planner : null,
+  };
+}
+
 export function readWorkbook(file: string): PricingOfferings {
   const wb = readXlsx(file);
   const sheet = (name: string) => {
@@ -257,7 +276,7 @@ export function readWorkbook(file: string): PricingOfferings {
   }));
   const packageNote = text(maint, findRow(maint, "B", starts("Unused hours"), pkHead), "B");
 
-  const offerings = Object.entries(SHEETS).map(([name, slug]) => ({ ...readOffering(sheet(name), slug, stacks[name]), tier: tiers[name] ?? "" }));
+  const offerings = Object.entries(SHEETS).map(([name, slug]) => ({ ...readOffering(sheet(name), slug, stacks[name]), usage: readUsage(sheet("Infrastructure Cost Model"), name), tier: tiers[name] ?? "" }));
   return PricingOfferingsSchema.parse({ source: path.basename(file), packages, packageNote, inclusions, offerings });
 }
 

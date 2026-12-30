@@ -217,7 +217,6 @@ test("a pricing detail page: one build price on the first screen, closed folds t
   await expect(page.getByRole("link", { name: en.pricing.back }).first()).toHaveAttribute("href", "/en/pricing");
   await expect(page.getByRole("link", { name: en.pricing.ctaProject }).first()).toHaveAttribute("href", "/en/contact");
   await expect(page.getByTestId("built-before").getByRole("link").first()).toHaveAttribute("href", "/en/labs/bank-genai-governance");
-  await expect(page.getByTestId("extras").locator("li")).toHaveCount(3);
 
   const folds = page.locator("#breakdown details");
   await expect(folds).toHaveCount(4);
@@ -235,6 +234,43 @@ test("a pricing detail page: one build price on the first screen, closed folds t
   await expect(amount.locator('[data-cur="idr"]')).toBeVisible();
   await expect(amount.locator('[data-cur="usd"]')).toBeHidden();
   await expectNoSeriousViolations(page);
+});
+
+test("the setup picker: two questions and one closed fold change the totals, and the default reads without JS", async ({ page, browser }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openPage(page, staticTier("/en/pricing/enterprise-knowledge-assistant"));
+  const picker = page.getByTestId("setup-picker");
+  const total = (key: string) => page.locator(`[data-total="${key}"] [data-cur="usd"]`);
+  const customize = page.getByTestId("setup-customize");
+  await expect(picker.locator("> fieldset")).toHaveCount(2);
+  await expect(picker.getByRole("radio", { name: /^VPS/ })).toBeChecked();
+  await expect(picker.getByRole("radio", { name: /^Small/ })).toBeChecked();
+  await expect(customize).not.toHaveAttribute("open", "");
+  await expect(total("build")).toHaveText("$4.8K");
+  const start = await total("monthly").innerText();
+
+  await picker.getByRole("radio", { name: /^Azure/ }).check();
+  await expect(total("monthly")).not.toHaveText(start);
+  await expect(total("build")).toHaveText("$4.8K");
+  const small = await total("monthly").innerText();
+  await picker.getByRole("radio", { name: /^Large/ }).check();
+  await expect(total("monthly")).not.toHaveText(small);
+
+  await customize.locator("summary").click();
+  await picker.getByRole("radio", { name: /^Azure AI Search/ }).check();
+  await picker.getByRole("radio", { name: /^AWS/ }).check();
+  await expect(picker.getByRole("radio", { name: /^Azure AI Search/ })).toHaveCount(0);
+  await expect(picker.getByRole("radio", { name: /^Qdrant/ })).toBeChecked();
+  await picker.getByRole("checkbox").first().check();
+  await expect(total("build")).not.toHaveText("$4.8K");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await expectNoSeriousViolations(page);
+
+  const noScript = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await noScript.newPage();
+  await plain.goto(staticTier("/id/pricing/document-processing"));
+  await expect(plain.locator('[data-total="build"] [data-cur="idr"]')).toHaveText(/^Rp\s26\sjt$/);
+  await noScript.close();
 });
 
 test("pricing entry points: the About card, the Quick view line and a case study's similar-scope link", async ({ page }) => {

@@ -1,0 +1,295 @@
+{
+  "$comment": "Options of the pricing setup picker (owner decision 2026-12-31): official list prices as numbers (USD), on demand, with the page they were read from and the date. An option without a verified official price is not listed. The VPS host has no prices here: its costs are the owner's model (content/generated/pricing-offerings.json).",
+  "hoursPerMonth": 730,
+  "cacheHitShare": 0.35,
+  "backgroundFactor": 0.6,
+  "aiFloorIdr": 50000,
+  "hosts": [
+    {
+      "id": "vps",
+      "label": "VPS",
+      "logo": null,
+      "text": {
+        "en": "Lowest cost. Hosted at Biznet Gio in Jakarta.",
+        "id": "Biaya terendah. Di-hosting di Biznet Gio, Jakarta."
+      },
+      "sources": [],
+      "checked": "2026-12-15"
+    },
+    {
+      "id": "azure",
+      "label": "Azure",
+      "logo": "Azure",
+      "text": {
+        "en": "Best if your company already uses Microsoft 365.",
+        "id": "Cocok jika perusahaan Anda sudah memakai Microsoft 365."
+      },
+      "region": "Jakarta",
+      "hourlyUsd": {
+        "serverSmall": 0.0855,
+        "serverMedium": 0.171,
+        "database": 0.0936,
+        "databaseStandby": 0.4392
+      },
+      "sources": [
+        "https://prices.azure.com/api/retail/prices"
+      ],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "aws",
+      "label": "AWS",
+      "logo": "AWS",
+      "text": {
+        "en": "Best if your systems already run on AWS.",
+        "id": "Cocok jika sistem Anda sudah berjalan di AWS."
+      },
+      "region": "Jakarta",
+      "hourlyUsd": {
+        "serverSmall": 0.1056,
+        "serverMedium": 0.2112,
+        "database": 0.102,
+        "databaseStandby": 0.203
+      },
+      "sources": [
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-southeast-3/index.csv",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-3/index.csv"
+      ],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "gcp",
+      "label": "Google Cloud",
+      "logo": "GCP",
+      "text": {
+        "en": "Best if you use Google Workspace or BigQuery.",
+        "id": "Cocok jika Anda memakai Google Workspace atau BigQuery."
+      },
+      "region": "Jakarta",
+      "hourlyUsd": {
+        "serverSmall": 0.090106096,
+        "serverMedium": 0.180212192,
+        "database": 0.1438,
+        "databaseStandby": 0.2876
+      },
+      "sources": [
+        "https://cloud.google.com/products/compute/pricing/general-purpose",
+        "https://cloud.google.com/sql/pricing"
+      ],
+      "checked": "2026-12-31"
+    }
+  ],
+  "vectors": [
+    {
+      "id": "qdrant",
+      "label": "Qdrant",
+      "logo": "Qdrant",
+      "text": {
+        "en": "Fast search on your own server. Recommended.",
+        "id": "Pencarian cepat di server Anda sendiri. Direkomendasikan."
+      },
+      "monthlyUsd": {
+        "small": 0,
+        "medium": 0,
+        "large": 0
+      },
+      "onServer": true,
+      "sources": [],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "pgvector",
+      "label": "PostgreSQL + pgvector",
+      "logo": "PostgreSQL",
+      "text": {
+        "en": "One database for everything, simplest to maintain.",
+        "id": "Satu database untuk semuanya, paling mudah dirawat."
+      },
+      "monthlyUsd": {
+        "small": 0,
+        "medium": 0,
+        "large": 0
+      },
+      "onServer": true,
+      "sources": [],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "azure-ai-search",
+      "label": "Azure AI Search",
+      "logo": "Azure AI Search",
+      "hosts": [
+        "azure"
+      ],
+      "text": {
+        "en": "Managed by Microsoft, on Azure only.",
+        "id": "Dikelola Microsoft, hanya di Azure."
+      },
+      "monthlyUsd": {
+        "small": 73.73,
+        "medium": 73.73,
+        "large": 245.28
+      },
+      "onServer": false,
+      "sources": [
+        "https://prices.azure.com/api/retail/prices"
+      ],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "pinecone",
+      "label": "Pinecone",
+      "logo": null,
+      "text": {
+        "en": "Fully managed, nothing to run yourself.",
+        "id": "Dikelola penuh, tidak ada yang perlu Anda jalankan sendiri."
+      },
+      "monthlyUsd": {
+        "small": 20,
+        "medium": 50,
+        "large": 50
+      },
+      "onServer": false,
+      "sources": [
+        "https://www.pinecone.io/pricing/"
+      ],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "weaviate",
+      "label": "Weaviate Cloud",
+      "logo": null,
+      "text": {
+        "en": "Managed open-source search.",
+        "id": "Pencarian open source yang dikelola penyedia."
+      },
+      "monthlyUsd": {
+        "small": 45,
+        "medium": 45,
+        "large": 45
+      },
+      "onServer": false,
+      "sources": [
+        "https://weaviate.io/pricing"
+      ],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "zilliz",
+      "label": "Zilliz Cloud (Milvus)",
+      "logo": "Milvus",
+      "text": {
+        "en": "Managed Milvus, made for very large collections.",
+        "id": "Milvus terkelola, untuk koleksi yang sangat besar."
+      },
+      "monthlyUsd": {
+        "small": 126,
+        "medium": 126,
+        "large": 197
+      },
+      "onServer": false,
+      "sources": [
+        "https://zilliz.com/pricing"
+      ],
+      "checked": "2026-12-31"
+    }
+  ],
+  "models": [
+    {
+      "id": "gpt-6-luna",
+      "label": "GPT-6 Luna",
+      "provider": "OpenAI",
+      "logo": null,
+      "text": {
+        "en": "Fast and economical. Recommended.",
+        "id": "Cepat dan hemat. Direkomendasikan."
+      },
+      "usdPerMillion": {
+        "input": 0.1,
+        "cached": 0.01,
+        "output": 0.5
+      },
+      "sources": [
+        "https://developers.openai.com/api/docs/pricing"
+      ],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "label": "Claude Haiku 5.5",
+      "provider": "Anthropic",
+      "logo": "Claude",
+      "text": {
+        "en": "Fast and economical, from Anthropic.",
+        "id": "Cepat dan hemat, dari Anthropic."
+      },
+      "usdPerMillion": {
+        "input": 0.1,
+        "cached": 0.01,
+        "output": 0.5
+      },
+      "sources": [
+        "https://platform.claude.com/docs/en/about-claude/pricing"
+      ],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "gpt-6-1-terra",
+      "label": "GPT-6.1 Terra",
+      "provider": "OpenAI",
+      "logo": null,
+      "text": {
+        "en": "Better at harder questions.",
+        "id": "Lebih baik untuk pertanyaan yang lebih sulit."
+      },
+      "usdPerMillion": {
+        "input": 1,
+        "cached": 0.05,
+        "output": 5
+      },
+      "sources": [
+        "https://developers.openai.com/api/docs/pricing"
+      ],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "gemini-3-8-flash",
+      "label": "Gemini 3.8 Flash",
+      "provider": "Google",
+      "logo": "Google Gemini",
+      "text": {
+        "en": "Better at harder questions, from Google.",
+        "id": "Lebih baik untuk pertanyaan yang lebih sulit, dari Google."
+      },
+      "usdPerMillion": {
+        "input": 1.5,
+        "cached": 0.15,
+        "output": 7.5
+      },
+      "sources": [
+        "https://aistudio.google.com/docs/pricing"
+      ],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "gpt-6-2-sol",
+      "label": "GPT-6.2 Sol",
+      "provider": "OpenAI",
+      "logo": null,
+      "text": {
+        "en": "Strongest option here, highest cost.",
+        "id": "Opsi terkuat di sini, biaya tertinggi."
+      },
+      "usdPerMillion": {
+        "input": 2,
+        "cached": 0.1,
+        "output": 10
+      },
+      "sources": [
+        "https://developers.openai.com/api/docs/pricing"
+      ],
+      "checked": "2026-12-31"
+    }
+  ],
+  "plannerModel": "gpt-6-1-terra"
+}

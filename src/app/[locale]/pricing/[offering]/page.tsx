@@ -10,6 +10,7 @@ import { CurrencySwitch } from "@/components/pricing/CurrencySwitch";
 import { CURRENCY_SCOPE_ID, each, Money } from "@/components/pricing/Money";
 import { ScheduleBars } from "@/components/pricing/ScheduleBars";
 import { ScrollTable } from "@/components/pricing/ScrollTable";
+import { SetupPicker, type Totals } from "@/components/pricing/SetupPicker";
 import { getPod } from "@/content/load";
 import { LOCALES } from "@/content/locales";
 import {
@@ -26,19 +27,23 @@ import {
   getOfferings,
   getPricing,
   getPricingData,
+  getPricingTech,
   maintenanceHours,
   monthly,
   runningFrom,
   scheduleView,
   setupCost,
+  setupModel,
   SHOWN_SCENARIOS,
   tr,
   type Currency,
 } from "@/content/pricing";
 import type { Locale, LocalizedText } from "@/content/schema";
+import { getTechLogo } from "@/content/tech";
 import { assertLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { pageJsonLd } from "@/lib/jsonld";
+import { computeSetup, defaultChoice } from "@/lib/pricing-setup";
 import { seoMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
@@ -68,6 +73,8 @@ function Points({ id, title, items, locale }: { id: string; title: string; items
     </section>
   );
 }
+
+const USAGE_KEYS = { queries: "usageQueries", "workflow runs": "usageRuns", documents: "usageDocuments", "call minutes": "usageMinutes" } as const;
 
 /** One closed fold of the full breakdown. Folds never contain another fold. */
 function Fold({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -104,6 +111,20 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
     ...(["termTax", "termFeedback", "termRates"] as const).map((k) => t(k)),
     t("termWarranty", { days: page.warrantyDays }),
   ];
+  const tech = getPricingTech();
+  const model = setupModel(page, data, o);
+  const start = computeSetup(model, defaultChoice(model));
+  const total = (key: keyof Totals) => each((c) => formatCompact(start[c][key], c, locale));
+  const initial: Totals = { build: total("build"), monthly: total("monthly"), firstYear: total("firstYear") };
+  const option = (x: { id: string; label: string; text: LocalizedText; logo: string | null }) => ({ id: x.id, label: x.label, text: x.text[locale], logo: x.logo ? (getTechLogo(x.logo)?.src ?? null) : null });
+  const { unit, volumes } = d.usage;
+  const volume = (count: number) => t(USAGE_KEYS[unit], { count });
+  const sizes = {
+    small: { label: t("sizeSmall"), text: volume(volumes.lean) },
+    medium: { label: t("sizeMedium"), text: volume(volumes.standard) },
+    large: { label: t("sizeLarge"), text: `${volume(volumes.production)}. ${t("sizeLargeNote")}` },
+  };
+  const checked = new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(tech.hosts[1].checked));
   const scenarioHead = (
     <thead>
       <tr>
@@ -174,24 +195,39 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
         </div>
       </div>
 
-      {o.addOns.length > 0 && (
-        <SectionSplit id="extras" title={t("extrasTitle")} intro={t("extrasIntro")} className="pv-sec-s">
-          <ul className="border-b border-line" data-testid="extras">
-            {o.addOns.map((a) => (
-              <li key={a.id} className="flex items-baseline justify-between gap-6 border-t border-line py-4">
-                <div className="min-w-0">
-                  <h3 className="pv-row-title">{a.title[locale]}</h3>
-                  <p className="pv-small mt-1">{a.text[locale]}</p>
-                </div>
-                <p className="pv-num shrink-0 text-right text-ink">
-                  + {money((c) => addOnPrice(page, o, a, c), formatCompact)}
-                  {a.monthlyIdr > 0 && <span className="block text-sm text-ink-2">+ {money((c) => atCost(page, a.monthlyIdr, c), formatCompact, t("perMonthShort"))}</span>}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </SectionSplit>
-      )}
+      <SectionSplit id="setup" title={t("setupTitle")} intro={t("setupIntro")} className="pv-sec-s">
+        <SetupPicker
+          model={model}
+          locale={locale}
+          hosts={tech.hosts.map(option)}
+          sizes={sizes}
+          vectors={model.vectors.length > 0 ? tech.vectors.map(option) : []}
+          models={tech.models.map(option)}
+          extras={o.addOns.map((a) => ({
+            id: a.id,
+            label: a.title[locale],
+            text: a.text[locale],
+            price: each((c) => formatCompact(addOnPrice(page, o, a, c), c, locale)),
+            monthly: a.monthlyIdr > 0 ? each((c) => formatCompact(atCost(page, a.monthlyIdr, c), c, locale)) : null,
+          }))}
+          labels={{
+            host: t("setupHost"),
+            size: t("setupSize"),
+            customize: t("setupCustomize"),
+            customizeHint: t(model.vectors.length > 0 ? "setupCustomizeHint" : "setupCustomizeHintNoSearch"),
+            vector: t("setupVector"),
+            model: t("setupModel"),
+            extras: t("extrasTitle"),
+            build: t("build"),
+            monthly: t("setupMonthly"),
+            firstYear: t("firstYear"),
+            firstYearNote: t("firstYearNote", { days: page.warrantyDays, date: checked }),
+            result: t("setupResult"),
+            perMonth: t("perMonthShort"),
+          }}
+          initial={initial}
+        />
+      </SectionSplit>
 
       <SectionSplit id="timeline" title={t("timelineTitle")} className="pv-sec-s">
         <ScheduleBars view={scheduleView(o)} labels={{ phase: t("phaseCol"), week: (n) => t("weekShort", { n }), range: (a, b) => (a === b ? t("weekOf", { n: a }) : `${t("weekOf", { n: a })} - ${b}`) }} tr={(s) => tr(s, locale)} />

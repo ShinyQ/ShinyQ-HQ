@@ -834,6 +834,18 @@
           "production": 518568.33
         }
       ],
+      "usage": {
+        "unit": "queries",
+        "volumes": {
+          "lean": 1000,
+          "standard": 3000,
+          "production": 8000
+        },
+        "inputTokens": 4500,
+        "outputTokens": 1650,
+        "background": false,
+        "planner": null
+      },
       "maintenance": {
         "lean": "Basic",
         "standard": "Basic",
@@ -2041,6 +2053,18 @@
           "production": 1487758.33
         }
       ],
+      "usage": {
+        "unit": "queries",
+        "volumes": {
+          "lean": 5000,
+          "standard": 20000,
+          "production": 60000
+        },
+        "inputTokens": 7800,
+        "outputTokens": 2200,
+        "background": false,
+        "planner": null
+      },
       "maintenance": {
         "lean": "Basic",
         "standard": "Basic",
@@ -2941,6 +2965,21 @@
           "production": 781458.33
         }
       ],
+      "usage": {
+        "unit": "workflow runs",
+        "volumes": {
+          "lean": 300,
+          "standard": 1500,
+          "production": 5000
+        },
+        "inputTokens": 28000,
+        "outputTokens": 12000,
+        "background": false,
+        "planner": {
+          "inputTokens": 8000,
+          "outputTokens": 4200
+        }
+      },
       "maintenance": {
         "lean": "Basic",
         "standard": "Basic",
@@ -3862,6 +3901,18 @@
           "production": 841958.33
         }
       ],
+      "usage": {
+        "unit": "documents",
+        "volumes": {
+          "lean": 700,
+          "standard": 3300,
+          "production": 13000
+        },
+        "inputTokens": 8500,
+        "outputTokens": 1960,
+        "background": true,
+        "planner": null
+      },
       "maintenance": {
         "lean": "Basic",
         "standard": "Basic",
@@ -4838,6 +4889,18 @@
           "production": 3127458.33
         }
       ],
+      "usage": {
+        "unit": "call minutes",
+        "volumes": {
+          "lean": 1000,
+          "standard": 5000,
+          "production": 15000
+        },
+        "inputTokens": 10000,
+        "outputTokens": 800,
+        "background": false,
+        "planner": null
+      },
       "maintenance": {
         "lean": "Standard",
         "standard": "Standard",

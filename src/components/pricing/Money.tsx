@@ -1,4 +1,4 @@
-import { CURRENCIES, type Currency } from "@/content/pricing";
+import { CURRENCIES, type Currency } from "@/lib/pricing-format";
 
 /** The id of the element whose `data-currency` picks the shown amounts (see `CurrencySwitch`). */
 export const CURRENCY_SCOPE_ID = "pricing";

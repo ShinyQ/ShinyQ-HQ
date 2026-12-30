@@ -57,6 +57,16 @@ export const OfferingDataSchema = z.strictObject({
     z.strictObject({ type: Text, category: Text, component: Text, note: Text, provider: Text, configuration: Text, purpose: Text, lean: z.number().nullable(), standard: z.number().nullable(), production: z.number().nullable() }),
   ),
   setup: z.array(z.strictObject({ item: Text, basis: Text, ...Scenarios.shape })),
+  /** Monthly volumes and LLM tokens per unit (question, run, document, call minute): no prices. */
+  usage: z.strictObject({
+    unit: z.enum(["queries", "workflow runs", "documents", "call minutes"]),
+    volumes: z.strictObject({ lean: z.number().positive(), standard: z.number().positive(), production: z.number().positive() }),
+    inputTokens: z.number().positive(),
+    outputTokens: z.number().positive(),
+    /** The calls run through a background (batch) API at a lower price. */
+    background: z.boolean(),
+    planner: z.strictObject({ inputTokens: z.number().positive(), outputTokens: z.number().positive() }).nullable(),
+  }),
   maintenance: z.strictObject({ lean: Text, standard: Text, production: Text }),
   payments: z.array(z.strictObject({ name: Text, trigger: Text, week: Text, share: z.number().positive() })).min(1),
   assumptions: z.array(Text),

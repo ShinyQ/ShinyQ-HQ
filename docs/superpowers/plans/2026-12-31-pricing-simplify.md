@@ -22,7 +22,8 @@ Owner decisions: `docs/decisions/2026-12-31-content-pricing-production-only.md`.
 ## Part 2: setup picker and logos
 
 - Two visible choices with logos: where it runs (VPS, Azure, AWS, Google Cloud) and how busy it is. Search database, AI
-  model, high availability and extras sit in one closed "Customize" fold.
+  model and extras sit in one closed "Customize" fold. The Large size includes the standby database, so there is no
+  separate high-availability switch.
 - `content/pricing-tech.json` stores option prices as numbers with a source URL and a checked date; an option without a
   verified official price does not ship. A pure module computes totals for the server and the browser.
 - Missing stack logos are added only where the licence allows reuse.
