@@ -10,7 +10,7 @@ import { Portrait } from "@/components/page/Portrait";
 import { ProductionSection } from "@/components/page/Production";
 import { VisitsSection } from "@/components/stats/VisitsSection";
 import { getProfile, getRoof, getSkills } from "@/content/load";
-import { defaultCurrency, formatExact, getPricing } from "@/content/pricing";
+import { defaultCurrency, formatCompact, getPricing, lowestBuild } from "@/content/pricing";
 import { experienceDataVersion } from "@/experience/gate-data";
 import { ExperienceGate } from "@/experience/ExperienceGate";
 import { assertLocale } from "@/i18n/locale";
@@ -67,7 +67,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
           </p>
           <div className="hq-glow relative mt-6 max-w-md rounded-[var(--radius-card)] border border-line bg-surface p-5" data-testid="pricing-teaser">
             <p className="pv-meta">{tn("pricing")}</p>
-            <p className="pv-body mt-1 text-ink">{tp("teaserText", { rate: formatExact(pricing.rates[currency], currency, locale), count: pricing.offerings.length })}</p>
+            <p className="pv-body mt-1 text-ink">{tp("teaserText", { price: formatCompact(lowestBuild(currency), currency, locale), count: pricing.offerings.length })}</p>
             <Link href="/pricing" className="pv-go pv-stretch mt-1">
               {tp("seePricing")}
             </Link>

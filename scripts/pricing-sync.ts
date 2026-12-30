@@ -22,8 +22,8 @@ export const ID_FILE = path.join("content", "pricing-id.json");
 
 /** Workbook sheet name -> public slug (the route segment). */
 export const SHEETS: Record<string, string> = {
-  "AI RAG Chatbot PoC": "rag-chatbot-poc",
-  "Enterprise RAG MVP": "enterprise-rag-mvp",
+  "AI RAG Chatbot PoC": "document-qa-chatbot",
+  "Enterprise RAG MVP": "enterprise-knowledge-assistant",
   "Multi-Agent AI Workflow": "multi-agent-workflow",
   "AI Document Processing": "document-processing",
   "AI Voice Agent": "voice-agent",
@@ -45,6 +45,12 @@ const PUBLIC_REWRITES: [RegExp, string][] = [
   [/the Rate Card (maximum freelance hours)/g, "the $1"],
   [/at the Rate Card hourly rate/g, "at the hourly rate"],
   [/\bRate Card months x/g, "Planned months x"],
+  // Only production projects are offered (owner decision 2026-12-31): the shown text never says PoC or MVP.
+  [/^PoCs and low-change systems$/, "Systems that rarely change"],
+  [/^MVPs in active use$/, "Systems in daily use"],
+  [/^Signed-off PoC requirement brief$/, "Signed-off requirement brief"],
+  [/^PoC environment live$/, "Production environment live"],
+  [/^Responsive PoC UI$/, "Responsive chat interface"],
 ];
 
 /** Removes unit prices such as "(Rp1.500/GB)" and workbook-internal references from a workbook sentence. */

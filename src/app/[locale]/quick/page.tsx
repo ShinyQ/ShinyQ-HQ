@@ -10,7 +10,7 @@ import { AwardList, SkillsWall } from "@/components/ProfileBlocks";
 import { SideProjectGrid } from "@/components/WorkshopAnnex";
 import { leadStats, scaleStats } from "@/content/selectors";
 import { getAwards, getPods, getPosts, getProfile, getRoof, getSideProjects, getSkills, getStats, getTimeline } from "@/content/load";
-import { defaultCurrency, formatExact, getPricing } from "@/content/pricing";
+import { defaultCurrency, formatCompact, lowestBuild } from "@/content/pricing";
 import { assertLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { formatYearMonth } from "@/lib/format";
@@ -152,7 +152,7 @@ export default async function QuickViewPage({ params }: PageProps<"/[locale]/qui
         </ul>
         <p className="mt-4">
           <Link href="/pricing" className="pv-go pv-uline" data-testid="quick-pricing">
-            {tp("quickRates", { rate: formatExact(getPricing().rates[defaultCurrency(locale)], defaultCurrency(locale), locale) })}
+            {tp("quickFrom", { price: formatCompact(lowestBuild(defaultCurrency(locale)), defaultCurrency(locale), locale) })}
           </Link>
         </p>
       </SectionSplit>

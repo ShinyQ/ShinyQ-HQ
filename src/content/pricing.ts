@@ -1,33 +1,62 @@
 import raw from "../../content/pricing.json";
 import generated from "../../content/generated/pricing-offerings.json";
 import translations from "../../content/pricing-id.json";
-import { OfferingDataSchema, PricingOfferingsSchema, type OfferingData, type PricingOfferings } from "./pricing-data";
+import { PricingOfferingsSchema, type OfferingData, type PricingOfferings } from "./pricing-data";
 import { IsoDateSchema, LocalizedTextSchema, SlugSchema, type Locale } from "./schema";
 import { z } from "zod";
 
 /**
- * The pricing pages (/[locale]/pricing and /[locale]/pricing/[offering]; owner decision 2026-12-15).
- * - `content/pricing.json`: page copy, public rates and each offering's title, summary and audience.
- * - `content/generated/pricing-offerings.json` (`bun run pricing:sync`): hours, schedule, scenarios and at-cost figures
- *   from the owner's financial model, English text; `content/pricing-id.json` translates that text.
- * Every price is computed here at build time from hours and the public rate of the currency; at-cost items (IDR in the
- * model) are converted to USD at `fxIdrPerUsd`. No money amount is ever a content string. Server-side only.
+ * The pricing pages (/[locale]/pricing and /[locale]/pricing/[offering]; owner decisions 2026-12-15 and 2026-12-31).
+ * - `content/pricing.json`: page copy, public rates, and each offering's plain-language copy and public scope.
+ * - `content/generated/pricing-offerings.json` (`bun run pricing:sync`): hours, schedule and at-cost figures from the
+ *   owner's financial model, English text; `content/pricing-id.json` translates the text the pages show.
+ * `getOfferings` applies the public scope (`resolveScope`), so every price uses the same features. Every price is computed
+ * here at build time from hours and the public rate of the currency; the pages show one fixed price, never hours. At-cost
+ * items (IDR in the model) are converted to USD at `fxIdrPerUsd`. No money amount is a content string. Server-side only.
  */
+/** Weekly capacity of the one engineer: no offering may promise more (`tests/content/pricing.test.ts`). */
+export const WEEKLY_HOURS = 30;
 export const CURRENCIES = ["usd", "idr"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 export const SCENARIOS = ["lean", "standard", "production"] as const;
 export type Scenario = (typeof SCENARIOS)[number];
-/** The month horizons of the totals table. */
-export const HORIZONS = [3, 6, 12] as const;
+/** The scenarios the pages show: the expected load, and a larger, highly available setup. */
+export const SHOWN_SCENARIOS = ["standard", "production"] as const satisfies readonly Scenario[];
 
 const item = z.strictObject({ title: LocalizedTextSchema, text: LocalizedTextSchema });
 const positive = z.number().positive();
+const FeatureId = z.string().regex(/^[A-Z]+-\d+$/);
+
+/** What the public offer changes in the model: every id must exist there (`resolveScope` throws otherwise). */
+const ScopeSchema = z.strictObject({
+  /** Features priced apart from the build, each with its public name; `infra` names the monthly lines only it needs. */
+  addOns: z.array(item.extend({ id: FeatureId, infra: z.array(z.string()).default([]) })).max(4).default([]),
+  /** Features the offer does not contain at all. */
+  drop: z.array(FeatureId).default([]),
+  /** Features taken from another offering, filed under one of this offering's epics. */
+  borrow: z.array(z.strictObject({ from: SlugSchema, id: FeatureId, epic: z.string() })).default([]),
+  /** Fixed hours that replace the model's. */
+  hours: z.record(FeatureId, positive).default({}),
+  /** Delivery weeks when they differ from the model's schedule; the phases stretch or shrink with them. */
+  weeks: z.number().int().positive().optional(),
+  paymentWeeks: z.array(z.string().regex(/^W\d+$/)).optional(),
+});
 
 const OfferingCopySchema = z.strictObject({
   id: SlugSchema,
   title: LocalizedTextSchema,
   summary: LocalizedTextSchema,
   bestFor: LocalizedTextSchema,
+  /** Plain-language answers for a business reader. */
+  includes: z.array(LocalizedTextSchema).min(3).max(7),
+  notIncluded: z.array(LocalizedTextSchema).min(1).max(5),
+  clientProvides: z.array(LocalizedTextSchema).min(1).max(5),
+  /** Replace the model's text where the public scope differs from it. */
+  architecture: LocalizedTextSchema.optional(),
+  acceptance: LocalizedTextSchema.optional(),
+  /** Tool names of the core scope, shown as chips with their logos (`getTechLogo`). */
+  stack: z.array(z.string()).min(3).max(16),
+  scope: ScopeSchema,
   /** Labs pod slugs that show this kind of work was done before ("Built before"; the pod links back, "Similar scope"). */
   proof: z.array(SlugSchema).max(4).default([]),
 });
@@ -36,21 +65,19 @@ export const PricingPageSchema = z
   .strictObject({
     $comment: z.string().optional(),
     title: LocalizedTextSchema,
-    /** The short line under the title ("Starting points, not quotes"). */
+    /** The short line under the title. */
     kicker: LocalizedTextSchema,
     /** ISO date the page first went public (JSON-LD `datePublished`). */
     published: IsoDateSchema,
     lead: LocalizedTextSchema,
-    /** Starting hourly rate per currency (not an FX conversion of each other). */
+    /** Hourly rate per currency, set per market (not an FX conversion of each other). */
     rates: z.strictObject({ usd: positive, idr: positive }),
-    contingency: z.number().min(0).max(0.5),
     /** Milestone shares of the development fee, in order. */
     payments: z.array(z.number().positive()).min(1).max(5),
     warrantyDays: z.number().int().nonnegative(),
     /** Planning rate for at-cost items (IDR in the model) shown in USD. */
     fxIdrPerUsd: positive,
-    method: z.array(item).min(2).max(6),
-    running: LocalizedTextSchema,
+    steps: z.array(item).min(2).max(4),
     offerings: z.array(OfferingCopySchema).min(1).max(8),
     excludes: z.array(LocalizedTextSchema).min(1).max(8),
   })
@@ -58,8 +85,9 @@ export const PricingPageSchema = z
   .refine((p) => new Set(p.offerings.map((o) => o.id)).size === p.offerings.length, { message: "offering ids must be unique", path: ["offerings"] });
 export type PricingPage = z.infer<typeof PricingPageSchema>;
 export type OfferingCopy = z.infer<typeof OfferingCopySchema>;
-/** One offering: its page copy joined with the model's data. */
-export type Offering = OfferingCopy & { data: OfferingData };
+export type AddOn = OfferingCopy["scope"]["addOns"][number] & { hours: number; /** At-cost IDR a month at the expected load. */ monthlyIdr: number };
+/** One offering: its page copy joined with the model's data in its public scope, plus the optional extras. */
+export type Offering = OfferingCopy & { data: OfferingData; addOns: AddOn[] };
 
 const ID_TEXT = translations as Record<string, string>;
 
@@ -85,10 +113,6 @@ export function atCost(page: PricingPage, idr: number, currency: Currency): numb
 export const totalHours = (o: Offering) => o.data.features.reduce((n, f) => n + f.hours, 0);
 const fee = (page: PricingPage, hours: number, currency: Currency) => hours * page.rates[currency];
 
-export function featurePrice(page: PricingPage, hours: number, currency: Currency): number {
-  return fee(page, hours, currency);
-}
-
 /** Development subtotal, contingency and build price. */
 export function buildBreakdown(page: PricingPage, o: Offering, currency: Currency) {
   const subtotal = fee(page, totalHours(o), currency);
@@ -99,6 +123,11 @@ export function buildBreakdown(page: PricingPage, o: Offering, currency: Currenc
 /** Build price from: hours x the currency's rate, plus contingency. */
 export function buildFrom(page: PricingPage, o: Offering, currency: Currency): number {
   return buildBreakdown(page, o, currency).total;
+}
+
+/** What an optional extra adds to the build price, contingency included. */
+export function addOnPrice(page: PricingPage, o: Offering, addOn: AddOn, currency: Currency): number {
+  return fee(page, addOn.hours, currency) * (1 + o.data.contingency);
 }
 
 /** Hours and package of the maintenance a scenario uses. */
@@ -125,9 +154,9 @@ export function monthly(page: PricingPage, data: PricingOfferings, o: Offering, 
   return { infra: infraC, ai: aiC, maintenance, total: infraC + aiC + maintenance };
 }
 
-/** Monthly running cost from: the Lean scenario. */
+/** Monthly running cost at the expected load: the Standard scenario. */
 export function runningFrom(page: PricingPage, o: Offering, currency: Currency, data: PricingOfferings = getPricingData()): number {
-  return monthly(page, data, o, "lean", currency).total;
+  return monthly(page, data, o, "standard", currency).total;
 }
 
 /** One-time setup (build-period hosting, AI usage while building, corpus processing, test environment), at cost. */
@@ -139,105 +168,20 @@ export function setupCost(page: PricingPage, o: Offering, scenario: Scenario, cu
   );
 }
 
-/** Maintenance-free months after go-live (the warranty). */
-export const warrantyMonths = (page: PricingPage) => Math.round(page.warrantyDays / 30);
-
-/** Total for N months: one-time (build + setup) + N x (infra + AI) + (N - warranty months) x maintenance. */
-export function totalFor(page: PricingPage, data: PricingOfferings, o: Offering, scenario: Scenario, months: number, currency: Currency): number {
-  const m = monthly(page, data, o, scenario, currency);
-  const oneTime = buildFrom(page, o, currency) + setupCost(page, o, scenario, currency);
-  return oneTime + months * (m.infra + m.ai) + Math.max(0, months - warrantyMonths(page)) * m.maintenance;
+/** Features per epic, in the model's order; epics the public scope emptied are left out. */
+export function featureGroups(o: Offering) {
+  return o.data.epics.map((e) => ({ ...e, features: o.data.features.filter((f) => f.epic === e.name) })).filter((g) => g.features.length > 0);
 }
 
-/** Hours, cost and feature count per group (epic or phase), in the model's order. */
-export function groupTotals(o: Offering, key: "epic" | "phase") {
-  const groups = key === "epic" ? o.data.epics : o.data.phases;
-  return groups.map((g) => {
-    const features = o.data.features.filter((f) => f[key] === g.name);
-    return { ...g, features, hours: features.reduce((n, f) => n + f.hours, 0) };
-  });
-}
-
-/** MoSCoW split: hours per priority and the cumulative build price when the scope stops there. */
-export function priorities(page: PricingPage, o: Offering, currency: Currency) {
-  let cumulative = 0;
-  return (["Must", "Should", "Could"] as const).map((priority) => {
-    const hours = o.data.features.filter((f) => f.priority === priority).reduce((n, f) => n + f.hours, 0);
-    cumulative += hours;
-    return { priority, hours, cumulativePrice: hours ? fee(page, cumulative, currency) * (1 + o.data.contingency) : null };
-  });
-}
-
-/** Manual baseline, after reuse, after AI assistance. */
-export function savings(o: Offering) {
-  const { manualHours, reuseSavedHours } = o.data.savings;
-  const withReuse = manualHours - reuseSavedHours;
-  const final = totalHours(o);
-  return { manualHours, withReuse, final, saved: manualHours - final, savedShare: manualHours ? (manualHours - final) / manualHours : 0 };
-}
-
-/** Phase spans on the calendar (days) from the task schedule, plus milestones with their week. */
+/** Phase spans on the calendar (days) from the task schedule. */
 export function scheduleView(o: Offering) {
   const phaseOf = new Map(o.data.features.map((f) => [f.id, f.phase]));
-  const nameOf = new Map(o.data.features.map((f) => [f.id, f.name]));
-  const days = o.data.calendarDays;
-  const weeks = Math.max(o.data.weeks, Math.ceil(days / 7));
+  const weeks = o.data.weeks;
   const phases = o.data.phases.map((p) => {
     const tasks = o.data.schedule.filter((t) => phaseOf.get(t.id) === p.name);
-    const start = Math.min(...tasks.map((t) => t.start));
-    const finish = Math.max(...tasks.map((t) => t.finish));
-    return { ...p, start, finish, hours: o.data.features.filter((f) => f.phase === p.name).reduce((n, f) => n + f.hours, 0) };
+    return { ...p, start: Math.min(...tasks.map((t) => t.start)), finish: Math.max(...tasks.map((t) => t.finish)) };
   });
-  const tasks = o.data.schedule.map((t) => ({ ...t, name: nameOf.get(t.id) ?? t.id, phase: phaseOf.get(t.id) ?? "" }));
-  const milestones = o.data.milestones.map((m) => ({ ...m, week: Math.max(1, Math.ceil(m.finish / 7)) }));
-  return { days: weeks * 7, weeks, phases, tasks, milestones };
-}
-
-// ---------- estimator ----------
-
-export type EstimatorScope = "Must" | "Should" | "Could";
-/** One estimator result in one currency: formatted amounts and the bar shares (build, running, maintenance; sum 1). */
-export type EstimatorCell = { total: string; build: string; running: string; maintenance: string; shares: [number, number, number] };
-export type EstimatorMatrix = {
-  scopes: EstimatorScope[];
-  /** Keyed `${scope}|${scenario}|${months}`. */
-  cells: Record<string, Record<Currency, EstimatorCell>>;
-};
-
-/** Rounds to three significant digits, so an estimate never looks like a quote. */
-export function roundEstimate(amount: number): number {
-  if (amount <= 0) return 0;
-  const step = 10 ** (Math.floor(Math.log10(amount)) - 2);
-  return Math.round(amount / step) * step;
-}
-
-/** Every estimator combination (scope x scenario x horizon x currency), computed and formatted at build time. */
-export function estimatorMatrix(page: PricingPage, data: PricingOfferings, o: Offering, locale: Locale): EstimatorMatrix {
-  const scopes: EstimatorScope[] = [];
-  const cells: EstimatorMatrix["cells"] = {};
-  let hours = 0;
-  for (const priority of ["Must", "Should", "Could"] as const) {
-    const h = o.data.features.filter((f) => f.priority === priority).reduce((n, f) => n + f.hours, 0);
-    if (!h) continue;
-    hours += h;
-    scopes.push(priority);
-    for (const scenario of SCENARIOS) {
-      for (const months of HORIZONS) {
-        const entry = {} as Record<Currency, EstimatorCell>;
-        for (const currency of CURRENCIES) {
-          const m = monthly(page, data, o, scenario, currency);
-          const build = fee(page, hours, currency) * (1 + o.data.contingency);
-          const running = setupCost(page, o, scenario, currency) + months * (m.infra + m.ai);
-          const maintenance = Math.max(0, months - warrantyMonths(page)) * m.maintenance;
-          const total = build + running + maintenance;
-          const f = (n: number) => formatExact(roundEstimate(n), currency, locale);
-          entry[currency] = { total: f(total), build: f(build), running: f(running), maintenance: f(maintenance), shares: [build / total, running / total, maintenance / total] };
-        }
-        cells[`${priority}|${scenario}|${months}`] = entry;
-      }
-    }
-  }
-  return { scopes, cells };
+  return { days: weeks * 7, weeks, phases };
 }
 
 // ---------- formatting ----------
@@ -272,11 +216,6 @@ export function formatExact(amount: number, currency: Currency, locale: Locale):
   return new Intl.NumberFormat(numberLocale(currency, locale), { style: "currency", currency: currency.toUpperCase(), maximumFractionDigits: 0 }).format(amount);
 }
 
-/** Hours with at most one decimal in the page's number style. */
-export function formatHours(hours: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale === "id" ? "id-ID" : "en-US", { maximumFractionDigits: 1 }).format(hours);
-}
-
 export function formatPercent(share: number, locale: Locale): string {
   return new Intl.NumberFormat(locale === "id" ? "id-ID" : "en-US", { style: "percent", maximumFractionDigits: 0 }).format(share);
 }
@@ -308,14 +247,61 @@ export function getPricingData(): PricingOfferings {
   return cachedData;
 }
 
-/** Offerings in page order, each joined with its model data; throws when the copy and the data disagree. */
-export function getOfferings(): Offering[] {
-  const data = getPricingData();
-  return getPricing().offerings.map((copy) => {
-    const d = data.offerings.find((o) => o.slug === copy.id);
-    if (!d) throw new Error(`content/pricing.json offering "${copy.id}" has no model data (run bun run pricing:sync)`);
-    return { ...copy, data: OfferingDataSchema.parse(d) };
+/** The model's data in the public scope: extras split off, features dropped or borrowed, fixed hours, weeks. */
+export function resolveScope(copy: OfferingCopy, model: PricingOfferings): { data: OfferingData; addOns: AddOn[] } {
+  const find = (slug: string) => {
+    const d = model.offerings.find((o) => o.slug === slug);
+    if (!d) throw new Error(`content/pricing.json offering "${slug}" has no model data (run bun run pricing:sync)`);
+    return d;
+  };
+  const base = find(copy.id);
+  const { scope } = copy;
+  const hoursOf = (f: OfferingData["features"][number]) => ({ ...f, hours: scope.hours[f.id] ?? f.hours });
+  const borrowed = scope.borrow.map((b) => {
+    const f = find(b.from).features.find((x) => x.id === b.id);
+    if (!f) throw new Error(`content/pricing.json: ${copy.id} borrows unknown feature ${b.id}`);
+    if (!base.epics.some((e) => e.name === b.epic)) throw new Error(`content/pricing.json: ${copy.id} has no epic "${b.epic}"`);
+    return { ...f, epic: b.epic };
   });
+  const all = [...base.features, ...borrowed].map(hoursOf);
+  const byId = new Map(all.map((f) => [f.id, f]));
+  for (const id of [...scope.drop, ...scope.addOns.map((a) => a.id), ...Object.keys(scope.hours)]) {
+    if (!byId.has(id)) throw new Error(`content/pricing.json: ${copy.id} names unknown feature ${id}`);
+  }
+  if (scope.paymentWeeks && scope.paymentWeeks.length !== base.payments.length) throw new Error(`content/pricing.json: ${copy.id} needs ${base.payments.length} paymentWeeks`);
+  const outside = new Set([...scope.drop, ...scope.addOns.map((a) => a.id)]);
+  const line = (component: string) => {
+    const l = base.infra.find((i) => i.component === component);
+    if (!l) throw new Error(`content/pricing.json: ${copy.id} names unknown monthly line "${component}"`);
+    return l;
+  };
+  const extraLines = new Set(scope.addOns.flatMap((a) => a.infra.map((c) => line(c).component)));
+  const weeks = scope.weeks ?? base.weeks;
+  const stretch = weeks / base.weeks;
+  return {
+    addOns: scope.addOns.map((a) => ({ ...a, hours: byId.get(a.id)!.hours, monthlyIdr: a.infra.reduce((n, c) => n + (line(c).standard ?? 0), 0) })),
+    data: {
+      ...base,
+      weeks,
+      features: all.filter((f) => !outside.has(f.id)),
+      infra: base.infra.filter((l) => !extraLines.has(l.component)),
+      schedule: base.schedule.map((t) => ({ ...t, start: t.start * stretch, duration: t.duration * stretch, finish: t.finish * stretch })),
+      payments: base.payments.map((p, i) => ({ ...p, week: scope.paymentWeeks?.[i] ?? p.week })),
+    },
+  };
+}
+
+let cachedOfferings: Offering[] | undefined;
+
+/** Offerings in page order, each joined with its model data in the public scope. */
+export function getOfferings(): Offering[] {
+  cachedOfferings ??= getPricing().offerings.map((copy) => ({ ...copy, ...resolveScope(copy, getPricingData()) }));
+  return cachedOfferings;
+}
+
+/** The lowest build price of the offerings ("Projects from ..."). */
+export function lowestBuild(currency: Currency): number {
+  return Math.min(...getOfferings().map((o) => buildFrom(getPricing(), o, currency)));
 }
 
 export function getOffering(slug: string): Offering | undefined {

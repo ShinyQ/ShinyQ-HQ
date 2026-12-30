@@ -5,13 +5,13 @@
       "name": "Basic",
       "hours": 4,
       "response": "Next business day",
-      "bestFor": "PoCs and low-change systems"
+      "bestFor": "Systems that rarely change"
     },
     {
       "name": "Standard",
       "hours": 8,
       "response": "4 business hours (P1), next day (P2)",
-      "bestFor": "MVPs in active use"
+      "bestFor": "Systems in daily use"
     },
     {
       "name": "Extended",
@@ -81,7 +81,7 @@
   ],
   "offerings": [
     {
-      "slug": "rag-chatbot-poc",
+      "slug": "document-qa-chatbot",
       "tier": "Proof of concept",
       "brief": {
         "problem": "Teams spend hours searching SOPs, policies and product manuals spread across PDFs and shared drives. Answers are inconsistent and leadership needs evidence that generative AI can answer reliably on its own documents before approving a larger investment.",
@@ -172,7 +172,7 @@
           "epic": "Discovery",
           "name": "Kickoff & requirement workshop",
           "implementation": "Stakeholder session, success metrics, sample-document review, question taxonomy",
-          "deliverable": "Signed-off PoC requirement brief",
+          "deliverable": "Signed-off requirement brief",
           "priority": "Must",
           "hours": 4,
           "phase": "Discovery & Design",
@@ -362,7 +362,7 @@
           "epic": "Interface",
           "name": "Chat web interface",
           "implementation": "Next.js + Tailwind chat page, upload screen, citation side panel, streaming render",
-          "deliverable": "Responsive PoC UI",
+          "deliverable": "Responsive chat interface",
           "priority": "Must",
           "hours": 3.38,
           "phase": "Integration & QA",
@@ -395,7 +395,7 @@
           "epic": "Deployment",
           "name": "Containerized deployment",
           "implementation": "Docker images, VPS provisioning, Nginx reverse proxy, TLS, secrets, backups",
-          "deliverable": "PoC environment live",
+          "deliverable": "Production environment live",
           "priority": "Must",
           "hours": 1.56,
           "phase": "Deployment & Handover",
@@ -873,7 +873,7 @@
       ]
     },
     {
-      "slug": "enterprise-rag-mvp",
+      "slug": "enterprise-knowledge-assistant",
       "tier": "Production MVP",
       "brief": {
         "problem": "Knowledge is spread across thousands of documents with department-level access restrictions. Generic chatbots either leak restricted content or hallucinate, and IT cannot audit what was answered, from which source, at what cost.",

@@ -7,3 +7,8 @@
 /id/cv.pdf /cv/kurniadi-ahmad-wijaya-cv.pdf 301
 /cv/kurniadi-ahmad-wijaya-cv-en.pdf /cv/kurniadi-ahmad-wijaya-cv.pdf 301
 /cv/kurniadi-ahmad-wijaya-cv-id.pdf /cv/kurniadi-ahmad-wijaya-cv.pdf 301
+# Pricing offerings renamed when only production projects were left (docs/decisions/2026-12-31-content-pricing-production-only.md).
+/en/pricing/rag-chatbot-poc /en/pricing/document-qa-chatbot 301
+/id/pricing/rag-chatbot-poc /id/pricing/document-qa-chatbot 301
+/en/pricing/enterprise-rag-mvp /en/pricing/enterprise-knowledge-assistant 301
+/id/pricing/enterprise-rag-mvp /id/pricing/enterprise-knowledge-assistant 301
