@@ -179,6 +179,9 @@ test("the pricing page: projects lead with a price, the switch flips every amoun
   await expect(page.getByRole("navigation", { name: en.nav.label }).getByRole("link", { name: en.nav.pricing })).toHaveAttribute("aria-current", "page");
   await expect(section).toHaveAttribute("data-currency", "usd");
   await expect(idr(section).first()).toBeHidden();
+  const rate = page.getByTestId("hourly-rate");
+  await expect(usd(rate)).toHaveText("$30 / hour");
+  await expect(usd(rate)).toBeInViewport();
   const cards = page.getByTestId("offering-cards").locator("li[id]");
   await expect(cards).toHaveCount(5);
   await expect(usd(cards.first()).first()).toHaveText("$1.8K");
@@ -201,6 +204,7 @@ test("the pricing page: projects lead with a price, the switch flips every amoun
   await expect(plain.locator("#pricing")).toHaveAttribute("data-currency", "idr");
   await expect(idr(plain.getByTestId("offering-cards")).first()).toHaveText(/^Rp\s15\sjt$/);
   await expect(usd(plain.locator("#pricing")).first()).toBeHidden();
+  await expect(idr(plain.getByTestId("hourly-rate"))).toHaveText(/^Rp\s250\.000 \/ jam$/);
   await noScript.close();
 });
 
