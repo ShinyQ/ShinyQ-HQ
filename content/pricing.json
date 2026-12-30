@@ -198,7 +198,8 @@
         ],
         "hours": {
           "ER-30": 4
-        }
+        },
+        "largeServers": 2
       },
       "proof": [
         "ai-solutions-assistant",
@@ -341,7 +342,8 @@
         "hours": {
           "ER-01": 6,
           "ER-30": 4
-        }
+        },
+        "largeServers": 3
       },
       "proof": [
         "bank-genai-governance",
@@ -454,7 +456,8 @@
         "hours": {
           "MA-01": 6,
           "MA-19": 4
-        }
+        },
+        "largeServers": 2
       },
       "proof": [
         "ticketing-assistant-replatform",
@@ -564,7 +567,8 @@
         "hours": {
           "DP-01": 6,
           "DP-20": 4
-        }
+        },
+        "largeServers": 2
       },
       "proof": [
         "bank-statement-analyzer",
@@ -683,7 +687,8 @@
         "hours": {
           "VA-01": 6,
           "VA-21": 4
-        }
+        },
+        "largeServers": 2
       },
       "proof": [
         "voice-ai-contact-center"

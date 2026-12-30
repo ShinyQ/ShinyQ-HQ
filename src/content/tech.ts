@@ -42,6 +42,14 @@ const ENTRIES: readonly [string, Entry][] = [
   svg("nginx", "nginx"),
   svg("prometheus", "Prometheus"),
   svg("grafana", "Grafana"),
+  svg("qdrant", "Qdrant"),
+  svg("milvus", "Milvus", ["zilliz cloud"]),
+  // Named by its short form: "Google Cloud" is a certification issuer and keeps the Google mark.
+  svg("google-cloud", "GCP"),
+  svg("google-gemini", "Google Gemini", ["gemini"]),
+  svg("mistral-ai", "Mistral AI", ["mistral"]),
+  svg("elevenlabs", "ElevenLabs"),
+  svg("deepgram", "Deepgram"),
   svg("jest", "Jest"),
   svg("python", "Python"),
   webp("fastapi", "FastAPI"),
@@ -181,6 +189,11 @@ export const TEXT_ONLY_TECH: ReadonlySet<string> = new Set([
   // OpenAI marks were removed from Simple Icons and have no reusable licence, so OpenAI and Codex stay text chips.
   "openai",
   "codex",
+  // Pricing stack names absent from the pinned Simple Icons release.
+  "jina ai",
+  "litellm",
+  "langfuse",
+  "twilio",
   // Semgrep has no Simple Icons mark (only LGPL and unlicensed brand files), so it stays a text chip.
   "semgrep",
   "grype",

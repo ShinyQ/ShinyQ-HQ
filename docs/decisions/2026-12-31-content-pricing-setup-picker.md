@@ -1,0 +1,5 @@
+# Content: Pricing
+
+- Date: 2026-12-31
+
+A project page lets a visitor choose the setup and see the build price, the monthly cost and the first year change. It must stay simple for a business owner, so only two questions are visible (where it runs: VPS, Azure, AWS or Google Cloud; how busy it is: Small, Medium or Large) and the AI model, the search database and the optional extras sit in one closed fold. The Large size includes a standby database instead of a separate high-availability switch. The default is a small setup on a VPS, and it is now the monthly figure on the cards and at the top of the page ("from"). Only options with a verified official price are listed, each with its source and date in `content/pricing-tech.json`; Qdrant Cloud is left out because its paid price could not be verified (self-hosted Qdrant stays). Replaces the rule that the browser does no price arithmetic: precomputing every combination would be too large, so one shared pure module adds the chosen parts on the server and in the browser. Stack items show their logos where the licence allows it; OpenAI, Twilio, Jina AI, LiteLLM, Langfuse, Pinecone and Weaviate stay text.

@@ -12,6 +12,7 @@ import {
   getOfferings,
   getPricing,
   getPricingData,
+  getPricingTech,
   lowestBuild,
   monthly,
   offeringsForPod,
@@ -20,6 +21,7 @@ import {
   runningFrom,
   scheduleView,
   setupCost,
+  setupModel,
   totalHours,
   tr,
   WEEKLY_HOURS,
@@ -28,8 +30,10 @@ import {
 import { offeringTexts, PRIVATE_RATES } from "@/content/pricing-data";
 import { collectStrings, findForbiddenPatterns } from "@/content/safety";
 import { getContent } from "@/content/load";
+import { getTechLogo, isTextOnlyTech } from "@/content/tech";
 import { titleCase } from "@/content/title-case";
 import { hasFirstPerson } from "@/lib/first-person";
+import { computeSetup, defaultChoice, SIZES, vectorsFor, withHost } from "@/lib/pricing-setup";
 import { safetyProblems, scrub } from "../../scripts/pricing-sync";
 
 const root = process.cwd();
@@ -68,7 +72,7 @@ describe("pricing pages", () => {
   });
 
   it("stores money only as numbers: no string of the copy, the model data or the translations passes the money lint", () => {
-    const strings = [...collectStrings(JSON.parse(read("content", "pricing.json"))).map((s) => s.value), ...offeringTexts(data), ...Object.values(translations)];
+    const strings = [...["pricing.json", "pricing-tech.json"].flatMap((f) => collectStrings(JSON.parse(read("content", f))).map((s) => s.value)), ...offeringTexts(data), ...Object.values(translations)];
     const hits = strings.flatMap((s) => findForbiddenPatterns(s).map((name) => `${name}: ${s}`));
     expect(hits).toEqual([]);
     expect(safetyProblems(data)).toEqual([]);
@@ -131,7 +135,7 @@ describe("pricing pages", () => {
     const enterprise = offerings.find((o) => o.id === "enterprise-knowledge-assistant")!;
     const ranking = enterprise.addOns.find((a) => a.id === "ER-16")!;
     expect(ranking.monthlyIdr).toBeGreaterThan(0);
-    expect(runningFrom(page, model(enterprise.id), "idr", data) - runningFrom(page, enterprise, "idr", data)).toBeCloseTo(ranking.monthlyIdr, 4);
+    expect(monthly(page, data, model(enterprise.id), "standard", "idr").total - monthly(page, data, enterprise, "standard", "idr").total).toBeCloseTo(ranking.monthlyIdr, 4);
   });
 
   it("makes the chatbot a production project: login, monitoring, staging, go-live and UAT", () => {
@@ -180,6 +184,77 @@ describe("pricing pages", () => {
     expect(offeringsForPod("no-such-pod")).toEqual([]);
   });
 
+  describe("setup picker", () => {
+    const tech = getPricingTech();
+    const models = offerings.map((o) => ({ o, m: setupModel(page, data, o) }));
+
+    it("reproduces the owner's model on a VPS: medium is its Standard column, large its Production column", () => {
+      for (const { o, m } of models) {
+        for (const [size, scenario] of [["medium", "standard"], ["large", "production"]] as const) {
+          const ours = computeSetup(m, { ...defaultChoice(m), size });
+          for (const c of ["usd", "idr"] as const) expect(ours[c].monthly / monthly(page, data, o, scenario, c).total, `${o.id} ${size} ${c}`).toBeCloseTo(1, 4);
+        }
+      }
+    });
+
+    it("shows its first choice as the pages' monthly figure and the plain build price", () => {
+      for (const { o, m } of models) {
+        const r = computeSetup(m, defaultChoice(m));
+        expect(defaultChoice(m)).toMatchObject({ host: "vps", size: "small", extras: [] });
+        expect(runningFrom(page, o, "idr")).toBe(r.idr.monthly);
+        expect(r.idr.build).toBeCloseTo(buildFrom(page, o, "idr"), 6);
+      }
+    });
+
+    it("gives a sensible total for every combination: larger never costs less, the first year adds up", () => {
+      for (const { o, m } of models) {
+        for (const h of m.hosts) {
+          const vectors = m.vectors.length ? vectorsFor(m, h.id).map((v) => v.id) : [null];
+          for (const vector of vectors) {
+            for (const { id: model } of m.models) {
+              const at = SIZES.map((size) => computeSetup(m, { host: h.id, size, vector, model, extras: m.extras.map((e) => e.id) }));
+              const name = `${o.id} ${h.id} ${vector} ${model}`;
+              for (const c of ["usd", "idr"] as const) {
+                expect(at[0][c].monthly, name).toBeGreaterThan(0);
+                expect(at[1][c].monthly, name).toBeGreaterThanOrEqual(at[0][c].monthly);
+                expect(at[2][c].monthly, name).toBeGreaterThan(at[1][c].monthly);
+                SIZES.forEach((size, i) => expect(at[i][c].firstYear, name).toBeCloseTo(at[i][c].build + m.setup[c] + 12 * at[i][c].monthly - m.maintenance[size][c], 4));
+              }
+            }
+          }
+        }
+      }
+    });
+
+    it("adds an extra's own build and monthly price", () => {
+      for (const { m } of models) {
+        const base = computeSetup(m, defaultChoice(m));
+        for (const e of m.extras) {
+          const r = computeSetup(m, { ...defaultChoice(m), extras: [e.id] });
+          expect(r.idr.build - base.idr.build).toBeCloseTo(e.build.idr, 4);
+          expect(r.idr.monthly - base.idr.monthly).toBeCloseTo(e.idr, 4);
+        }
+      }
+    });
+
+    it("drops a search database the new host cannot run, and offers none where the project has no search", () => {
+      const m = models[0].m;
+      const azure = { ...withHost(m, defaultChoice(m), "azure"), vector: "azure-ai-search" };
+      expect(withHost(m, azure, "aws").vector).toBe("qdrant");
+      expect(withHost(m, { ...azure, vector: "pgvector" }, "aws").vector).toBe("pgvector");
+      expect(models.filter((x) => x.m.vectors.length > 0).map((x) => x.o.id)).toEqual(["document-qa-chatbot", "enterprise-knowledge-assistant"]);
+      expect(() => computeSetup(m, { ...azure, host: "nowhere" })).toThrow(/nowhere/);
+    });
+
+    it("lists no paid option without an official source, and no logo name that does not resolve", () => {
+      for (const x of [...tech.hosts.filter((h) => h.hourlyUsd), ...tech.vectors.filter((v) => !v.onServer), ...tech.models]) expect(x.sources.length, x.id).toBeGreaterThan(0);
+      for (const v of tech.vectors.filter((x) => x.onServer)) expect(v.monthlyUsd).toEqual({ small: 0, medium: 0, large: 0 });
+      for (const x of [...tech.hosts, ...tech.vectors, ...tech.models]) if (x.logo) expect(getTechLogo(x.logo), x.logo).toBeTruthy();
+      const stack = [...new Set(offerings.flatMap((o) => o.stack))];
+      expect(stack.filter((name) => !getTechLogo(name) && !isTextOnlyTech(name))).toEqual([]);
+    });
+  });
+
   it("scrubs unit prices and workbook references from model text", () => {
     expect(scrub("PostgreSQL container on a Biznet elastic volume (Rp1.500/GB). Prod: managed")).toBe("PostgreSQL container on a Biznet elastic volume. Prod: managed");
     expect(scrub("Billed at the Rate Card hourly rate.")).toBe("Billed at the hourly rate.");
@@ -204,7 +279,7 @@ describe("pricing pages", () => {
       "scripts/pricing-sync.ts",
     ]);
     const importers = [...files(path.join(root, "src")), ...files(path.join(root, "functions")), ...files(path.join(root, "scripts"))]
-      .filter((file) => /@\/content\/pricing|content\/pricing(-data|-id)?(\.json)?["']|generated\/pricing-offerings/.test(readFileSync(file, "utf8")))
+      .filter((file) => /@\/content\/pricing|content\/pricing(-data|-id|-tech)?(\.json)?["']|generated\/pricing-offerings/.test(readFileSync(file, "utf8")))
       .map((file) => path.relative(root, file).split(path.sep).join("/"));
     expect(importers.filter((f) => !allowed.has(f) && !f.startsWith("src/components/pricing/"))).toEqual([]);
     expect(importers.some((f) => f.startsWith("functions/") || f.startsWith("src/ask/"))).toBe(false);

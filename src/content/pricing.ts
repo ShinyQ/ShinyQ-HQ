@@ -1,9 +1,12 @@
 import raw from "../../content/pricing.json";
 import generated from "../../content/generated/pricing-offerings.json";
 import translations from "../../content/pricing-id.json";
+import techRaw from "../../content/pricing-tech.json";
 import { PricingOfferingsSchema, type OfferingData, type PricingOfferings } from "./pricing-data";
 import { IsoDateSchema, LocalizedTextSchema, SlugSchema, type Locale } from "./schema";
 import { z } from "zod";
+import { computeSetup, defaultChoice, SIZES, type SetupModel, type Size } from "@/lib/pricing-setup";
+import { CURRENCIES, formatCompact, formatExact, formatTable, type Currency } from "@/lib/pricing-format";
 
 /**
  * The pricing pages (/[locale]/pricing and /[locale]/pricing/[offering]; owner decisions 2026-12-15 and 2026-12-31).
@@ -16,8 +19,6 @@ import { z } from "zod";
  */
 /** Weekly capacity of the one engineer: no offering may promise more (`tests/content/pricing.test.ts`). */
 export const WEEKLY_HOURS = 30;
-export const CURRENCIES = ["usd", "idr"] as const;
-export type Currency = (typeof CURRENCIES)[number];
 export const SCENARIOS = ["lean", "standard", "production"] as const;
 export type Scenario = (typeof SCENARIOS)[number];
 /** The scenarios the pages show: the expected load, and a larger, highly available setup. */
@@ -39,6 +40,8 @@ const ScopeSchema = z.strictObject({
   hours: z.record(FeatureId, positive).default({}),
   /** Delivery weeks when they differ from the model's schedule; the phases stretch or shrink with them. */
   weeks: z.number().int().positive().optional(),
+  /** Servers of the Large setup on a public cloud. */
+  largeServers: z.number().int().min(2).max(4),
   paymentWeeks: z.array(z.string().regex(/^W\d+$/)).optional(),
 });
 
@@ -154,9 +157,9 @@ export function monthly(page: PricingPage, data: PricingOfferings, o: Offering, 
   return { infra: infraC, ai: aiC, maintenance, total: infraC + aiC + maintenance };
 }
 
-/** Monthly running cost at the expected load: the Standard scenario. */
+/** Monthly running cost of the picker's first choice (VPS, small): the "from" figure of the pages. */
 export function runningFrom(page: PricingPage, o: Offering, currency: Currency, data: PricingOfferings = getPricingData()): number {
-  return monthly(page, data, o, "standard", currency).total;
+  return computeSetup(setupModel(page, data, o), defaultChoice(setupModel(page, data, o)))[currency].monthly;
 }
 
 /** One-time setup (build-period hosting, AI usage while building, corpus processing, test environment), at cost. */
@@ -184,37 +187,90 @@ export function scheduleView(o: Offering) {
   return { days: weeks * 7, weeks, phases };
 }
 
+// ---------- setup picker ----------
+
+const Usd = z.number().nonnegative();
+const Sources = { sources: z.array(z.url()), checked: IsoDateSchema };
+const Option = { id: SlugSchema, label: z.string(), logo: z.string().nullable(), text: LocalizedTextSchema, ...Sources };
+const PricingTechSchema = z.strictObject({
+  $comment: z.string(),
+  hoursPerMonth: positive,
+  /** Share of input tokens read from the prompt cache, the background API's price factor and the AI planning floor of the model. */
+  cacheHitShare: z.number().min(0).max(1),
+  backgroundFactor: z.number().positive().max(1),
+  aiFloorIdr: positive,
+  hosts: z.array(
+    z.strictObject({ ...Option, region: z.string().optional(), hourlyUsd: z.strictObject({ serverSmall: positive, serverMedium: positive, database: positive, databaseStandby: positive }).optional() }),
+  ),
+  vectors: z.array(z.strictObject({ ...Option, hosts: z.array(SlugSchema).optional(), onServer: z.boolean(), monthlyUsd: z.strictObject({ small: Usd, medium: Usd, large: Usd }) })),
+  models: z.array(z.strictObject({ ...Option, provider: z.string(), usdPerMillion: z.strictObject({ input: positive, cached: positive, output: positive }) })),
+  /** The model of the planning steps, whatever model does the rest. */
+  plannerModel: SlugSchema,
+});
+export type PricingTech = z.infer<typeof PricingTechSchema>;
+
+let cachedTech: PricingTech | undefined;
+export function getPricingTech(): PricingTech {
+  cachedTech ??= PricingTechSchema.parse(techRaw);
+  return cachedTech;
+}
+
+/** The model scenario whose volumes and usage lines each size takes. */
+const SIZE_SCENARIO: Record<Size, Scenario> = { small: "lean", medium: "standard", large: "production" };
+/** Small keeps the Standard hosting (monitoring, backups): every setup is a production setup. */
+const HOSTING_SCENARIO: Record<Size, Scenario> = { small: "standard", medium: "standard", large: "production" };
+const USAGE_CATEGORIES = [AI_CATEGORY, "Telephony"];
+const HOST_CATEGORIES = ["Compute", "Database"];
+const isVectorLine = (component: string) => component.startsWith("Vector database: ");
+const isLlmLine = (component: string) => component.startsWith("LLM API");
+const isGatewayLine = (component: string) => component.startsWith("LLM gateway");
+
+/** At-cost IDR a month of an LLM for a size: volume x tokens at list prices, never below the planning floor. */
+function llmCost(page: PricingPage, o: Offering, modelId: string, size: Size): number {
+  const tech = getPricingTech();
+  const { usage } = o.data;
+  const price = (id: string, input: number, output: number) => {
+    const m = tech.models.find((x) => x.id === id);
+    if (!m) throw new Error(`content/pricing-tech.json has no model "${id}"`);
+    const { usdPerMillion: p } = m;
+    return (input * (p.input * (1 - tech.cacheHitShare) + p.cached * tech.cacheHitShare) + output * p.output) / 1e6;
+  };
+  const perUnit = price(modelId, usage.inputTokens, usage.outputTokens) * (usage.background ? tech.backgroundFactor : 1) + (usage.planner ? price(tech.plannerModel, usage.planner.inputTokens, usage.planner.outputTokens) : 0);
+  return Math.max(tech.aiFloorIdr, usage.volumes[SIZE_SCENARIO[size]] * perUnit * page.fxIdrPerUsd);
+}
+
+/** Everything the picker needs, as numbers: the browser only adds the chosen parts (`computeSetup`). */
+export function setupModel(page: PricingPage, data: PricingOfferings, o: Offering): SetupModel {
+  const tech = getPricingTech();
+  const bySize = (fn: (size: Size) => number) => Object.fromEntries(SIZES.map((s) => [s, fn(s)])) as Record<Size, number>;
+  const each = (fn: (c: Currency) => number) => ({ usd: fn("usd"), idr: fn("idr") });
+  const lines = (size: Size, keep: (l: OfferingData["infra"][number]) => boolean) =>
+    o.data.infra.filter(keep).reduce((n, l) => n + (l[(USAGE_CATEGORIES.includes(l.category) ? SIZE_SCENARIO : HOSTING_SCENARIO)[size]] ?? 0), 0);
+  const hosting = (l: OfferingData["infra"][number]) => HOST_CATEGORIES.includes(l.category) || isGatewayLine(l.component);
+  const usesVectors = o.data.infra.some((l) => isVectorLine(l.component));
+  return {
+    build: each((c) => buildFrom(page, o, c)),
+    setup: each((c) => setupCost(page, o, "standard", c)),
+    fx: page.fxIdrPerUsd,
+    freeMaintenanceMonths: Math.round(page.warrantyDays / 30),
+    maintenance: Object.fromEntries(SIZES.map((s) => [s, each((c) => fee(page, maintenanceHours(data, o, HOSTING_SCENARIO[s]).hours, c))])) as SetupModel["maintenance"],
+    sharedIdr: bySize((s) => lines(s, (l) => !hosting(l) && !isLlmLine(l.component))),
+    hosts: tech.hosts.map((h) => {
+      const p = h.hourlyUsd;
+      if (!p) return { id: h.id, idr: bySize((s) => lines(s, (l) => hosting(l) && !isVectorLine(l.component))), vectorIdr: bySize((s) => lines(s, (l) => isVectorLine(l.component))) };
+      const month = (usd: number) => usd * tech.hoursPerMonth * page.fxIdrPerUsd;
+      const idr = { small: month(p.serverSmall + p.database), medium: month(p.serverMedium + p.database), large: month(p.serverMedium * o.scope.largeServers + p.databaseStandby) };
+      return { id: h.id, idr, vectorIdr: bySize(() => 0) };
+    }),
+    vectors: usesVectors ? tech.vectors.map((v) => ({ id: v.id, hosts: v.hosts ?? null, ownNode: v.id === "qdrant", idr: bySize((s) => v.monthlyUsd[s] * page.fxIdrPerUsd) })) : [],
+    models: tech.models.map((m) => ({ id: m.id, idr: bySize((s) => llmCost(page, o, m.id, s)) })),
+    extras: o.addOns.map((a) => ({ id: a.id, build: each((c) => addOnPrice(page, o, a, c)), idr: a.monthlyIdr })),
+  };
+}
+
 // ---------- formatting ----------
 
-/** USD always reads as "$1.4K"; IDR follows the page ("Rp 14 jt" in Indonesian, "IDR 14M" in English). */
-function numberLocale(currency: Currency, locale: Locale): string {
-  return currency === "idr" && locale === "id" ? "id-ID" : "en-US";
-}
-
-/** A rounded amount: compact, two significant digits. */
-export function formatCompact(amount: number, currency: Currency, locale: Locale): string {
-  return new Intl.NumberFormat(numberLocale(currency, locale), {
-    style: "currency",
-    currency: currency.toUpperCase(),
-    notation: "compact",
-    maximumSignificantDigits: 2,
-  }).format(amount);
-}
-
-/** A table amount: compact with three significant digits ("$1.43K", "Rp 14,3 jt"); small amounts exact. */
-export function formatTable(amount: number, currency: Currency, locale: Locale): string {
-  const small = currency === "usd" ? amount < 1000 : amount < 1_000_000;
-  return new Intl.NumberFormat(numberLocale(currency, locale), {
-    style: "currency",
-    currency: currency.toUpperCase(),
-    ...(small ? { maximumFractionDigits: 0 } : { notation: "compact", maximumSignificantDigits: 3 }),
-  }).format(amount);
-}
-
-/** An exact amount without decimals ("$30", "Rp 300.000"). */
-export function formatExact(amount: number, currency: Currency, locale: Locale): string {
-  return new Intl.NumberFormat(numberLocale(currency, locale), { style: "currency", currency: currency.toUpperCase(), maximumFractionDigits: 0 }).format(amount);
-}
+export { CURRENCIES, formatCompact, formatExact, formatTable, type Currency };
 
 export function formatPercent(share: number, locale: Locale): string {
   return new Intl.NumberFormat(locale === "id" ? "id-ID" : "en-US", { style: "percent", maximumFractionDigits: 0 }).format(share);
