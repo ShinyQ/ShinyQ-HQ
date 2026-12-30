@@ -1,123 +1,703 @@
 {
-  "$comment": "Pricing pages (/[locale]/pricing; owner decision 2026-12-15). Page copy and public rates. Hours, schedules and at-cost figures per offering come from content/generated/pricing-offerings.json (bun run pricing:sync <workbook.xlsx>); src/content/pricing.ts computes every price at build time. Offering ids are the sync slugs.",
-  "title": { "en": "Pricing", "id": "Harga" },
-  "kicker": { "en": "Starting points, not quotes", "id": "Titik awal, bukan penawaran" },
+  "$comment": "Pricing pages (/[locale]/pricing; owner decisions 2026-12-15, 2026-12-16 and 2026-12-31). Page copy, public rates and the public scope of each offering (`scope`: optional extras, borrowed or dropped features, fixed hours, weeks), applied by resolveScope in src/content/pricing.ts on top of content/generated/pricing-offerings.json (bun run pricing:sync <workbook.xlsx>). Every price is computed at build time. Offering ids are the sync slugs.",
+  "title": {
+    "en": "Pricing",
+    "id": "Harga"
+  },
+  "kicker": {
+    "en": "Fixed-price AI projects, ready for production",
+    "id": "Proyek AI dengan harga tetap, siap production"
+  },
   "published": "2026-12-15",
   "lead": {
-    "en": "How I price AI engineering work: hours from a feature breakdown, times one hourly rate, plus 10% contingency. Every figure below is computed from that method for a typical scope.",
-    "id": "Cara saya menghitung harga pekerjaan AI engineering: jam kerja dari rincian fitur, dikali satu tarif per jam, ditambah contingency 10%. Setiap angka di bawah dihitung dengan metode itu untuk scope yang umum."
+    "en": "Pick the project closest to yours to see the price, the timeline and the monthly cost. You get an exact quote after we agree on the scope.",
+    "id": "Pilih proyek yang paling mirip dengan kebutuhan Anda untuk melihat harga, durasi, dan biaya bulanannya. Penawaran pasti diberikan setelah scope disepakati."
   },
-  "rates": { "usd": 30, "idr": 300000 },
-  "contingency": 0.1,
-  "payments": [0.3, 0.4, 0.3],
+  "rates": {
+    "usd": 30,
+    "idr": 250000
+  },
+  "payments": [
+    0.3,
+    0.4,
+    0.3
+  ],
   "warrantyDays": 30,
   "fxIdrPerUsd": 18400,
-  "method": [
+  "steps": [
     {
-      "title": { "en": "Hours From a Feature Breakdown", "id": "Jam Kerja dari Rincian Fitur" },
+      "title": {
+        "en": "Agree on the Scope",
+        "id": "Sepakati Scope"
+      },
       "text": {
-        "en": "Every feature gets its own hour estimate. Reusable starter templates and AI-assisted coding cut the hours on eligible work, and the estimate shows where.",
-        "id": "Setiap fitur punya estimasi jam sendiri. Starter template yang bisa dipakai ulang dan coding berbantuan AI memangkas jam pada pekerjaan yang memenuhi syarat, dan estimasinya menunjukkan di mana."
+        "en": "We go through your needs and data. You get a fixed price and a written scope before anything starts.",
+        "id": "Kita bahas kebutuhan dan data Anda. Anda menerima harga tetap dan scope tertulis sebelum pekerjaan dimulai."
       }
     },
     {
-      "title": { "en": "One Hourly Rate", "id": "Satu Tarif Per Jam" },
+      "title": {
+        "en": "Build and Review",
+        "id": "Build dan Review"
+      },
       "text": {
-        "en": "The same rate covers discovery, build, testing and handover. Calls and workshops count as hours, not extras.",
-        "id": "Tarif yang sama berlaku untuk discovery, build, testing, dan handover. Rapat dan workshop dihitung sebagai jam kerja, bukan biaya tambahan."
+        "en": "I build it in a test environment you can open, then you try it with your own team before launch.",
+        "id": "Saya membangunnya di environment uji yang bisa Anda buka, lalu Anda mencobanya bersama tim sebelum peluncuran."
       }
     },
     {
-      "title": { "en": "10% Contingency", "id": "Contingency 10%" },
+      "title": {
+        "en": "Launch and Support",
+        "id": "Peluncuran dan Dukungan"
+      },
       "text": {
-        "en": "Added on top of the development subtotal for the unknowns every AI project has: messy data, model behaviour, integration surprises.",
-        "id": "Ditambahkan di atas subtotal pengembangan untuk hal yang belum diketahui di setiap proyek AI: data yang berantakan, perilaku model, dan kejutan saat integrasi."
-      }
-    },
-    {
-      "title": { "en": "Milestone Payments", "id": "Pembayaran Per Milestone" },
-      "text": {
-        "en": "30% at kickoff, 40% when user acceptance testing starts and 30% at final acceptance. A 30-day warranty covers defects after go-live.",
-        "id": "30% saat kickoff, 40% saat user acceptance testing dimulai, dan 30% saat serah terima akhir. Garansi 30 hari menanggung defect setelah go-live."
+        "en": "Your system goes live with documentation and a 30-day warranty. After that, a monthly care package keeps it healthy.",
+        "id": "Sistem Anda berjalan di production dengan dokumentasi dan garansi 30 hari. Setelah itu, paket perawatan bulanan menjaganya tetap sehat."
       }
     }
   ],
-  "running": {
-    "en": "Running costs are hosting and AI usage billed at cost, plus a maintenance package of 4 or 8 hours a month at the same rate.",
-    "id": "Biaya operasional adalah hosting dan pemakaian AI sesuai biaya aktual, ditambah paket maintenance 4 atau 8 jam per bulan dengan tarif yang sama."
-  },
   "offerings": [
     {
-      "id": "rag-chatbot-poc",
-      "proof": ["ai-solutions-assistant", "mining-coa-assistant"],
-      "title": { "en": "Document Q&A Chatbot PoC", "id": "PoC Chatbot Tanya Jawab Dokumen" },
+      "id": "document-qa-chatbot",
+      "title": {
+        "en": "Document Q&A Chatbot",
+        "id": "Chatbot Tanya Jawab Dokumen"
+      },
       "summary": {
-        "en": "A proof of concept that answers questions from your own documents with citations, an evaluation report and a working web interface.",
-        "id": "Proof of concept yang menjawab pertanyaan dari dokumen Anda sendiri dengan sitasi, laporan evaluasi, dan antarmuka web yang berfungsi."
+        "en": "A private chatbot that answers questions from your own documents and shows the source page for every answer.",
+        "id": "Chatbot privat yang menjawab pertanyaan dari dokumen Anda sendiri dan menunjukkan halaman sumber untuk setiap jawaban."
       },
       "bestFor": {
-        "en": "Validating GenAI value on your own documents before committing budget.",
-        "id": "Menguji nilai GenAI pada dokumen sendiri sebelum menyiapkan anggaran."
-      }
+        "en": "One team that keeps searching the same SOPs, policies and manuals.",
+        "id": "Satu tim yang terus mencari di SOP, kebijakan, dan manual yang sama."
+      },
+      "includes": [
+        {
+          "en": "A web chat that answers in Indonesian and English with page-level sources",
+          "id": "Chat web yang menjawab dalam bahasa Indonesia dan Inggris dengan sumber sampai tingkat halaman"
+        },
+        {
+          "en": "Upload of PDF, Word and text documents, up to about 1,000 pages",
+          "id": "Unggah dokumen PDF, Word, dan teks, sampai sekitar 1.000 halaman"
+        },
+        {
+          "en": "Secure login for your team",
+          "id": "Login aman untuk tim Anda"
+        },
+        {
+          "en": "Separate test and live environments, with monitoring and daily backups",
+          "id": "Environment uji dan live yang terpisah, dengan monitoring dan backup harian"
+        },
+        {
+          "en": "An accuracy report measured on your own questions",
+          "id": "Laporan akurasi yang diukur dengan pertanyaan Anda sendiri"
+        },
+        {
+          "en": "Source code, documentation and a handover session",
+          "id": "Source code, dokumentasi, dan sesi serah terima"
+        }
+      ],
+      "notIncluded": [
+        {
+          "en": "Different document access for each user or department",
+          "id": "Akses dokumen yang berbeda untuk setiap pengguna atau departemen"
+        },
+        {
+          "en": "Scanned documents without readable text",
+          "id": "Dokumen hasil scan tanpa teks yang terbaca"
+        },
+        {
+          "en": "Connections to SharePoint, Google Drive or other systems",
+          "id": "Koneksi ke SharePoint, Google Drive, atau sistem lain"
+        }
+      ],
+      "clientProvides": [
+        {
+          "en": "30 to 50 sample documents and 30 questions with correct answers in week 1",
+          "id": "30 sampai 50 contoh dokumen dan 30 pertanyaan dengan jawaban benar di minggu 1"
+        },
+        {
+          "en": "One test round with your team before launch",
+          "id": "Satu putaran uji bersama tim Anda sebelum peluncuran"
+        },
+        {
+          "en": "A paid AI coding subscription for the build period (for example Claude Max); without it the price and timeline go up",
+          "id": "Langganan AI coding berbayar selama masa build (misalnya Claude Max); tanpa itu harga dan durasi naik"
+        }
+      ],
+      "acceptance": {
+        "en": ">= 80% of golden questions answered correctly with valid citations; first streamed token < 3 s at p95; a 50-page PDF searchable within 2 minutes of upload; login required for every request; restore from backup tested before go-live.",
+        "id": ">= 80% golden question dijawab benar dengan sitasi yang valid; token pertama < 3 detik pada p95; PDF 50 halaman bisa dicari dalam 2 menit setelah diunggah; setiap request wajib login; pemulihan dari backup diuji sebelum go-live."
+      },
+      "architecture": {
+        "en": "Next.js chat -> FastAPI (async) with OIDC login -> Qdrant (vectors) + PostgreSQL (metadata) -> Jina embeddings -> OpenAI GPT-6 Luna through a provider-agnostic client. Docker Compose behind Nginx with TLS, original files on object storage, GitHub Actions to staging and production.",
+        "id": "Chat Next.js -> FastAPI (async) dengan login OIDC -> Qdrant (vektor) + PostgreSQL (metadata) -> embedding Jina -> OpenAI GPT-6 Luna lewat client yang tidak terikat provider. Docker Compose di belakang Nginx dengan TLS, file asli di object storage, GitHub Actions ke staging dan production."
+      },
+      "stack": [
+        "Next.js",
+        "Tailwind CSS",
+        "FastAPI",
+        "PostgreSQL",
+        "Qdrant",
+        "Docker",
+        "GitHub Actions",
+        "Grafana",
+        "OpenAI",
+        "Jina AI"
+      ],
+      "scope": {
+        "weeks": 3,
+        "paymentWeeks": [
+          "W1",
+          "W2",
+          "W3"
+        ],
+        "addOns": [
+          {
+            "id": "POC-12",
+            "title": {
+              "en": "Conversation Memory",
+              "id": "Memori Percakapan"
+            },
+            "text": {
+              "en": "Follow-up questions remember what was asked before.",
+              "id": "Pertanyaan lanjutan mengingat pertanyaan sebelumnya."
+            }
+          }
+        ],
+        "drop": [
+          "POC-15",
+          "POC-16"
+        ],
+        "borrow": [
+          {
+            "from": "enterprise-knowledge-assistant",
+            "id": "ER-22",
+            "epic": "Interface"
+          },
+          {
+            "from": "enterprise-knowledge-assistant",
+            "id": "ER-26",
+            "epic": "Deployment"
+          },
+          {
+            "from": "enterprise-knowledge-assistant",
+            "id": "ER-29",
+            "epic": "Deployment"
+          },
+          {
+            "from": "enterprise-knowledge-assistant",
+            "id": "ER-30",
+            "epic": "QA"
+          },
+          {
+            "from": "enterprise-knowledge-assistant",
+            "id": "ER-32",
+            "epic": "Deployment"
+          }
+        ],
+        "hours": {
+          "ER-30": 4
+        }
+      },
+      "proof": [
+        "ai-solutions-assistant",
+        "mining-coa-assistant"
+      ]
     },
     {
-      "id": "enterprise-rag-mvp",
-      "proof": ["bank-genai-governance", "ai-app-accelerator", "ai-solutions-assistant"],
-      "title": { "en": "Enterprise Knowledge Assistant MVP", "id": "MVP Asisten Pengetahuan Enterprise" },
+      "id": "enterprise-knowledge-assistant",
+      "title": {
+        "en": "Enterprise Knowledge Assistant",
+        "id": "Asisten Pengetahuan Enterprise"
+      },
       "summary": {
-        "en": "A governed, multi-user knowledge assistant with hybrid retrieval, reranking, document-level access control, evaluation gates and observability.",
-        "id": "Asisten pengetahuan multi-user yang terkelola, dengan hybrid retrieval, reranking, kontrol akses per dokumen, evaluation gate, dan observability."
+        "en": "A company-wide assistant that answers from thousands of documents and only shows people what they are allowed to see.",
+        "id": "Asisten untuk seluruh perusahaan yang menjawab dari ribuan dokumen dan hanya menampilkan yang boleh dilihat setiap orang."
       },
       "bestFor": {
         "en": "Organisations rolling out a secure internal knowledge assistant.",
         "id": "Organisasi yang meluncurkan asisten pengetahuan internal yang aman."
-      }
+      },
+      "includes": [
+        {
+          "en": "A web assistant with sources for every answer and saved conversations",
+          "id": "Asisten web dengan sumber untuk setiap jawaban dan percakapan yang tersimpan"
+        },
+        {
+          "en": "PDF, Word, PowerPoint and web pages, up to about 50,000 pages, scans included",
+          "id": "PDF, Word, PowerPoint, dan halaman web, sampai sekitar 50.000 halaman, termasuk hasil scan"
+        },
+        {
+          "en": "Company login, 3 roles and document access per department",
+          "id": "Login perusahaan, 3 peran, dan akses dokumen per departemen"
+        },
+        {
+          "en": "Automatic quality checks that stop a bad release",
+          "id": "Pemeriksaan kualitas otomatis yang menghentikan rilis bermasalah"
+        },
+        {
+          "en": "Test and live environments, monitoring, usage cost tracking and daily backups",
+          "id": "Environment uji dan live, monitoring, pelacakan biaya pemakaian, dan backup harian"
+        },
+        {
+          "en": "Source code, admin guide and a training session",
+          "id": "Source code, panduan admin, dan sesi pelatihan"
+        }
+      ],
+      "notIncluded": [
+        {
+          "en": "Serving several separate companies from one system",
+          "id": "Melayani beberapa perusahaan terpisah dari satu sistem"
+        },
+        {
+          "en": "Training a custom AI model",
+          "id": "Melatih model AI khusus"
+        },
+        {
+          "en": "Formal penetration test and 24/7 support",
+          "id": "Penetration test formal dan dukungan 24/7"
+        }
+      ],
+      "clientProvides": [
+        {
+          "en": "Access to your company login (Keycloak, Google Workspace or Entra ID)",
+          "id": "Akses ke login perusahaan (Keycloak, Google Workspace, atau Entra ID)"
+        },
+        {
+          "en": "Who may see which documents by week 2, and 100 test questions by week 3",
+          "id": "Daftar siapa boleh melihat dokumen apa di minggu 2, dan 100 pertanyaan uji di minggu 3"
+        },
+        {
+          "en": "A paid AI coding subscription for the build period (for example Claude Max); without it the price and timeline go up",
+          "id": "Langganan AI coding berbayar selama masa build (misalnya Claude Max); tanpa itu harga dan durasi naik"
+        }
+      ],
+      "architecture": {
+        "en": "Next.js -> FastAPI (OIDC: Keycloak, Google or Entra ID) -> Redis queue + Python workers -> Qdrant (dense + sparse vectors, hybrid search) -> OpenAI GPT-6 Luna through a self-hosted LiteLLM gateway. PostgreSQL for users, access rules and conversations, Mistral OCR for scanned pages, Langfuse + OpenTelemetry to Grafana, GitHub Actions to staging and production.",
+        "id": "Next.js -> FastAPI (OIDC: Keycloak, Google, atau Entra ID) -> queue Redis + worker Python -> Qdrant (vektor dense + sparse, hybrid search) -> OpenAI GPT-6 Luna lewat gateway LiteLLM self-hosted. PostgreSQL untuk pengguna, aturan akses, dan percakapan, Mistral OCR untuk halaman scan, Langfuse + OpenTelemetry ke Grafana, GitHub Actions ke staging dan production."
+      },
+      "stack": [
+        "Next.js",
+        "FastAPI",
+        "Redis",
+        "PostgreSQL",
+        "Qdrant",
+        "Docker",
+        "OpenTelemetry",
+        "Grafana",
+        "GitHub Actions",
+        "OpenAI",
+        "LiteLLM",
+        "Langfuse",
+        "Jina AI",
+        "Mistral AI"
+      ],
+      "scope": {
+        "weeks": 5,
+        "paymentWeeks": [
+          "W1",
+          "W5",
+          "W5"
+        ],
+        "addOns": [
+          {
+            "id": "ER-16",
+            "title": {
+              "en": "Smarter Result Ranking",
+              "id": "Peringkat Hasil Lebih Cerdas"
+            },
+            "text": {
+              "en": "A second AI pass puts the best sources first.",
+              "id": "Tahap AI kedua menempatkan sumber terbaik di urutan teratas."
+            },
+            "infra": [
+              "Reranking API"
+            ]
+          },
+          {
+            "id": "ER-18",
+            "title": {
+              "en": "Prompt Management",
+              "id": "Manajemen Prompt"
+            },
+            "text": {
+              "en": "Change and version the assistant's instructions without a new release.",
+              "id": "Ubah dan simpan versi instruksi asisten tanpa rilis baru."
+            }
+          },
+          {
+            "id": "ER-25",
+            "title": {
+              "en": "One System Integration",
+              "id": "Satu Integrasi Sistem"
+            },
+            "text": {
+              "en": "Connect SharePoint or another system through its API.",
+              "id": "Hubungkan SharePoint atau sistem lain lewat API."
+            }
+          }
+        ],
+        "hours": {
+          "ER-01": 6,
+          "ER-30": 4
+        }
+      },
+      "proof": [
+        "bank-genai-governance",
+        "ai-app-accelerator",
+        "ai-solutions-assistant"
+      ]
     },
     {
       "id": "multi-agent-workflow",
-      "proof": ["ticketing-assistant-replatform", "ai-code-security-platform", "agent-orchestrated-delivery"],
-      "title": { "en": "Multi-Agent Workflow Automation", "id": "Otomasi Workflow Multi-Agent" },
+      "title": {
+        "en": "Multi-Agent Workflow Automation",
+        "id": "Otomasi Workflow Multi-Agent"
+      },
       "summary": {
-        "en": "Orchestrated agents that run a bounded business workflow with typed tools, persisted state, guardrails and human approval.",
-        "id": "Agent yang diorkestrasi untuk menjalankan workflow bisnis yang terbatas, dengan typed tools, state yang tersimpan, guardrail, dan persetujuan manusia."
+        "en": "AI agents that carry out one office process from request to system update, and ask a person before anything final.",
+        "id": "Agent AI yang menjalankan satu proses kantor dari permintaan sampai pembaruan sistem, dan bertanya ke manusia sebelum tindakan final."
       },
       "bestFor": {
         "en": "Automating multi-step back-office processes with human control points.",
         "id": "Mengotomasi proses back-office multi-langkah dengan titik kontrol manusia."
-      }
+      },
+      "includes": [
+        {
+          "en": "One complete workflow with up to 4 AI agents",
+          "id": "Satu workflow lengkap dengan sampai 4 agent AI"
+        },
+        {
+          "en": "2 system connections: one to read data, one to write it",
+          "id": "2 koneksi sistem: satu untuk membaca data, satu untuk menulis"
+        },
+        {
+          "en": "Human approval before every change to your systems",
+          "id": "Persetujuan manusia sebelum setiap perubahan di sistem Anda"
+        },
+        {
+          "en": "A console to follow each run, its cost and its result",
+          "id": "Konsol untuk memantau setiap proses, biaya, dan hasilnya"
+        },
+        {
+          "en": "Test and live environments, monitoring and daily backups",
+          "id": "Environment uji dan live, monitoring, dan backup harian"
+        },
+        {
+          "en": "Tests on 30 agreed scenarios, source code and documentation",
+          "id": "Pengujian pada 30 skenario yang disepakati, source code, dan dokumentasi"
+        }
+      ],
+      "notIncluded": [
+        {
+          "en": "More workflows or extra system connections",
+          "id": "Workflow atau koneksi sistem tambahan"
+        },
+        {
+          "en": "Changes to your systems without approval",
+          "id": "Perubahan di sistem Anda tanpa persetujuan"
+        },
+        {
+          "en": "Automating old desktop screens, and BI reports",
+          "id": "Otomasi layar aplikasi desktop lama, dan laporan BI"
+        }
+      ],
+      "clientProvides": [
+        {
+          "en": "Test access to your systems by week 2",
+          "id": "Akses uji ke sistem Anda di minggu 2"
+        },
+        {
+          "en": "A process owner for about 2 hours a week",
+          "id": "Pemilik proses sekitar 2 jam per minggu"
+        },
+        {
+          "en": "A paid AI coding subscription for the build period (for example Claude Max); without it the price and timeline go up",
+          "id": "Langganan AI coding berbayar selama masa build (misalnya Claude Max); tanpa itu harga dan durasi naik"
+        }
+      ],
+      "stack": [
+        "Next.js",
+        "FastAPI",
+        "Microsoft Agent Framework",
+        "LangGraph",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "OpenTelemetry",
+        "Grafana",
+        "GitHub Actions",
+        "OpenAI",
+        "LiteLLM"
+      ],
+      "scope": {
+        "weeks": 4,
+        "paymentWeeks": [
+          "W1",
+          "W3",
+          "W4"
+        ],
+        "addOns": [
+          {
+            "id": "MA-10",
+            "title": {
+              "en": "Checking Agent",
+              "id": "Agent Pemeriksa"
+            },
+            "text": {
+              "en": "An extra agent reviews the work before a person approves it.",
+              "id": "Agent tambahan memeriksa hasil kerja sebelum disetujui manusia."
+            }
+          }
+        ],
+        "hours": {
+          "MA-01": 6,
+          "MA-19": 4
+        }
+      },
+      "proof": [
+        "ticketing-assistant-replatform",
+        "ai-code-security-platform",
+        "agent-orchestrated-delivery"
+      ]
     },
     {
       "id": "document-processing",
-      "proof": ["bank-statement-analyzer", "fraud-review-platform", "ai-cv-screening-platform"],
-      "title": { "en": "Document Processing Pipeline", "id": "Pipeline Pemrosesan Dokumen" },
+      "title": {
+        "en": "Document Processing Pipeline",
+        "id": "Pipeline Pemrosesan Dokumen"
+      },
       "summary": {
-        "en": "A pipeline that turns PDFs and images into validated structured data, with confidence routing, human review and export.",
-        "id": "Pipeline yang mengubah PDF dan gambar menjadi data terstruktur yang tervalidasi, dengan routing berdasarkan confidence, review manusia, dan ekspor."
+        "en": "Turns invoices, forms and contracts into checked data, and sends doubtful results to a person.",
+        "id": "Mengubah invoice, formulir, dan kontrak menjadi data yang sudah diperiksa, dan mengirim hasil yang meragukan ke manusia."
       },
       "bestFor": {
         "en": "Replacing manual data entry from invoices, forms and contracts.",
         "id": "Menggantikan input data manual dari invoice, formulir, dan kontrak."
-      }
+      },
+      "includes": [
+        {
+          "en": "Up to 3 document types with about 25 fields each, Indonesian and English",
+          "id": "Sampai 3 jenis dokumen dengan sekitar 25 field per jenis, bahasa Indonesia dan Inggris"
+        },
+        {
+          "en": "Batch upload of PDF, JPG and PNG files",
+          "id": "Unggah batch file PDF, JPG, dan PNG"
+        },
+        {
+          "en": "Business rules that check every result",
+          "id": "Aturan bisnis yang memeriksa setiap hasil"
+        },
+        {
+          "en": "A review screen for doubtful fields, with a full change history",
+          "id": "Layar review untuk field yang meragukan, dengan riwayat perubahan lengkap"
+        },
+        {
+          "en": "Export to Excel, CSV, JSON or your system by webhook",
+          "id": "Ekspor ke Excel, CSV, JSON, atau sistem Anda lewat webhook"
+        },
+        {
+          "en": "Test and live environments, daily backups, accuracy report and source code",
+          "id": "Environment uji dan live, backup harian, laporan akurasi, dan source code"
+        }
+      ],
+      "notIncluded": [
+        {
+          "en": "Handwritten or very low-quality scans",
+          "id": "Tulisan tangan atau hasil scan berkualitas sangat rendah"
+        },
+        {
+          "en": "Writing directly into your ERP",
+          "id": "Penulisan langsung ke ERP Anda"
+        },
+        {
+          "en": "E-Meterai and digital signatures",
+          "id": "e-Meterai dan tanda tangan digital"
+        }
+      ],
+      "clientProvides": [
+        {
+          "en": "At least 100 labelled samples in week 1, 30 or more per type",
+          "id": "Minimal 100 sampel berlabel di minggu 1, 30 atau lebih per jenis"
+        },
+        {
+          "en": "Agreement that documents may be read by a cloud OCR service",
+          "id": "Persetujuan bahwa dokumen boleh dibaca layanan OCR cloud"
+        },
+        {
+          "en": "A paid AI coding subscription for the build period (for example Claude Max); without it the price and timeline go up",
+          "id": "Langganan AI coding berbayar selama masa build (misalnya Claude Max); tanpa itu harga dan durasi naik"
+        }
+      ],
+      "stack": [
+        "Next.js",
+        "FastAPI",
+        "Redis",
+        "PostgreSQL",
+        "Docker",
+        "Grafana",
+        "GitHub Actions",
+        "Mistral AI",
+        "OpenAI"
+      ],
+      "scope": {
+        "weeks": 4,
+        "paymentWeeks": [
+          "W1",
+          "W3",
+          "W4"
+        ],
+        "addOns": [
+          {
+            "id": "DP-09",
+            "title": {
+              "en": "Automatic Document Sorting",
+              "id": "Pemilahan Dokumen Otomatis"
+            },
+            "text": {
+              "en": "Recognises the document type, so nobody has to choose it at upload.",
+              "id": "Mengenali jenis dokumen, sehingga tidak perlu dipilih saat mengunggah."
+            }
+          }
+        ],
+        "hours": {
+          "DP-01": 6,
+          "DP-20": 4
+        }
+      },
+      "proof": [
+        "bank-statement-analyzer",
+        "fraud-review-platform",
+        "ai-cv-screening-platform"
+      ]
     },
     {
       "id": "voice-agent",
-      "proof": ["voice-ai-contact-center"],
-      "title": { "en": "Voice Agent for Inbound Calls", "id": "Voice Agent untuk Panggilan Masuk" },
+      "title": {
+        "en": "Voice Agent for Inbound Calls",
+        "id": "Voice Agent untuk Panggilan Masuk"
+      },
       "summary": {
-        "en": "A real-time Bahasa Indonesia voice agent on a phone line with speech-to-text, LLM dialogue, tool calling, text-to-speech, barge-in and human transfer.",
-        "id": "Voice agent real-time berbahasa Indonesia di jalur telepon, dengan speech-to-text, dialog LLM, tool calling, text-to-speech, barge-in, dan pengalihan ke manusia."
+        "en": "An AI agent that answers your phone line in Indonesian, completes simple requests and hands over to a person when needed.",
+        "id": "Agent AI yang menjawab telepon Anda dalam bahasa Indonesia, menyelesaikan permintaan sederhana, dan mengalihkan ke manusia saat dibutuhkan."
       },
       "bestFor": {
         "en": "Contact centres automating repetitive inbound calls.",
         "id": "Contact center yang mengotomasi panggilan masuk yang berulang."
-      }
+      },
+      "includes": [
+        {
+          "en": "One phone line in Indonesian, with English as a fallback",
+          "id": "Satu jalur telepon berbahasa Indonesia, dengan bahasa Inggris sebagai cadangan"
+        },
+        {
+          "en": "3 call purposes, such as status checks or bookings",
+          "id": "3 tujuan panggilan, misalnya cek status atau reservasi"
+        },
+        {
+          "en": "2 connections to your systems",
+          "id": "2 koneksi ke sistem Anda"
+        },
+        {
+          "en": "Natural interruptions and transfer to a person",
+          "id": "Interupsi yang natural dan pengalihan ke manusia"
+        },
+        {
+          "en": "Recordings, transcripts and a monitoring dashboard",
+          "id": "Rekaman, transkrip, dan dashboard monitoring"
+        },
+        {
+          "en": "Tested with 10 calls at once, with test and live environments and daily backups",
+          "id": "Diuji dengan 10 panggilan bersamaan, dengan environment uji dan live serta backup harian"
+        }
+      ],
+      "notIncluded": [
+        {
+          "en": "Outbound calling campaigns",
+          "id": "Kampanye panggilan keluar"
+        },
+        {
+          "en": "Voice cloning or more languages",
+          "id": "Kloning suara atau bahasa tambahan"
+        },
+        {
+          "en": "Phone number registration and telecom licences",
+          "id": "Registrasi nomor telepon dan izin telekomunikasi"
+        }
+      ],
+      "clientProvides": [
+        {
+          "en": "Phone number registration and its documents",
+          "id": "Registrasi nomor telepon beserta dokumennya"
+        },
+        {
+          "en": "System access, a transfer number and approved call scripts",
+          "id": "Akses sistem, nomor pengalihan, dan skrip panggilan yang disetujui"
+        },
+        {
+          "en": "A paid AI coding subscription for the build period (for example Claude Max); without it the price and timeline go up",
+          "id": "Langganan AI coding berbayar selama masa build (misalnya Claude Max); tanpa itu harga dan durasi naik"
+        }
+      ],
+      "architecture": {
+        "en": "Twilio number / SIP trunk -> WebSocket media stream -> FastAPI realtime service -> Deepgram Nova-3 (speech to text) -> OpenAI GPT-6 Luna with tool calling at low reasoning effort -> ElevenLabs Flash (text to speech). Redis for call state, PostgreSQL for transcripts and analytics, object storage for recordings, Next.js dashboard.",
+        "id": "Nomor Twilio / SIP trunk -> media stream WebSocket -> layanan realtime FastAPI -> Deepgram Nova-3 (speech-to-text) -> OpenAI GPT-6 Luna dengan tool calling pada reasoning effort rendah -> ElevenLabs Flash (text-to-speech). Redis untuk state panggilan, PostgreSQL untuk transkrip dan analytics, object storage untuk rekaman, dashboard Next.js."
+      },
+      "stack": [
+        "Next.js",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "Grafana",
+        "GitHub Actions",
+        "Twilio",
+        "Deepgram",
+        "OpenAI",
+        "ElevenLabs"
+      ],
+      "scope": {
+        "weeks": 4,
+        "paymentWeeks": [
+          "W1",
+          "W4",
+          "W4"
+        ],
+        "addOns": [
+          {
+            "id": "VA-10",
+            "title": {
+              "en": "FAQ Answers",
+              "id": "Jawaban FAQ"
+            },
+            "text": {
+              "en": "Answers general questions from your approved knowledge base.",
+              "id": "Menjawab pertanyaan umum dari knowledge base yang Anda setujui."
+            },
+            "infra": [
+              "Embedding API (FAQ grounding)"
+            ]
+          }
+        ],
+        "hours": {
+          "VA-01": 6,
+          "VA-21": 4
+        }
+      },
+      "proof": [
+        "voice-ai-contact-center"
+      ]
     }
   ],
   "excludes": [
-    { "en": "VAT (PPN), withholding tax (PPh 23) and bank charges", "id": "PPN, PPh 23, dan biaya bank" },
     {
-      "en": "Third-party licences, and cloud or API usage beyond the planned budget (billed at cost)",
-      "id": "Lisensi pihak ketiga, serta pemakaian cloud atau API di atas anggaran yang direncanakan (ditagih sesuai biaya aktual)"
+      "en": "VAT (PPN), withholding tax (PPh 23) and bank charges",
+      "id": "PPN, PPh 23, dan biaya bank"
+    },
+    {
+      "en": "Hosting, AI usage and other third-party services, billed at cost",
+      "id": "Hosting, pemakaian AI, dan layanan pihak ketiga lain, ditagih sesuai biaya aktual"
     },
     {
       "en": "Dedicated UI/UX design, formal penetration testing, compliance certification and 24/7 support, unless added to the scope",

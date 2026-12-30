@@ -1,48 +1,41 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ChipList } from "@/components/Chip";
 import { JsonLd } from "@/components/JsonLd";
-import { PageIntro, SectionSplit } from "@/components/page/Layout";
-import { BarList, Meter, PaymentTimeline, SplitBar, Swatch } from "@/components/pricing/Charts";
+import { CrumbLink, SectionSplit } from "@/components/page/Layout";
+import { PaymentTimeline } from "@/components/pricing/Charts";
 import { CurrencySwitch } from "@/components/pricing/CurrencySwitch";
-import { Estimator } from "@/components/pricing/Estimator";
 import { CURRENCY_SCOPE_ID, each, Money } from "@/components/pricing/Money";
 import { ScheduleBars } from "@/components/pricing/ScheduleBars";
 import { ScrollTable } from "@/components/pricing/ScrollTable";
 import { getPod } from "@/content/load";
 import { LOCALES } from "@/content/locales";
 import {
-  buildBreakdown,
-  CURRENCIES,
+  addOnPrice,
+  atCost,
+  buildFrom,
   defaultCurrency,
-  estimatorMatrix,
-  featurePrice,
+  featureGroups,
   formatCompact,
   formatExact,
-  formatHours,
   formatPercent,
   formatTable,
   getOffering,
   getOfferings,
   getPricing,
   getPricingData,
-  groupTotals,
-  HORIZONS,
   maintenanceHours,
   monthly,
-  priorities,
   runningFrom,
-  savings,
-  SCENARIOS,
   scheduleView,
   setupCost,
-  totalFor,
-  totalHours,
+  SHOWN_SCENARIOS,
   tr,
-  warrantyMonths,
   type Currency,
 } from "@/content/pricing";
-import type { Locale } from "@/content/schema";
+import type { Locale, LocalizedText } from "@/content/schema";
 import { assertLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { pageJsonLd } from "@/lib/jsonld";
@@ -59,9 +52,39 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/pricing/
   return getOffering(offering) ? seoMetadata(assertLocale(locale), `/pricing/${offering}`) : {};
 }
 
-const SECTIONS = ["brief", "features", "schedule", "running", "totals", "payments", "proof", "assumptions"] as const;
+function Points({ id, title, items, locale }: { id: string; title: string; items: LocalizedText[]; locale: Locale }) {
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id} className="pv-h3">
+        {title}
+      </h2>
+      <ul className="mt-4 grid list-disc gap-2 pl-5">
+        {items.map((item) => (
+          <li key={item.en} className="pv-body">
+            {item[locale]}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
-/** One example offering in full: an estimator, brief, priced features by epic, schedule, running costs, totals, payments, proof. */
+/** One closed fold of the full breakdown. Folds never contain another fold. */
+function Fold({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <details id={id} className="group/fold border-t border-line">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+        <h3 className="pv-row-title">{title}</h3>
+        <span aria-hidden="true" className="text-ink-3 group-open/fold:rotate-90">
+          ›
+        </span>
+      </summary>
+      <div className="pt-2 pb-8">{children}</div>
+    </details>
+  );
+}
+
+/** One project: the price, time and monthly cost first, then what it contains; the full breakdown stays in closed folds. */
 export default async function PricingOfferingPage({ params }: PageProps<"/[locale]/pricing/[offering]">) {
   const { locale: raw, offering: slug } = await params;
   const locale: Locale = assertLocale(raw);
@@ -73,432 +96,106 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
   const data = getPricingData();
   const d = o.data;
   const money = (fn: (c: Currency) => number, format = formatTable, suffix?: string) => <Money amounts={each((c) => format(fn(c), c, locale))} suffix={suffix} />;
-  const hrs = (h: number) => formatHours(h, locale);
-  const sv = savings(o);
-  const build = { usd: buildBreakdown(page, o, "usd"), idr: buildBreakdown(page, o, "idr") };
-  const sectionTitle: Record<(typeof SECTIONS)[number], string> = {
-    brief: t("briefTitle"),
-    features: t("featuresTitle"),
-    schedule: t("scheduleTitle"),
-    running: t("runningTitle"),
-    totals: t("totalsTitle"),
-    payments: t("paymentsTitle"),
-    proof: t("builtBeforeTitle"),
-    assumptions: t("assumptionsTitle"),
-  };
-  const proof = o.proof.map((slug) => getPod(slug)).filter((pod) => pod !== undefined);
-  const sections = SECTIONS.filter((id) => id !== "proof" || proof.length > 0);
-  const matrix = estimatorMatrix(page, data, o, locale);
-  const scopeLabel = { Must: t("scopeMust"), Should: t("scopeShould"), Could: t("scopeCould") };
-  const epics = groupTotals(o, "epic");
-  const maxEpic = Math.max(...epics.map((e) => e.hours));
-  const monthlySplit = (s: (typeof SCENARIOS)[number]) =>
-    Object.fromEntries(
-      CURRENCIES.map((c) => {
-        const m = monthly(page, data, o, s, c);
-        return [c, [(m.infra + m.ai) / m.total, m.maintenance / m.total]];
-      }),
-    ) as Record<Currency, number[]>;
-  const keyNumbers = [
-    { label: t("colEffort"), value: t("hours", { count: Math.round(totalHours(o)) }) },
-    { label: t("colWeeks"), value: t("weeks", { count: d.weeks }) },
-    { label: t("colBuild"), value: money((c) => build[c].total, formatCompact) },
-    { label: t("colRunning"), value: money((c) => runningFrom(page, o, c, data), formatCompact, t("perMonthShort")) },
+  const proof = o.proof.map((s) => getPod(s)).filter((pod) => pod !== undefined);
+  const lines = d.infra.filter((l) => SHOWN_SCENARIOS.some((s) => l[s] !== null));
+  const categories = [...new Set(lines.map((l) => l.category))];
+  const setup = d.setup.filter((l) => SHOWN_SCENARIOS.some((s) => l[s] !== null));
+  const terms = [
+    ...(["termTax", "termFeedback", "termRates"] as const).map((k) => t(k)),
+    t("termWarranty", { days: page.warrantyDays }),
   ];
-  const brief = [
-    ["problem", d.brief.problem],
-    ["solution", d.brief.solution],
-    ["users", d.brief.users],
-    ["architecture", d.brief.architecture],
-    ["scope", d.brief.scope],
-    ["inputs", d.brief.assumptions],
-    ["deliverables", d.brief.deliverables],
-    ["acceptance", d.brief.acceptance],
-  ] as const;
-  const stack = [
-    ["stackFrontend", d.stack.frontend],
-    ["stackBackend", d.stack.backend],
-    ["stackData", d.stack.data],
-    ["stackAi", d.stack.ai],
-  ] as const;
-  const neededLines = d.infra.filter((l) => SCENARIOS.some((s) => l[s] !== null));
-  const notNeeded = d.infra.filter((l) => SCENARIOS.every((s) => l[s] === null));
-  const categories = [...new Set(neededLines.map((l) => l.category))];
-  const na = <span className="text-ink-3">{t("na")}</span>;
-  const scenarioCols = SCENARIOS.map((s) => (
-    <th key={s} scope="col" className="text-right">
-      {t(s)}
-    </th>
-  ));
+  const scenarioHead = (
+    <thead>
+      <tr>
+        <th scope="col">{t("colComponent")}</th>
+        {SHOWN_SCENARIOS.map((s) => (
+          <th key={s} scope="col" className="text-right">
+            {t(s === "standard" ? "typical" : "larger")}
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
+  const totalRow = (label: string, amount: (s: (typeof SHOWN_SCENARIOS)[number], c: Currency) => number) => (
+    <tr>
+      <th scope="row" className="text-ink">
+        {label}
+      </th>
+      {SHOWN_SCENARIOS.map((s) => (
+        <td key={s} className="whitespace-nowrap text-right font-semibold text-ink">
+          {money((c) => amount(s, c))}
+        </td>
+      ))}
+    </tr>
+  );
 
   return (
     <div id={CURRENCY_SCOPE_ID} data-currency={defaultCurrency(locale)} className="group/cur">
       <JsonLd data={pageJsonLd(locale, `/pricing/${o.id}`)} />
-      <PageIntro title={o.title[locale]} lead={o.summary[locale]} crumb={{ href: "/pricing", label: page.title[locale] }}>
-        <p className="pv-body mt-4 text-ink-2">
-          <span className="chip mr-2 align-middle">{tr(d.tier, locale)}</span>
-          <span className="text-ink">{t("bestFor")}</span> {o.bestFor[locale]}
+      <header className="pv-wrap pt-6 sm:pt-10">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <CrumbLink crumb={{ href: "/pricing", label: t("back") }} />
+          <CurrencySwitch target={CURRENCY_SCOPE_ID} initial={defaultCurrency(locale)} label={t("currency")} />
+        </div>
+        <h1 className="pv-h2 mt-4">{o.title[locale]}</h1>
+        <p className="pv-body mt-3 max-w-[60ch] text-ink-2">{o.summary[locale]}</p>
+        <dl className="mt-6 grid gap-x-8 gap-y-5 border-y border-line py-6 sm:grid-cols-3" data-testid="price-summary">
+          <div>
+            <dt className="pv-meta">{t("build")}</dt>
+            <dd className="pv-num mt-1 text-4xl text-ink sm:text-5xl" data-testid="build-price">
+              {money((c) => buildFrom(page, o, c), formatCompact)}
+            </dd>
+            <dd className="pv-small mt-1">
+              {t("buildOnce")}, <Money amounts={each((c) => t("setupPlus", { amount: formatCompact(setupCost(page, o, "standard", c), c, locale) }))} />
+            </dd>
+          </div>
+          <div>
+            <dt className="pv-meta">{t("ready")}</dt>
+            <dd className="pv-num mt-1 text-4xl text-ink sm:text-5xl">{t("weeks", { count: d.weeks })}</dd>
+          </div>
+          <div>
+            <dt className="pv-meta">{t("monthly")}</dt>
+            <dd className="pv-num mt-1 text-4xl text-ink sm:text-5xl">{money((c) => runningFrom(page, o, c, data), formatCompact)}</dd>
+            <dd className="pv-small mt-1">{t("monthlyNote")}</dd>
+          </div>
+        </dl>
+        <p className="mt-6">
+          <Link href="/contact" className="pv-btn pv-btn-primary">
+            {t("ctaProject")}
+          </Link>
         </p>
-      </PageIntro>
+      </header>
 
-      <section aria-label={t("atAGlance")} className="pv-wrap mt-10 grid gap-10 lg:grid-cols-12 lg:gap-8">
-        <div className="min-w-0 lg:col-span-7">
-          <div className="flex justify-end pb-3 lg:justify-start">
-            <CurrencySwitch target={CURRENCY_SCOPE_ID} initial={defaultCurrency(locale)} label={t("currency")} />
-          </div>
-          <dl className="grid grid-cols-2 border-y border-line">
-            {keyNumbers.map((k, i) => (
-              <div key={k.label} className={`flex flex-col gap-1 py-5 pr-4 ${i % 2 ? "border-l border-line pl-4 sm:pl-6" : ""} ${i > 1 ? "border-t border-line" : ""}`}>
-                <dt className="pv-meta">{k.label}</dt>
-                <dd className="pv-num text-3xl text-ink sm:text-4xl">{k.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <h2 className="pv-h3 mt-10">{t("savingsTitle")}</h2>
-          <div className="mt-4">
-            <BarList
-              rows={[
-                { label: t("manual"), share: 1, value: t("hours", { count: hrs(sv.manualHours) }), tone: "base" },
-                { label: t("withReuse"), share: sv.withReuse / sv.manualHours, value: t("hours", { count: hrs(sv.withReuse) }), tone: "base" },
-                { label: t("final"), share: sv.final / sv.manualHours, value: t("hours", { count: hrs(sv.final) }), tone: "build", strong: true },
-              ]}
-            />
-          </div>
-          <p className="pv-small mt-3">{t("saved", { percent: formatPercent(sv.savedShare, locale) })}</p>
-          <h2 className="pv-h3 mt-10">{t("prioritiesTitle")}</h2>
-          <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-            {priorities(page, o, "usd").map((p) => (
-              <div key={p.priority} className="rounded-[var(--radius-card)] border border-line p-4">
-                <dt className="pv-meta">{t(p.priority)}</dt>
-                <dd className="pv-num mt-1 text-xl text-ink">{p.hours ? t("hours", { count: hrs(p.hours) }) : t("none")}</dd>
-                {p.cumulativePrice !== null && (
-                  <dd className="pv-small mt-1">
-                    {t("stopsHere")}: {money((c) => priorities(page, o, c).find((x) => x.priority === p.priority)!.cumulativePrice!)}
-                  </dd>
-                )}
-              </div>
-            ))}
-          </dl>
+      <div className="pv-wrap mt-12 grid gap-10 lg:grid-cols-2 lg:gap-12">
+        <Points id="includes-title" title={t("includesTitle")} items={o.includes} locale={locale} />
+        <div className="grid content-start gap-10">
+          <Points id="excluded-title" title={t("excludedTitle")} items={o.notIncluded} locale={locale} />
+          <Points id="provides-title" title={t("providesTitle")} items={o.clientProvides} locale={locale} />
         </div>
-        <div className="min-w-0 lg:col-span-5">
-          <div className="lg:sticky lg:top-24">
-            <Estimator
-              scopes={matrix.scopes.map((v) => ({ value: v, label: scopeLabel[v] }))}
-              scenarios={SCENARIOS.map((v) => ({ value: v, label: t(v) }))}
-              horizons={HORIZONS.map((n) => ({ value: String(n), label: t("months", { count: n }) }))}
-              cells={matrix.cells}
-              initial={{ scope: matrix.scopes.at(-1)!, scenario: "standard", horizon: "6" }}
-              labels={{
-                title: t("estimatorTitle"),
-                scope: t("scopeLabel"),
-                scenario: t("scenarioLabel"),
-                horizon: t("horizonLabel"),
-                total: t("estimateTotal"),
-                build: t("estimateBuild"),
-                running: t("estimateRunning"),
-                maintenance: t("estimateMaintenance"),
-                note: t("estimateNote", { days: page.warrantyDays }),
-              }}
-            />
-          </div>
-        </div>
-      </section>
+      </div>
 
-      <nav aria-labelledby="toc-title" className="pv-wrap mt-8">
-        <div className="pv-filters overflow-x-auto px-3 py-2">
-          <h2 id="toc-title" className="sr-only">
-            {t("toc")}
-          </h2>
-          <ul className="flex gap-1.5 whitespace-nowrap">
-            {sections.map((id) => (
-              <li key={id}>
-                <a href={`#${id}`} className="chip min-h-11">
-                  {sectionTitle[id]}
-                </a>
+      {o.addOns.length > 0 && (
+        <SectionSplit id="extras" title={t("extrasTitle")} intro={t("extrasIntro")} className="pv-sec-s">
+          <ul className="border-b border-line" data-testid="extras">
+            {o.addOns.map((a) => (
+              <li key={a.id} className="flex items-baseline justify-between gap-6 border-t border-line py-4">
+                <div className="min-w-0">
+                  <h3 className="pv-row-title">{a.title[locale]}</h3>
+                  <p className="pv-small mt-1">{a.text[locale]}</p>
+                </div>
+                <p className="pv-num shrink-0 text-right text-ink">
+                  + {money((c) => addOnPrice(page, o, a, c), formatCompact)}
+                  {a.monthlyIdr > 0 && <span className="block text-sm text-ink-2">+ {money((c) => atCost(page, a.monthlyIdr, c), formatCompact, t("perMonthShort"))}</span>}
+                </p>
               </li>
             ))}
           </ul>
-        </div>
-      </nav>
+        </SectionSplit>
+      )}
 
-      <SectionSplit id="brief" title={sectionTitle.brief}>
-        <dl className="grid gap-6">
-          {brief.map(([key, text]) => (
-            <div key={key}>
-              <dt className="pv-h3">{t(key)}</dt>
-              {(key === "scope" ? tr(text, locale).split(/\s(?=OUT:|TIDAK TERMASUK:)/) : [tr(text, locale)]).map((part) => (
-                <dd key={part} className="pv-body mt-1.5">
-                  {part}
-                </dd>
-              ))}
-            </div>
-          ))}
-          <div>
-            <dt className="pv-h3">{t("stackTitle")}</dt>
-            <dd className="mt-2">
-              <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                {stack.map(([key, text]) => (
-                  <div key={key}>
-                    <dt className="pv-meta">{t(key)}</dt>
-                    <dd className="pv-body">{text}</dd>
-                  </div>
-                ))}
-              </dl>
-            </dd>
-          </div>
-        </dl>
-      </SectionSplit>
-
-      <SectionSplit id="features" title={sectionTitle.features}>
-        <ul className="border-b border-line">
-          {epics.map((epic) => (
-            <li key={epic.id} id={`epic-${epic.id}`} className="border-t border-line">
-              <details className="group/row">
-                <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_4.5rem_6rem] [&::-webkit-details-marker]:hidden">
-                  <span className="pv-row-title">
-                    {tr(epic.name, locale)}
-                    <span aria-hidden="true" className="ml-2 inline-block text-ink-3 group-open/row:rotate-90">
-                      ›
-                    </span>
-                  </span>
-                  <span className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto">
-                    <Meter share={epic.hours / maxEpic} />
-                    <span className="pv-meta mt-1 block sm:hidden">{t("featureCount", { count: epic.features.length })}</span>
-                  </span>
-                  <span className="pv-meta text-right">{t("hours", { count: hrs(epic.hours) })}</span>
-                  <span className="hidden text-right font-semibold text-ink sm:block">{money((c) => featurePrice(page, epic.hours, c))}</span>
-                </summary>
-                <ScrollTable label={tr(epic.name, locale)} className="pb-4">
-                  <thead>
-                    <tr>
-                      <th scope="col">{t("colId")}</th>
-                      <th scope="col">{t("colFeature")}</th>
-                      <th scope="col">{t("colPriority")}</th>
-                      <th scope="col" className="text-right">
-                        {t("colHours")}
-                      </th>
-                      <th scope="col" className="text-right">
-                        {t("colPrice")}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {epic.features.map((f) => (
-                      <tr key={f.id}>
-                        <td className="whitespace-nowrap text-ink-3">{f.id}</td>
-                        <th scope="row" className="font-normal">
-                          <span className="text-ink">{tr(f.name, locale)}</span>
-                          <span className="mt-0.5 block text-ink-2">{tr(f.deliverable, locale)}</span>
-                          <span className="mt-0.5 block text-ink-3">{f.implementation}</span>
-                        </th>
-                        <td className="whitespace-nowrap">{t(f.priority)}</td>
-                        <td className="text-right">{hrs(f.hours)}</td>
-                        <td className="whitespace-nowrap text-right">{money((c) => featurePrice(page, f.hours, c))}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </ScrollTable>
-              </details>
-            </li>
-          ))}
-        </ul>
-        <dl className="mt-4 grid max-w-md gap-1.5 text-sm">
-          {[
-            [t("subtotal"), (c: Currency) => build[c].subtotal],
-            [t("contingencyLine", { percent: formatPercent(d.contingency, locale) }), (c: Currency) => build[c].contingency],
-          ].map(([label, fn]) => (
-            <div key={String(label)} className="flex justify-between gap-4">
-              <dt className="text-ink-2">{label as string}</dt>
-              <dd className="pv-num">{money(fn as (c: Currency) => number)}</dd>
-            </div>
-          ))}
-          <div className="flex justify-between gap-4 border-t border-line pt-1.5 font-semibold text-ink">
-            <dt>{t("buildPrice")}</dt>
-            <dd className="pv-num">{money((c) => build[c].total)}</dd>
-          </div>
-        </dl>
-      </SectionSplit>
-
-      <SectionSplit id="schedule" title={sectionTitle.schedule}>
-        <ScheduleBars
-          view={scheduleView(o)}
-          labels={{
-            phase: t("phaseCol"),
-            week: (n) => t("weekShort", { n }),
-            weekOf: (n) => t("weekOf", { n }),
-            milestones: t("milestones"),
-            tasks: t("taskSchedule"),
-            hours: (h) => t("hours", { count: hrs(h) }),
-          }}
-          tr={(s) => tr(s, locale)}
-        />
-      </SectionSplit>
-
-      <SectionSplit id="running" title={sectionTitle.running} intro={t("scenarioNote")}>
-        <h3 className="pv-h3">{t("costSplitTitle")}</h3>
-        <ul className="mt-4 grid gap-4" data-testid="cost-split">
-          {SCENARIOS.map((sc) => (
-            <li key={sc} className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1 sm:grid-cols-[8rem_minmax(0,1fr)_8rem]">
-              <span className="text-sm text-ink">{t(sc)}</span>
-              <SplitBar shares={monthlySplit(sc)} tones={["running", "maintenance"]} />
-              <span className="pv-num col-start-2 text-sm text-ink sm:col-start-auto sm:text-right">{money((c) => monthly(page, data, o, sc, c).total, formatTable, t("perMonthShort"))}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="pv-small mt-3 flex flex-wrap gap-x-5 gap-y-1">
-          <Swatch tone="running">{t("atCost")}</Swatch>
-          <Swatch tone="maintenance">{t("maintenance")}</Swatch>
-        </p>
-        <ScrollTable label={sectionTitle.running} className="mt-10">
-          <thead>
-            <tr>
-              <th scope="col">{t("colComponent")}</th>
-              {scenarioCols}
-            </tr>
-          </thead>
-          {categories.map((cat) => (
-            <tbody key={cat}>
-              <tr>
-                <th colSpan={4} scope="colgroup" className="pv-meta pt-4">
-                  {tr(cat, locale)}
-                </th>
-              </tr>
-              {neededLines
-                .filter((l) => l.category === cat)
-                .map((l) => (
-                  <tr key={l.component}>
-                    <th scope="row" className="font-normal">
-                      <details>
-                        <summary className="cursor-pointer text-ink">{tr(l.component, locale)}</summary>
-                        <span className="mt-1 block text-ink-2">{tr(l.purpose, locale)}</span>
-                        <span className="mt-1 block text-ink-3">
-                          {l.provider}. {l.configuration}
-                        </span>
-                        {l.note && <span className="mt-1 block text-ink-3">{tr(l.note, locale)}</span>}
-                      </details>
-                    </th>
-                    {SCENARIOS.map((s) => (
-                      <td key={s} className="whitespace-nowrap text-right">
-                        {l[s] === null ? na : money((c) => (c === "idr" ? l[s]! : l[s]! / page.fxIdrPerUsd))}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-            </tbody>
-          ))}
-          <tbody>
-            {(["infra", "ai"] as const).map((k) => (
-              <tr key={k}>
-                <th scope="row">{t(k === "infra" ? "monthlyInfra" : "monthlyAi")}</th>
-                {SCENARIOS.map((s) => (
-                  <td key={s} className="whitespace-nowrap text-right">
-                    {money((c) => monthly(page, data, o, s, c)[k])}
-                  </td>
-                ))}
-              </tr>
-            ))}
-            <tr>
-              <th scope="row">{t("maintenance")}</th>
-              {SCENARIOS.map((s) => {
-                const m = maintenanceHours(data, o, s);
-                return (
-                  <td key={s} className="whitespace-nowrap text-right">
-                    {money((c) => monthly(page, data, o, s, c).maintenance)}
-                    <span className="block text-ink-3">
-                      {m.name}, {t("hours", { count: m.hours })}
-                    </span>
-                  </td>
-                );
-              })}
-            </tr>
-            <tr>
-              <th scope="row" className="text-ink">
-                {t("totalMonthly")}
-              </th>
-              {SCENARIOS.map((s) => (
-                <td key={s} className="whitespace-nowrap text-right font-semibold text-ink">
-                  {money((c) => monthly(page, data, o, s, c).total)}
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </ScrollTable>
-
-        {notNeeded.length > 0 && (
-          <details className="mt-4">
-            <summary className="pv-go cursor-pointer">
-              {t("notNeeded")} ({notNeeded.length})
-            </summary>
-            <ul className="mt-3 grid gap-2">
-              {notNeeded.map((l) => (
-                <li key={l.component} className="pv-small">
-                  <span className="text-ink">{tr(l.component, locale)}</span>: {tr(l.note, locale)}
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-
-        <h3 className="pv-h3 mt-10">{t("setupTitle")}</h3>
-        <ScrollTable label={t("setupTitle")} className="mt-3">
-          <thead>
-            <tr>
-              <th scope="col">{t("colComponent")}</th>
-              {scenarioCols}
-            </tr>
-          </thead>
-          <tbody>
-            {d.setup.map((s) => (
-              <tr key={s.item}>
-                <th scope="row" className="font-normal">
-                  <span className="text-ink">{tr(s.item, locale)}</span>
-                  <span className="mt-0.5 block text-ink-3">{tr(s.basis, locale)}</span>
-                </th>
-                {SCENARIOS.map((sc) => (
-                  <td key={sc} className="whitespace-nowrap text-right">
-                    {s[sc] === null ? na : money((c) => (c === "idr" ? s[sc]! : s[sc]! / page.fxIdrPerUsd))}
-                  </td>
-                ))}
-              </tr>
-            ))}
-            <tr>
-              <th scope="row" className="text-ink">
-                {t("setupTotal")}
-              </th>
-              {SCENARIOS.map((sc) => (
-                <td key={sc} className="whitespace-nowrap text-right font-semibold text-ink">
-                  {money((c) => setupCost(page, o, sc, c))}
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </ScrollTable>
-      </SectionSplit>
-
-      <SectionSplit id="totals" title={sectionTitle.totals} intro={t("totalsNote", { count: warrantyMonths(page) + 1 })}>
-        <ScrollTable label={sectionTitle.totals}>
-          <thead>
-            <tr>
-              <th scope="col" />
-              {scenarioCols}
-            </tr>
-          </thead>
-          <tbody>
-            {HORIZONS.map((n) => (
-              <tr key={n}>
-                <th scope="row">{t("months", { count: n })}</th>
-                {SCENARIOS.map((s) => (
-                  <td key={s} className={`whitespace-nowrap text-right ${s === "standard" ? "font-semibold text-ink" : ""}`}>
-                    {money((c) => totalFor(page, data, o, s, n, c))}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </ScrollTable>
-      </SectionSplit>
-
-      <SectionSplit id="payments" title={sectionTitle.payments}>
+      <SectionSplit id="timeline" title={t("timelineTitle")} className="pv-sec-s">
+        <ScheduleBars view={scheduleView(o)} labels={{ phase: t("phaseCol"), week: (n) => t("weekShort", { n }), range: (a, b) => (a === b ? t("weekOf", { n: a }) : `${t("weekOf", { n: a })} - ${b}`) }} tr={(s) => tr(s, locale)} />
+        <h3 className="pv-h3 mt-10 mb-5">{t("payments")}</h3>
         <PaymentTimeline
           weekLabel={(n) => t("weekOf", { n })}
           items={d.payments.map((p) => ({
@@ -506,16 +203,13 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
             trigger: tr(p.trigger, locale),
             week: Number(p.week.replace(/^W/, "")),
             share: formatPercent(p.share, locale),
-            amount: money((c) => build[c].total * p.share),
+            amount: money((c) => buildFrom(page, o, c) * p.share),
           }))}
         />
-        <p className="pv-small mt-8">
-          {t("rateFrom")}: <Money amounts={each((c) => formatExact(page.rates[c], c, locale))} suffix={t("perHour")} />
-        </p>
       </SectionSplit>
 
       {proof.length > 0 && (
-        <SectionSplit id="proof" title={sectionTitle.proof} intro={t("builtBeforeIntro")}>
+        <SectionSplit id="proof" title={t("builtBeforeTitle")} intro={t("builtBeforeIntro")} className="pv-sec-s">
           <ul className="grid gap-4 sm:grid-cols-2" data-testid="built-before">
             {proof.map((pod) => (
               <li key={pod.slug} className="hq-glow relative rounded-[var(--radius-card)] border border-line bg-surface p-5">
@@ -531,17 +225,109 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
         </SectionSplit>
       )}
 
-      <SectionSplit id="assumptions" title={sectionTitle.assumptions} intro={t("quoteNote")}>
-        <ol className="grid list-decimal gap-2 pl-5">
-          {d.assumptions.map((a) => (
-            <li key={a} className="pv-body">
-              {tr(a, locale)}
-            </li>
-          ))}
-        </ol>
+      <SectionSplit id="breakdown" title={t("breakdownTitle")} intro={t("breakdownIntro")} className="pv-sec-s">
+        <div className="border-b border-line">
+          <Fold id="features" title={t("featuresTitle")}>
+            <dl className="grid gap-6 sm:grid-cols-2">
+              {featureGroups(o).map((g) => (
+                <div key={g.id}>
+                  <dt className="pv-meta">{tr(g.name, locale)}</dt>
+                  {g.features.map((f) => (
+                    <dd key={f.id} className="mt-2 text-sm">
+                      <span className="text-ink">{tr(f.name, locale)}</span>
+                      <span className="block text-ink-2">{tr(f.deliverable, locale)}</span>
+                    </dd>
+                  ))}
+                </div>
+              ))}
+            </dl>
+          </Fold>
+          <Fold id="technical" title={t("technicalTitle")}>
+            <h4 className="pv-meta">{t("stackTitle")}</h4>
+            <div className="mt-3" data-testid="stack">
+              <ChipList items={o.stack} label={t("stackTitle")} logos />
+            </div>
+            <h4 className="pv-meta mt-6">{t("architecture")}</h4>
+            <p className="pv-body mt-2">{o.architecture?.[locale] ?? tr(d.brief.architecture, locale)}</p>
+          </Fold>
+          <Fold id="costs" title={t("costsTitle")}>
+            <p className="pv-body">{t("largerNote")}</p>
+            <ScrollTable label={t("costsTitle")} className="mt-6">
+              {scenarioHead}
+              {categories.map((cat) => (
+                <tbody key={cat}>
+                  <tr>
+                    <th colSpan={SHOWN_SCENARIOS.length + 1} scope="colgroup" className="pv-meta pt-4">
+                      {tr(cat, locale)}
+                    </th>
+                  </tr>
+                  {lines
+                    .filter((l) => l.category === cat)
+                    .map((l) => (
+                      <tr key={l.component}>
+                        <th scope="row" className="font-normal">
+                          <span className="text-ink">{tr(l.component, locale)}</span>
+                          <span className="block text-ink-3">{l.provider}</span>
+                        </th>
+                        {SHOWN_SCENARIOS.map((s) => (
+                          <td key={s} className="whitespace-nowrap text-right">
+                            {l[s] === null ? <span className="text-ink-3">{t("included")}</span> : money((c) => atCost(page, l[s]!, c))}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                </tbody>
+              ))}
+              <tbody>
+                <tr>
+                  <th scope="row">{t("maintenance")}</th>
+                  {SHOWN_SCENARIOS.map((s) => (
+                    <td key={s} className="whitespace-nowrap text-right">
+                      {money((c) => monthly(page, data, o, s, c).maintenance)}
+                      <span className="block text-ink-3">{t("maintenanceHours", { name: maintenanceHours(data, o, s).name })}</span>
+                    </td>
+                  ))}
+                </tr>
+                {totalRow(t("totalMonthly"), (s, c) => monthly(page, data, o, s, c).total)}
+              </tbody>
+            </ScrollTable>
+            <ScrollTable label={t("setupTotal")} className="mt-8">
+              {scenarioHead}
+              <tbody>
+                {setup.map((l) => (
+                  <tr key={l.item}>
+                    <th scope="row" className="font-normal text-ink">
+                      {tr(l.item, locale)}
+                    </th>
+                    {SHOWN_SCENARIOS.map((s) => (
+                      <td key={s} className="whitespace-nowrap text-right">
+                        {l[s] === null ? <span className="text-ink-3">{t("na")}</span> : money((c) => atCost(page, l[s]!, c))}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+                {totalRow(t("setupTotal"), (s, c) => setupCost(page, o, s, c))}
+              </tbody>
+            </ScrollTable>
+          </Fold>
+          <Fold id="terms" title={t("termsTitle")}>
+            <h4 className="pv-meta">{t("acceptance")}</h4>
+            <p className="pv-body mt-2">{o.acceptance?.[locale] ?? tr(d.brief.acceptance, locale)}</p>
+            <ul className="mt-6 grid list-disc gap-2 pl-5">
+              {terms.map((term) => (
+                <li key={term} className="pv-body">
+                  {term}
+                </li>
+              ))}
+              <li className="pv-body">
+                <Money amounts={each((c) => t("termChanges", { rate: formatExact(page.rates[c], c, locale) }))} />
+              </li>
+            </ul>
+          </Fold>
+        </div>
         <p className="mt-8 flex flex-wrap items-center gap-6">
           <Link href="/contact" className="pv-btn pv-btn-primary">
-            {t("cta")}
+            {t("ctaProject")}
           </Link>
           <Link href="/pricing" className="pv-go">
             {page.title[locale]}

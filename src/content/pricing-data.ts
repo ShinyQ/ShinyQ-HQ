@@ -74,7 +74,8 @@ export type PricingOfferings = z.infer<typeof PricingOfferingsSchema>;
 
 /**
  * Every string of the data, for the safety lint; with `translatable`, only the prose the pages show in the reader's
- * language (technical specs, provider names, configurations and IDs stay as written).
+ * language. Everything else (briefs, notes, tiers, technical specs, provider names) stays in English and off the page:
+ * the plain-language copy lives in content/pricing.json.
  */
 export function offeringTexts(data: PricingOfferings, options: { translatable?: boolean } = {}): string[] {
   const out: string[] = [];
@@ -83,17 +84,17 @@ export function offeringTexts(data: PricingOfferings, options: { translatable?: 
   for (const p of data.packages) add(p.response, p.bestFor);
   for (const i of data.inclusions) add(i.service, i.basic, i.standard, i.extended, i.definition);
   for (const o of data.offerings) {
-    add(o.tier, ...Object.values(o.brief), ...o.epics.map((e) => e.name), ...o.phases.map((p) => p.name));
+    add(o.brief.architecture, o.brief.acceptance, ...o.epics.map((e) => e.name), ...o.phases.map((p) => p.name));
     for (const f of o.features) add(f.name, f.deliverable);
-    add(...o.milestones.map((m) => m.name));
-    for (const i of o.infra) add(i.category, i.component, i.note, i.purpose);
-    for (const s of o.setup) add(s.item, s.basis);
+    for (const i of o.infra) add(i.category, i.component);
+    for (const s of o.setup) add(s.item);
     for (const p of o.payments) add(p.name, p.trigger);
-    add(...o.assumptions);
     if (!options.translatable) {
+      add(o.tier, ...Object.values(o.brief), ...o.assumptions, ...o.milestones.map((m) => m.name));
       add(...Object.values(o.stack), o.maintenance.lean, o.maintenance.standard, o.maintenance.production);
       for (const f of o.features) add(f.implementation, f.reuse, f.epic, f.phase);
-      for (const i of o.infra) add(i.type, i.provider, i.configuration);
+      for (const i of o.infra) add(i.type, i.provider, i.configuration, i.note, i.purpose);
+      for (const s of o.setup) add(s.basis);
       for (const p of o.payments) add(p.week);
     }
   }
