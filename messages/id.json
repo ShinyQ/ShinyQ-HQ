@@ -227,6 +227,9 @@
     "source": "Source code di GitHub"
   },
   "pricing": {
+    "rateLabel": "Tarif per jam",
+    "perHour": " / jam",
+    "rateNote": "Harga proyek di bawah bersifat tetap dan dihitung dari tarif ini. Pekerjaan tambahan juga memakainya.",
     "builtBeforeTitle": "Pernah Dibangun",
     "builtBeforeIntro": "Pekerjaan sejenis yang sudah dikirim, beserta hasilnya.",
     "similarScope": "Harga untuk pekerjaan serupa",

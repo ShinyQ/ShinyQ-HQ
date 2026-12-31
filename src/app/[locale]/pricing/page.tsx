@@ -33,6 +33,13 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
         <h1 className="pv-d-l">{page.title[locale]}</h1>
         <p className="pv-lead mt-4 text-ink">{page.kicker[locale]}</p>
         <p className="pv-body mt-3 max-w-[60ch] text-ink-2">{page.lead[locale]}</p>
+        <dl className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1" data-testid="hourly-rate">
+          <dt className="pv-meta">{t("rateLabel")}</dt>
+          <dd className="pv-num text-3xl text-ink">
+            <Money amounts={each((c) => formatExact(page.rates[c], c, locale))} suffix={t("perHour")} />
+          </dd>
+          <dd className="pv-small basis-full text-ink-2">{t("rateNote")}</dd>
+        </dl>
       </header>
 
       <section aria-labelledby="projects-title" className="pv-wrap mt-10">

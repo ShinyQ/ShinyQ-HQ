@@ -227,6 +227,9 @@
     "source": "Source code on GitHub"
   },
   "pricing": {
+    "rateLabel": "Hourly rate",
+    "perHour": " / hour",
+    "rateNote": "Project prices below are fixed and based on this rate. Extra work uses it too.",
     "builtBeforeTitle": "Built Before",
     "builtBeforeIntro": "Delivered work of the same kind, with its results.",
     "similarScope": "Pricing for similar work",
