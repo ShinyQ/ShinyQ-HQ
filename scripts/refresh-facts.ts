@@ -22,6 +22,12 @@ const CONTENT_FILE = path.join(process.cwd(), "content", "site-content.json");
 /** A refreshed count that falls below this share of the previous one is treated as a fetch problem. */
 export const MAX_DROP = 0.5;
 
+/**
+ * GitHub's yearly total can be a few off the sum of its own days (12,398 against 12,396 on 2026-12-27). Up to this share
+ * (at least 5) the days win; a larger gap means a broken payload.
+ */
+export const MAX_TOTAL_MISMATCH = 0.001;
+
 export const CONTRIBUTIONS_QUERY = `query($login: String!) {
   user(login: $login) {
     contributionsCollection {
@@ -70,7 +76,7 @@ const plusDay = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86_40
 
 /**
  * The daily calendar in its compact form: the first date, one level digit and one count per day.
- * Throws on an unknown level, a missing or repeated day, or counts that do not add up to the total.
+ * Throws on an unknown level, a missing or repeated day, or counts that miss the total by more than MAX_TOTAL_MISMATCH.
  */
 export function parseCalendar(json: unknown): ContributionCalendar {
   const calendar = calendarOf(json);
@@ -94,7 +100,7 @@ export function parseCalendar(json: unknown): ContributionCalendar {
     expected = plusDay(expected);
   }
   const parsed = ContributionCalendarSchema.parse({ start: days[0].date, levels, counts });
-  if (calendarTotal(parsed) !== total) throw new Error(`GitHub calendar: days add up to ${calendarTotal(parsed)}, not ${total}`);
+  if (Math.abs(calendarTotal(parsed) - total) > Math.max(5, total * MAX_TOTAL_MISMATCH)) throw new Error(`GitHub calendar: days add up to ${calendarTotal(parsed)}, not ${total}`);
   return parsed;
 }
 
@@ -130,15 +136,15 @@ function guard(next: number | undefined, prev: number | undefined, label: string
 
 /**
  * Merges fresh values into the previous facts. A failed fetch (undefined) keeps the previous value;
- * a suspicious drop keeps it too. The contribution total and the calendar travel together, so the
- * calendar always adds up to the total: a missing or rejected calendar keeps the previous pair.
+ * a suspicious drop keeps it too. The contribution total and the calendar travel together: the
+ * total is the sum of the calendar's days, and a missing or rejected calendar keeps the previous pair.
  * `asOf` changes only when a value changed.
  */
 export function mergeFacts(prev: DynamicFacts | undefined, fetched: Fetched, today: string, warn: (message: string) => void = () => {}): { facts: DynamicFacts; changed: boolean } {
   const next: Omit<DynamicFacts, "asOf"> = {};
   const gh = fetched.github;
   if (gh) {
-    let contributionsLastYear = guard(gh.contributionsLastYear, prev?.github?.contributionsLastYear, "GitHub contributions", warn);
+    let contributionsLastYear = guard(gh.calendar ? calendarTotal(gh.calendar) : gh.contributionsLastYear, prev?.github?.contributionsLastYear, "GitHub contributions", warn);
     const publicRepos = guard(gh.publicRepos, prev?.github?.publicRepos, "GitHub public repos", warn);
     let calendar = gh.calendar && calendarTotal(gh.calendar) === contributionsLastYear ? gh.calendar : undefined;
     const prevGh = prev?.github;

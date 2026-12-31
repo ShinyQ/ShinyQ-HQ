@@ -81,7 +81,7 @@ describe("API parsing", () => {
     const gap = calendarPayload(cal);
     gap.data.user.contributionsCollection.contributionCalendar.weeks[10].contributionDays.splice(2, 1);
     expect(() => parseCalendar(gap)).toThrow(/date/);
-    expect(() => parseCalendar(calendarPayload(cal, 7543))).toThrow(/7543/);
+    for (const total of [7500, 7600]) expect(() => parseCalendar(calendarPayload(cal, total))).toThrow(new RegExp(String(total)));
     expect(() => parseCalendar(graphql)).toThrow();
     expect(() => parseCalendar({ errors: [{ message: "Bad credentials" }] })).toThrow(/Bad credentials/);
   });
@@ -134,6 +134,15 @@ describe("mergeFacts", () => {
     expect(changed).toBe(true);
     expect(facts.github?.contributionsLastYear).toBe(7542);
     expect(facts.github?.calendar?.start).toBe("2025-11-09");
+  });
+
+  it("accepts a total a few off its own days, as GitHub reports at times, and publishes the sum of the days", () => {
+    const cal = year(7542);
+    for (const total of [7540, 7543, 7544]) {
+      const payload = calendarPayload(cal, total);
+      const { facts } = mergeFacts(prev, { github: { login: "ShinyQ", contributionsLastYear: parseContributions(payload), publicRepos: 171, calendar: parseCalendar(payload) } }, "2026-10-12");
+      expect(facts.github).toMatchObject({ contributionsLastYear: 7542, calendar: cal });
+    }
   });
 
   it("keeps the previous total with the previous calendar when the calendar is missing", () => {
