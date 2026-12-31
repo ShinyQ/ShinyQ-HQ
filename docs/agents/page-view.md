@@ -292,9 +292,10 @@ never a contents target.
 - `src/app/global-not-found.tsx` (owner decision 2026-10-25): "Rover took a wrong turn", in English with one
   Indonesian line (`lang="id"`), because the bad URL may carry no locale. Strings: the `notFound` namespace, read
   straight from `messages/*.json`; `robots` is `noindex, follow`.
-- Hallmark posture Corridor: the rover, the status code as a large muted numeral (aria-hidden, in place of the old
-  "404 · Off the map" eyebrow; `notFound.kicker` stays in the messages), the title, the body and the Indonesian line.
-- Three ways out in a `nav` named "Ways back" (`notFound.waysBack`): View the CV first (primary, `/en/cv`,
+- Layout (owner decision 2026-12-31): a small header with the site logo (home), then the status code as one large numeral
+  with the mascot rover as its zero (aria-hidden; `notFound.kicker` stays in the messages), the title, the body and the
+  Indonesian line.
+- Three ways out as cards (equal height, title and hint) in a `nav` named "Ways back" (`notFound.waysBack`): View the CV first (cyan border, `/en/cv`,
   `not-found-cv`), See the work (`/en/labs`, `not-found-work`), and Home with English and Bahasa Indonesia links.
 - "Did you mean": `DidYouMean` (`src/components/DidYouMean.tsx`, a client island) fetches
   `/data/routes/index.json` after paint and shows `suggestRoute(location.pathname, routes)` as a link
@@ -307,8 +308,8 @@ never a contents target.
   - The suggestion sits in a `role="status"` live region that is always rendered with a reserved line (`min-h-6`), so
     the late answer shifts nothing.
 - Works without JavaScript; only the suggestion needs it.
-- Styles: utility classes and the shared `pv-` classes, plus `src/app/not-found.module.css` for the rover's glow and
-  wobble only (nothing 404-only goes into `globals.css`). The module hand-copies the two selectors of the
+- Styles: utility classes and the shared `pv-` classes, plus `src/app/not-found.module.css` for the status code,
+  the rover's look-around and the home links only (nothing 404-only goes into `globals.css`). The module hand-copies the two selectors of the
   `motion-reduce` variant (`:root[data-motion="reduced"]` and the `prefers-reduced-motion` media query under
   `:root:not([data-motion="full"])`) because `@reference` / `@variant` does not resolve in a CSS module; keep them in
   step with `globals.css`.
