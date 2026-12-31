@@ -26,7 +26,7 @@ export default function GlobalNotFound() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={`mx-auto ${styles.rover}`}
-            src="/brand/rover-mark.svg"
+            src="/brand/site-mark.svg"
             alt=""
             width={88}
             height={88}

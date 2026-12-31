@@ -10,7 +10,7 @@ import { webpChunks, webpSize } from "../helpers/webp";
 
 const pub = (src: string) => path.join(process.cwd(), "public", src);
 /** The rover brand mark files (scripts/brand-marks.ts) and their README; everything else in public/brand is a photo. */
-const BRAND_FILES = ["README.md", "rover-lockup-light.svg", "rover-lockup.svg", "rover-mark-glyph.svg", "rover-mark-mono.svg", "rover-mark.svg"];
+const BRAND_FILES = ["README.md", "rover-mark-glyph.svg", "rover-mark-mono.svg", "rover-mark.svg", "site-lockup-light.svg", "site-lockup.svg", "site-mark-glyph.svg", "site-mark-mono.svg", "site-mark.svg"];
 
 describe("owner portrait (C5 revised 2026-10-13)", () => {
   it("ships square WebPs without metadata at every width", () => {

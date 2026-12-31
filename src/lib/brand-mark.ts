@@ -1,11 +1,11 @@
 /**
- * The ShinyQ HQ brand mark (owner pick 2026-10-15, "Screen Rover"): the mascot rover's head seen from
+ * The mascot mark (the site logo until 2026-12-31, now `src/lib/site-mark.ts`; owner pick 2026-10-15, "Screen Rover"): the mascot rover's head seen from
  * the front, drawn on a 120 x 120 grid. It follows the 3D rover (`src/experience/rover/Rover.tsx`): a
  * head about 1.2 wide by 1.1 tall, a screen covering three quarters of its width, the default `^_^`
  * face, the antenna right of center with its pink tip, and a tread with three wheels on each side.
  *
- * One source for every rendering: `scripts/brand-marks.ts` writes the files in `public/brand/` and the
- * app icons from it, `RoverMark` inlines it in the Classic site header (the boot card shows the tile file), and
+ * One source for every rendering: `scripts/brand-marks.ts` writes the files in
+ * `public/brand/` from it, `RoverMark` inlines it in Ask Rover Assistant, and
  * `tests/unit/brand-mark.test.tsx` keeps the committed files equal to it. Pure, no imports.
  */
 
@@ -125,5 +125,4 @@ export const MARK_FILES: Readonly<Record<string, () => string>> = {
   "public/brand/rover-mark.svg": () => roverMarkSvg("tile"),
   "public/brand/rover-mark-glyph.svg": () => roverMarkSvg("glyph"),
   "public/brand/rover-mark-mono.svg": () => roverMarkSvg("mono"),
-  "src/app/icon.svg": () => roverMarkSvg("tile", { id: "icon" }),
 };

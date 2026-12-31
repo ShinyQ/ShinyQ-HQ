@@ -94,7 +94,7 @@ export async function FeaturedProject({ pod, locale, stack = false }: { pod: Pod
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={image.thumb} alt="" width={480} height={300} loading="lazy" decoding="async" />
               ) : (
-                <ProjectPlaceholder id={`ph-film-${pod.slug}-${i}`} title={pod.title[locale]} wing={pod.wing} size="film" />
+                <ProjectPlaceholder title={pod.title[locale]} wing={pod.wing} size="film" />
               )}
             </li>
           ))}

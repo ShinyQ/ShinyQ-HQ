@@ -1,5 +1,5 @@
 import type { Wing } from "@/content/schema";
-import { RoverMark } from "../RoverMark";
+import { SiteMark } from "../SiteMark";
 
 const MINOR = new Set(["a", "an", "and", "of", "for", "the", "to", "in", "on", "with", "dan", "di", "ke", "untuk", "yang", "dengan"]);
 
@@ -13,13 +13,13 @@ export function projectInitials(title: string): string {
 }
 
 /**
- * Stand-in for a project screenshot when the pod has no gallery (owner request 2026-10-16): the rover glyph
+ * Stand-in for a project screenshot when the pod has no gallery (owner request 2026-10-16): the site logo
  * and the title's initials on a wing-tinted gradient. CSS and inline SVG only, decorative.
  */
-export function ProjectPlaceholder({ id, title, wing, size }: { id: string; title: string; wing: Wing; size: "row" | "film" | "card" }) {
+export function ProjectPlaceholder({ title, wing, size }: { title: string; wing: Wing; size: "row" | "film" | "card" }) {
   return (
     <span className={`pv-ph pv-ph-${size}`} data-wing={wing} data-project-placeholder="" aria-hidden="true">
-      <RoverMark id={id} size={size === "film" ? 22 : size === "row" ? 30 : 56} variant="glyph" className="pv-ph-mark" />
+      <SiteMark size={size === "film" ? 22 : size === "row" ? 30 : 56} className="pv-ph-mark text-ink" />
       {size !== "film" && <span className="pv-ph-initials">{projectInitials(title)}</span>}
     </span>
   );

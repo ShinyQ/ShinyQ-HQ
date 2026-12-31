@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://shinyq.my.id"><img src="public/brand/rover-mark.svg" width="88" height="88" alt="ShinyQ HQ rover mark"></a>
+<a href="https://shinyq.my.id"><img src="public/brand/site-mark.svg" width="88" height="88" alt="ShinyQ HQ logo"></a>
 
 # ShinyQ HQ
 

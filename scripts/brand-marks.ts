@@ -1,25 +1,28 @@
 #!/usr/bin/env bun
 /**
- * Writes every rendering of the rover brand mark from `src/lib/brand-mark.ts`:
+ * Writes every rendering of the site logo (`src/lib/site-mark.ts`) and the mascot mark (`src/lib/brand-mark.ts`):
  *
- *   public/brand/rover-mark.svg         app tile (dark rounded square)
- *   public/brand/rover-mark-glyph.svg   the mark alone, transparent background
- *   public/brand/rover-mark-mono.svg    one color (currentColor; black where nothing sets it)
- *   public/brand/rover-lockup.svg       mark plus the "ShinyQ HQ" wordmark, for dark backgrounds
- *   public/brand/rover-lockup-light.svg the same, for light backgrounds
+ *   public/brand/site-mark.svg          app tile (dark rounded square)
+ *   public/brand/site-mark-glyph.svg    the logo alone, for dark backgrounds
+ *   public/brand/site-mark-mono.svg     one color (currentColor; black where nothing sets it)
+ *   public/brand/site-lockup.svg        logo plus the "ShinyQ HQ" wordmark, for dark backgrounds
+ *   public/brand/site-lockup-light.svg  the same, for light backgrounds
+ *   public/brand/rover-mark*.svg        the mascot: tile, glyph and mono
  *   src/app/icon.svg                    favicon (Next.js metadata icon)
  *   src/app/apple-icon.png              180 px home screen icon (full bleed: iOS rounds it)
  *   src/app/favicon.ico                 16, 32 and 48 px PNGs for browsers without SVG favicons
  *
  * The lockup outlines the wordmark with fonttools (scripts/brand-wordmark.py), so it needs python3 with
- * fonttools and brotli. tests/unit/brand-mark.test.tsx keeps the SVG marks equal to the module.
+ * fonttools and brotli. tests/unit/site-mark.test.tsx and brand-mark.test.tsx keep the SVG marks
+ * equal to the modules.
  *
  *   bun scripts/brand-marks.ts
  */
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { BRAND_COLORS, MARK, MARK_FILES, MARK_LABEL, roverMarkBody, roverMarkSvg } from "../src/lib/brand-mark";
+import { MARK_FILES } from "../src/lib/brand-mark";
+import { SITE_MARK, SITE_MARK_COLORS, SITE_MARK_FILES, siteMarkBody, siteMarkSvg } from "../src/lib/site-mark";
 
 const root = path.resolve(import.meta.dir, "..");
 const out = (p: string) => path.join(root, p);
@@ -40,32 +43,25 @@ function wordmark(): Wordmark {
   return JSON.parse(run.stdout.toString()) as Wordmark;
 }
 
-function lockup(w: Wordmark, ink: string): string {
+function lockup(w: Wordmark, ink: string, accent: string): string {
+  const { size } = SITE_MARK;
   const cap = 44;
   const scale = cap / w.capHeight;
-  const x = 140;
-  const baseline = MARK.size / 2 + cap / 2;
+  const x = 118;
   const width = Math.ceil(x + w.width * scale + 6);
   const [name, hq] = w.words;
-  // userSpaceOnUse resolves in the referencing path's space, which is the scaled font space.
-  const hqX0 = hq.x0;
-  const hqX1 = hq.x0 + hq.advance;
-  const C = BRAND_COLORS;
-  const tf = `translate(${x} ${baseline}) scale(${scale.toFixed(5)})`;
+  const tf = `translate(${x} ${size / 2 + cap / 2}) scale(${scale.toFixed(5)})`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${MARK.size}" viewBox="0 0 ${width} ${MARK.size}" role="img" aria-label="${LOCKUP_LABEL}">` +
-    `<title>${LOCKUP_LABEL}</title>` +
-    `<defs><linearGradient id="lk-hq" gradientUnits="userSpaceOnUse" x1="${Math.round(hqX0)}" y1="0" x2="${Math.round(hqX1)}" y2="0">` +
-    `<stop offset="0" stop-color="${C.cyan}"/><stop offset=".55" stop-color="${C.indigo}"/><stop offset="1" stop-color="${C.lilac}"/></linearGradient></defs>` +
-    `<g>${roverMarkBody("glyph", "lk")}</g>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${size}" viewBox="0 0 ${width} ${size}" role="img" aria-label="${LOCKUP_LABEL}">` +
+    `<title>${LOCKUP_LABEL}</title>${siteMarkBody({ ink, accent })}` +
     `<path transform="${tf}" fill="${ink}" d="${name.d}"/>` +
-    `<path transform="${tf}" fill="url(#lk-hq)" d="${hq.d}"/>` +
+    `<path transform="${tf}" fill="${ink}" opacity=".62" d="${hq.d}"/>` +
     `</svg>\n`
   );
 }
 
 async function png(svg: string, size: number): Promise<Buffer> {
-  return sharp(Buffer.from(svg), { density: (72 * size * 4) / MARK.size })
+  return sharp(Buffer.from(svg), { density: (72 * size * 4) / SITE_MARK.size })
     .resize(size, size)
     .png()
     .toBuffer();
@@ -94,13 +90,14 @@ function ico(images: { size: number; data: Buffer }[]): Buffer {
 }
 
 if (import.meta.main) {
-  for (const [file, make] of Object.entries(MARK_FILES)) writeFileSync(out(file), make());
+  for (const [file, make] of Object.entries({ ...MARK_FILES, ...SITE_MARK_FILES })) writeFileSync(out(file), make());
   const w = wordmark();
-  writeFileSync(out("public/brand/rover-lockup.svg"), lockup(w, "#F4F4F5"));
-  writeFileSync(out("public/brand/rover-lockup-light.svg"), lockup(w, "#0A0A12"));
-  writeFileSync(out("src/app/apple-icon.png"), await png(roverMarkSvg("tile", { tileRadius: 0 }), 180));
+  const C = SITE_MARK_COLORS;
+  writeFileSync(out("public/brand/site-lockup.svg"), lockup(w, C.ink, C.accent));
+  writeFileSync(out("public/brand/site-lockup-light.svg"), lockup(w, C.inkOnLight, C.accentOnLight));
+  writeFileSync(out("src/app/apple-icon.png"), await png(siteMarkSvg("tile", { tileRadius: 0 }), 180));
   const sizes = [16, 32, 48];
-  const tile = roverMarkSvg("tile");
+  const tile = siteMarkSvg("tile");
   writeFileSync(out("src/app/favicon.ico"), ico(await Promise.all(sizes.map(async (size) => ({ size, data: await png(tile, size) })))));
-  console.log(`wrote ${Object.keys(MARK_FILES).length + 4} files (${MARK_LABEL})`);
+  console.log(`wrote ${Object.keys(MARK_FILES).length + Object.keys(SITE_MARK_FILES).length + 4} files`);
 }
