@@ -1,7 +1,7 @@
 import { MARK, roverMarkBody, type MarkVariant } from "@/lib/brand-mark";
 
 /**
- * The rover brand mark inline (`src/lib/brand-mark.ts`), for the Classic site header. No hooks, so
+ * The mascot mark inline (`src/lib/brand-mark.ts`), for Ask Rover Assistant. No hooks, so
  * server and client components can render it. Decorative: the owner's name or a title always sits next
  * to it. `id` must be unique on the page (it prefixes the gradient ids).
  */

@@ -55,7 +55,7 @@ Paths are relative to the repository root. Three paths are not in a fresh checko
 ## public/
 
 - `public/brand/`: committed brand assets.
-  - The rover brand mark (owner decision): `rover-mark.svg` tile, `-glyph`, `-mono`, `rover-lockup{,-light}.svg`; written by `bun scripts/brand-marks.ts` from `src/lib/brand-mark.ts` (see its README).
+  - The site logo (owner decision): `site-mark.svg` tile, `-glyph`, `-mono`, `site-lockup{,-light}.svg` from `src/lib/site-mark.ts`, and the mascot `rover-mark{,-glyph,-mono}.svg` from `src/lib/brand-mark.ts`; all written by `bun scripts/brand-marks.ts` (see its README).
   - The owner portrait: 160, 320, 640 px square WebP, `src/lib/brand-photo.ts`; HUD profile card, L1 Highlights Hall, and the landing hero and About through `Portrait`.
 - `public/fonts/3d/`: in-world troika fonts.
   - Subset WOFF cuts under content-hashed names (`bun scripts/troika-fonts.ts` from `src/assets/fonts/troika/`, manifest `src/experience/troika-fonts.json`).
@@ -111,7 +111,7 @@ Paths are relative to the repository root. Three paths are not in a fresh checko
 - `scripts/logo-atlas.ts`: draws every L1 wall logo into one quantized, lossless WebP atlas with headless Chromium (`bun run logo:atlas`); `--check` (part of `build`) and `tests/unit/logo-atlas.test.ts` fail when it is stale. Its `writeAtlas` also serves `scripts/engine-atlas.ts` (`bun run engine:atlas`): the B1 Stack Halo atlas of the build story's stack and the agents' tools, checked the same way.
 - `scripts/validate-fragment.ts`: schema, forbidden patterns and Title Case check for content files.
 - `scripts/docs-index.ts`: prints the owner decisions log (`docs/decisions/`) and the plans table (each plan's `Status:` line) at read time; nothing it prints is committed.
-- `scripts/brand-marks.ts`: writes the rover brand mark files (public/brand/, src/app/icon.svg, apple-icon.png, favicon.ico) from `src/lib/brand-mark.ts`; the lockup wordmark is outlined by brand-wordmark.py (fonttools).
+- `scripts/brand-marks.ts`: writes the site logo and mascot files (public/brand/, src/app/icon.svg, apple-icon.png, favicon.ico) from `src/lib/site-mark.ts` and `src/lib/brand-mark.ts`; the lockup wordmark is outlined by brand-wordmark.py (fonttools).
 - `scripts/title-case.ts`: lists content titles not in Title Case; `--write` fixes site-content.json and the MDX frontmatter.
 - `scripts/pdf-pages.ts`: shared pdftoppm/cwebp helpers for cv-pages.ts and paper-pages.ts.
 - `scripts/cv-pages.ts`: `cv:pages`: renders the CV PDF to page webps + content/generated/cv-pages.json (needs poppler and webp locally).
@@ -263,7 +263,7 @@ Paths are relative to the repository root. Three paths are not in a fresh checko
 - `src/lib/office/`: the Agent Office client contract (`protocol.ts`; the v4 validators in `protocolV4.ts`, for the 3D scene and the Function only; the history validators in `protocolHistory.ts`, for the Function, the Worker and the replay chunk only), fixtures (`fixtures.ts`), poller (`poll.ts`, `POLL`) and shared model (`model.ts`: `STATE_TONE`, counts, desk titles), shared by the 3D office and the Classic card; no React, no three.
 - `src/lib/floors.ts`: the five public floors bottom up and the secret `B1` id (import-free; the store, `floorOrder.ts`, the tower, the build dashboard and the B1 room view read it).
 - `src/lib/build-page.ts`: pure `/build` helpers that join the story text with the build facts (shared with the B1 drawers).
-- `src/lib/brand-mark.ts`: the rover brand mark (owner decision).
+- `src/lib/site-mark.ts`: the site logo (owner decision); `src/lib/brand-mark.ts`: the mascot rover mark.
   - Geometry, colors and SVG bodies for every variant.
   - `RoverMark` (src/components/RoverMark.tsx) inlines it in the header.
   - The boot card shows `/brand/rover-mark.svg` as a lazy image, so the mark module stays out of the 3D chunk.
@@ -348,7 +348,7 @@ Paths are relative to the repository root. Three paths are not in a fresh checko
   - EngineFx.tsx (`FlowMesh`, `PanelMesh`); `floors/EngineRoom.tsx` is the floor and `floors/chunks/engine.ts` its chunk entry.
 - `src/experience/floors/lobby/`: L1.
   - Pure layout.ts (Lobby elements, CERT_WALL, TITLE_TOP); slab.ts (the one L1 slab the Lobby and the Highlights Hall share; import-free); logoAtlas.ts (atlas layout and quad buffers) and LogoQuads.tsx (the shared prebuilt logo atlas texture, `useLogoAtlas`).
-  - roverMark3d.ts (the profile hologram as the rover brand mark: head, screen, `^_^` face, antenna, treads; drawn by ProfileHologram.tsx in five calls on existing programs).
+  - roverMark3d.ts (the profile hologram as the mascot rover mark: head, screen, `^_^` face, antenna, treads; drawn by ProfileHologram.tsx in five calls on existing programs).
   - kiosk.ts (Rover menu kiosk parts, lines, the radial spoke end and the spawn stop).
   - spawn.ts (the kiosk axis, `LOBBY_SPAWN`, `LOBBY_SPAWN_HEADING`; types only, the store reads it; `LOBBY` in config.ts builds on it).
   - observatory.ts, observatoryLayout.ts and VisitsStation.tsx (the Visitor Observatory `L1:visits`: parts, door and view zones, scene).

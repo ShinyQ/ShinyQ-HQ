@@ -6,7 +6,7 @@ import { HeaderAutoHide } from "./HeaderAutoHide";
 import { LocaleSwitch } from "./LocaleSwitch";
 import { NavLink } from "./NavLink";
 import { QuietLink } from "./QuietLink";
-import { RoverMark } from "./RoverMark";
+import { SiteMark } from "./SiteMark";
 
 /** Primary sections, in reading order; each one is a floor of the tower (its floor code rides before the label). */
 export const PRIMARY_NAV = [
@@ -32,8 +32,8 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
       </a>
       <HeaderAutoHide />
       <div className="pv-wrap flex h-[60px] items-center gap-2 lg:h-[68px] lg:gap-6">
-        <QuietLink href="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-3">
-          <RoverMark id="hq-header-mark" size={34} className="shrink-0" />
+        <QuietLink href="/" className="group/brand mr-auto flex min-h-11 min-w-0 items-center gap-2.5">
+          <SiteMark size={36} className="-ml-1 shrink-0 text-ink transition-colors group-hover/brand:text-cyan group-focus-visible/brand:text-cyan" />
           <span className="min-w-0 font-semibold text-ink">{tm("siteName")}</span>
           <span className="sr-only">: {t("backToHq")}</span>
         </QuietLink>

@@ -67,10 +67,10 @@ describe("assets", () => {
     expect(walk(dir) / 1024 / 1024).toBeLessThan(25);
   });
 
-  it("ships the rover brand mark (the KAW monogram is retired)", () => {
-    for (const file of ["rover-mark.svg", "rover-mark-glyph.svg", "rover-mark-mono.svg", "rover-lockup.svg", "rover-lockup-light.svg"]) {
+  it("ships the site logo and the mascot mark (the KAW monogram and the rover lockups are retired)", () => {
+    for (const file of ["rover-mark.svg", "rover-mark-glyph.svg", "rover-mark-mono.svg", "site-mark.svg", "site-mark-glyph.svg", "site-mark-mono.svg", "site-lockup.svg", "site-lockup-light.svg"]) {
       expect(existsSync(path.join(root, "public", "brand", file)), file).toBe(true);
     }
-    expect(existsSync(path.join(root, "public", "brand", "kaw-monogram.svg"))).toBe(false);
+    for (const file of ["kaw-monogram.svg", "rover-lockup.svg", "rover-lockup-light.svg"]) expect(existsSync(path.join(root, "public", "brand", file)), file).toBe(false);
   });
 });

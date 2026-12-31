@@ -58,7 +58,7 @@ export async function WorkRow({ pod, locale, attrs }: { pod: Pod; locale: Locale
             className="aspect-[16/10] w-full rounded-lg border border-line object-cover object-top"
           />
         ) : (
-          <ProjectPlaceholder id={`ph-row-${pod.slug}`} title={pod.title[locale]} wing={pod.wing} size="row" />
+          <ProjectPlaceholder title={pod.title[locale]} wing={pod.wing} size="row" />
         )}
       </div>
       <div className="min-w-0">

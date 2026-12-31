@@ -14,7 +14,7 @@ describe("ProjectPlaceholder", () => {
   });
 
   it("is decorative, local and wing tinted", () => {
-    const html = renderToStaticMarkup(<ProjectPlaceholder id="ph-x" title="Digital Banking Integrations" wing="software" size="row" />);
+    const html = renderToStaticMarkup(<ProjectPlaceholder title="Digital Banking Integrations" wing="software" size="row" />);
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('data-wing="software"');
     expect(html).toContain("data-project-placeholder");
@@ -23,8 +23,8 @@ describe("ProjectPlaceholder", () => {
   });
 
   it("renders the card size with the larger glyph and initials", () => {
-    const card = renderToStaticMarkup(<ProjectPlaceholder id="ph-card-x" title="Digital Banking Integrations" wing="data" size="card" />);
-    const row = renderToStaticMarkup(<ProjectPlaceholder id="ph-row-x" title="Digital Banking Integrations" wing="data" size="row" />);
+    const card = renderToStaticMarkup(<ProjectPlaceholder title="Digital Banking Integrations" wing="data" size="card" />);
+    const row = renderToStaticMarkup(<ProjectPlaceholder title="Digital Banking Integrations" wing="data" size="row" />);
     expect(card).toContain("pv-ph-card");
     expect(card).toContain(">DB<");
     expect(card).toContain('width="56"');
@@ -32,11 +32,7 @@ describe("ProjectPlaceholder", () => {
     expect(card).not.toContain("pv-ph-row");
   });
 
-  it("gives every placeholder its own gradient ids", () => {
-    const a = renderToStaticMarkup(<ProjectPlaceholder id="ph-a" title="Alpha Beta" wing="ai" size="film" />);
-    const b = renderToStaticMarkup(<ProjectPlaceholder id="ph-b" title="Alpha Beta" wing="ai" size="film" />);
-    expect(a).toContain('id="ph-a-g"');
-    expect(b).toContain('id="ph-b-g"');
-    expect(a).not.toContain("ph-b");
+  it("carries no ids, so any number of placeholders can share a page", () => {
+    expect(renderToStaticMarkup(<ProjectPlaceholder title="Alpha Beta" wing="ai" size="film" />)).not.toMatch(/\sid="/);
   });
 });

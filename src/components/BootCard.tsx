@@ -63,8 +63,8 @@ export const bootQuickLinks = (locale: string, cv: string, contact: string): Boo
   { href: `/${locale}/contact?view=classic`, label: contact },
 ];
 
-/** The rover brand mark tile (public/brand, written by scripts/brand-marks.ts). */
-export const BOOT_MARK_SRC = "/brand/rover-mark.svg";
+/** The site logo tile (public/brand, written by scripts/brand-marks.ts). */
+export const BOOT_MARK_SRC = "/brand/site-mark.svg";
 
 export function BootCard({ startRef, ...p }: BootCardProps) {
   // On the cover only the owner block and the Classic site link are for assistive tech; the log is decoration.
@@ -74,7 +74,7 @@ export function BootCard({ startRef, ...p }: BootCardProps) {
       <p className="eyebrow" aria-hidden={deco}>
         {p.eyebrow}
       </p>
-      {/* The brand mark file, not the inline RoverMark: keeps the mark module out of the 3D chunk (the overlay
+      {/* The brand mark file, not the inline SiteMark: keeps the mark module out of the 3D chunk (the overlay
           reuses this card). Lazy, so the hidden cover on Classic site visits never fetches it. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={BOOT_MARK_SRC} alt="" width={44} height={44} loading="lazy" decoding="async" className="hq-boot-mark mt-3 block" />

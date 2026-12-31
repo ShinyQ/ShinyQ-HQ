@@ -146,6 +146,7 @@ layout and application behaviour are outside this English-only rewrite.
 | Pricing revamp | 2026-12-16: owner decision: "Example Pricing" is renamed "Pricing" (URL unchanged) and reached from the header, an About card, the Quick view and the case studies each offering cites ("Built before" / "Pricing for similar work"); the overview leads with the starting rate and offering cards, and every offering page gets a live estimator (scope, scenario, 3 / 6 / 12 months, computed at build time) and server-drawn bars | Done |
 | Pricing simplified | 2026-12-31: owner decision: one fixed price per project, timelines about 30% shorter (3 to 5 weeks), production projects only (no PoC or MVP), 250.000 IDR an hour for Indonesia (USD stays 30), smaller core scopes with optional extras, no hours on the pages, and the full breakdown in four closed folds instead of the estimator and tables. |
 | Pricing setup picker | 2026-12-31: owner decision: project pages let a visitor choose where the system runs (VPS, Azure, AWS, Google Cloud) and how busy it is; the AI model, search database and extras sit in one closed fold. The totals update live, and every option shows its logo where the licence allows one. |
+| Site logo | 2026-12-31: owner decision: the "Cut Q" logo (a ring cut by a cyan slash) replaces the rover head in the header, the favicon and home screen icon, the loading card, the 404 page, project placeholders and the README. Rover stays as the mascot in the 3D tower and Ask Rover Assistant. |
 
 ## Controls and first visit
 
