@@ -32,6 +32,18 @@ test("404: Rover took a wrong turn, three ways out, CV first", async ({
   ).toEqual([]);
 });
 
+test("404: nothing overflows its card or the page, on a phone, a tablet and a desktop", async ({ page }) => {
+  for (const width of [320, 390, 768, 900, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/en/no-such-page");
+    await expect(page.getByTestId("not-found-cv")).toBeVisible();
+    const spills = await page.evaluate(() =>
+      [document.documentElement, ...document.querySelectorAll("nav > div")].filter((e) => e.scrollWidth > e.clientWidth || (e.matches("nav > div") && e.scrollHeight > e.clientHeight)).map((e) => e.textContent?.slice(0, 40)),
+    );
+    expect(spills, `${width}px`).toEqual([]);
+  }
+});
+
 test("404: suggests the closest page for a mistyped project URL", async ({
   page,
 }) => {
