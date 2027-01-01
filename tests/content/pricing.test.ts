@@ -113,9 +113,9 @@ describe("pricing pages", () => {
 
   it("prices the public scope: fixed kickoff and UAT hours, extras apart", () => {
     const hours = Object.fromEntries(offerings.map((o) => [o.id, Math.round(totalHours(o) * 10) / 10]));
-    expect(hours).toEqual({ "document-qa-chatbot": 54.3, "enterprise-knowledge-assistant": 146.5, "multi-agent-workflow": 99.9, "document-processing": 94.7, "voice-agent": 106.9, "one-page-website": 15.9, "company-website": 31, "online-store": 41.7, "internal-approval-app": 41 });
-    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "idr"), "idr", "en").replace(/\s/g, " "))).toEqual(["IDR 4.4M", "IDR 8.5M", "IDR 11M", "IDR 11M", "IDR 15M", "IDR 40M", "IDR 27M", "IDR 26M", "IDR 29M"]);
-    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "usd"), "usd", "en"))).toEqual(["$530", "$1K", "$1.4K", "$1.4K", "$1.8K", "$4.8K", "$3.3K", "$3.1K", "$3.5K"]);
+    expect(hours).toEqual({ "document-qa-chatbot": 54.3, "enterprise-knowledge-assistant": 146.5, "multi-agent-workflow": 99.9, "document-processing": 94.7, "voice-agent": 106.9, "one-page-website": 15.9, "company-website": 31, "event-ticketing-website": 37.8, "online-store": 41.7, "internal-approval-app": 41 });
+    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "idr"), "idr", "en").replace(/\s/g, " "))).toEqual(["IDR 4.4M", "IDR 8.5M", "IDR 10M", "IDR 11M", "IDR 11M", "IDR 15M", "IDR 40M", "IDR 27M", "IDR 26M", "IDR 29M"]);
+    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "usd"), "usd", "en"))).toEqual(["$530", "$1K", "$1.2K", "$1.4K", "$1.4K", "$1.8K", "$4.8K", "$3.3K", "$3.1K", "$3.5K"]);
     expect(lowestBuild("usd")).toBeCloseTo(buildFrom(page, offerings.find((o) => o.id === "one-page-website")!, "usd"), 6);
     expect(formatCompact(buildFrom(page, chatbot, "idr"), "idr", "id")).toMatch(/^Rp\s15\sjt$/);
     expect(formatExact(page.rates.idr, "idr", "id")).toMatch(/^Rp\s250\.000$/);
@@ -160,7 +160,7 @@ describe("pricing pages", () => {
       expect(view.phases.every((p) => p.finish > p.start && p.finish <= view.days), o.id).toBe(true);
       for (const p of o.data.payments) expect(Number(p.week.slice(1)), o.id).toBeLessThanOrEqual(view.weeks);
     }
-    expect(offerings.map((o) => o.data.weeks)).toEqual([1, 2, 2, 2, 3, 5, 4, 4, 4]);
+    expect(offerings.map((o) => o.data.weeks)).toEqual([1, 2, 2, 2, 2, 3, 5, 4, 4, 4]);
   });
 
   it("never promises more than one engineer's weekly hours", () => {
@@ -171,7 +171,7 @@ describe("pricing pages", () => {
     const web = offerings.filter((o) => o.group === "web");
 
     it("lists them first, each under 12 million IDR and one under 8 million, away from the workbook sync", () => {
-      expect(web.map((o) => o.id)).toEqual(["one-page-website", "company-website", "online-store", "internal-approval-app"]);
+      expect(web.map((o) => o.id)).toEqual(["one-page-website", "company-website", "event-ticketing-website", "online-store", "internal-approval-app"]);
       expect(offerings.slice(0, web.length)).toEqual(web);
       expect(buildFrom(page, web[0], "idr")).toBeLessThan(8_000_000);
       const synced = (JSON.parse(read("content", "generated", "pricing-offerings.json")) as { offerings: { slug: string }[] }).offerings.map((o) => o.slug);

@@ -183,8 +183,8 @@ test("the pricing page: projects lead with a price, the switch flips every amoun
   await expect(usd(rate)).toHaveText("$30 / hour");
   await expect(usd(rate)).toBeInViewport();
   const cards = page.getByTestId("offering-cards").locator("li[id]");
-  await expect(cards).toHaveCount(9);
-  await expect(page.locator("#web-projects li[id]")).toHaveCount(4);
+  await expect(cards).toHaveCount(10);
+  await expect(page.locator("#web-projects li[id]")).toHaveCount(5);
   await expect(usd(cards.first()).first()).toHaveText("$530");
   await expect(usd(cards.first()).first()).toBeInViewport();
   await expect(cards.first().getByRole("link")).toHaveAttribute("href", "/en/pricing/one-page-website");

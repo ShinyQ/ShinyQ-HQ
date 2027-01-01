@@ -234,6 +234,126 @@
       ]
     },
     {
+      "id": "event-ticketing-website",
+      "group": "web",
+      "title": {
+        "en": "Event Ticketing Website",
+        "id": "Situs Tiket Acara"
+      },
+      "summary": {
+        "en": "Your own ticket site where guests buy online, get a QR ticket by email and are scanned in at the door.",
+        "id": "Situs tiket milik Anda sendiri tempat tamu membeli online, menerima tiket QR lewat email, dan dipindai di pintu masuk."
+      },
+      "bestFor": {
+        "en": "Organizers who still sell tickets by chat and bank transfer.",
+        "id": "Penyelenggara yang masih menjual tiket lewat chat dan transfer bank."
+      },
+      "includes": [
+        {
+          "en": "Event pages with up to 5 ticket types, each with its own quota and sale dates",
+          "id": "Halaman acara dengan sampai 5 jenis tiket, masing-masing dengan kuota dan tanggal penjualan sendiri"
+        },
+        {
+          "en": "Payments by QRIS, bank transfer and e-wallet through one provider",
+          "id": "Pembayaran lewat QRIS, transfer bank, dan e-wallet melalui satu penyedia"
+        },
+        {
+          "en": "Quota protection, so the last ticket is never sold twice",
+          "id": "Perlindungan kuota, sehingga tiket terakhir tidak terjual dua kali"
+        },
+        {
+          "en": "QR tickets sent by email right after payment",
+          "id": "Tiket QR terkirim lewat email segera setelah pembayaran"
+        },
+        {
+          "en": "A check-in page that scans tickets with a phone camera and accepts each one once",
+          "id": "Halaman check-in yang memindai tiket dengan kamera ponsel dan menerima setiap tiket satu kali"
+        },
+        {
+          "en": "An admin for events, orders and guests, with Excel export",
+          "id": "Admin untuk acara, pesanan, dan tamu, dengan ekspor Excel"
+        },
+        {
+          "en": "Test and live environments, daily backups, source code and a user guide",
+          "id": "Environment uji dan live, backup harian, source code, dan panduan pengguna"
+        }
+      ],
+      "notIncluded": [
+        {
+          "en": "Payment and email provider fees",
+          "id": "Biaya penyedia pembayaran dan email"
+        },
+        {
+          "en": "Several organizers on one site",
+          "id": "Beberapa penyelenggara dalam satu situs"
+        },
+        {
+          "en": "Ticket resale and automatic refunds",
+          "id": "Penjualan kembali tiket dan refund otomatis"
+        },
+        {
+          "en": "Scanning without an internet connection",
+          "id": "Pemindaian tanpa koneksi internet"
+        }
+      ],
+      "clientProvides": [
+        {
+          "en": "An approved payment provider account by the end of week 1",
+          "id": "Akun penyedia pembayaran yang sudah disetujui di akhir minggu 1"
+        },
+        {
+          "en": "Event details, ticket types, prices and quotas in week 1",
+          "id": "Detail acara, jenis tiket, harga, dan kuota di minggu 1"
+        },
+        {
+          "en": "Your refund policy and ticket terms",
+          "id": "Kebijakan refund dan ketentuan tiket Anda"
+        }
+      ],
+      "stack": [
+        "Next.js",
+        "Tailwind CSS",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Nginx",
+        "GitHub Actions",
+        "iPaymu"
+      ],
+      "scope": {
+        "addOns": [
+          {
+            "id": "ET-16",
+            "title": {
+              "en": "Seat Selection",
+              "id": "Pilih Kursi"
+            },
+            "text": {
+              "en": "Guests pick their own seat on a map of the venue.",
+              "id": "Tamu memilih kursi sendiri di denah tempat acara."
+            }
+          },
+          {
+            "id": "ET-17",
+            "title": {
+              "en": "Promo Codes",
+              "id": "Kode Promo"
+            },
+            "text": {
+              "en": "Discount codes with a usage limit and an end date.",
+              "id": "Kode diskon dengan batas pemakaian dan tanggal berakhir."
+            }
+          }
+        ],
+        "largeServers": 2
+      },
+      "proof": [
+        "limited-quota-event-ticketing",
+        "event-ticketing-platform",
+        "ticket-marketplace-backend"
+      ]
+    },
+    {
       "id": "online-store",
       "group": "web",
       "title": {
@@ -350,8 +470,6 @@
       },
       "proof": [
         "anime-figure-ecommerce",
-        "ticket-marketplace-backend",
-        "event-ticketing-platform",
         "digital-products-ecommerce"
       ]
     },

@@ -889,6 +889,599 @@
       ]
     },
     {
+      "slug": "event-ticketing-website",
+      "tier": "Event ticketing website",
+      "brief": {
+        "problem": "Tickets are sold by chat and bank transfer, so payments, quotas and the guest list are checked by hand.",
+        "solution": "A ticket site where guests pay online, receive a QR ticket by email and are scanned in at the door.",
+        "users": "Guests and the organizer's event team.",
+        "architecture": "Next.js event pages and admin -> FastAPI -> PostgreSQL (orders, tickets, check-ins). Checkout holds the quota in one database transaction until the payment expires, and signed payment callbacks are processed once. Each ticket carries a signed QR code that the check-in page verifies on the server. Docker Compose behind Nginx with TLS.",
+        "scope": "One organizer, one payment gateway, up to 5 ticket types per event.",
+        "assumptions": "The payment gateway account is approved by the end of week 1.",
+        "deliverables": "Live ticket site, admin, check-in page, source code, user guide.",
+        "acceptance": "A paid order sends its QR tickets by email without manual work; two guests cannot buy the last ticket at the same time; an unpaid order returns its tickets to the quota; a repeated payment callback never counts twice; a QR code is accepted only once at the door; restore from backup tested before go-live."
+      },
+      "stack": {
+        "frontend": "Next.js + Tailwind CSS",
+        "backend": "FastAPI",
+        "data": "PostgreSQL, object storage",
+        "ai": "N/A"
+      },
+      "contingency": 0.1,
+      "savings": {
+        "manualHours": 62,
+        "reuseSavedHours": 0,
+        "aiSavedHours": 24.2,
+        "aiAssisted": true
+      },
+      "epics": [
+        {
+          "id": "E01",
+          "name": "Discovery"
+        },
+        {
+          "id": "E02",
+          "name": "Foundation"
+        },
+        {
+          "id": "E03",
+          "name": "Events"
+        },
+        {
+          "id": "E04",
+          "name": "Checkout"
+        },
+        {
+          "id": "E05",
+          "name": "Tickets"
+        },
+        {
+          "id": "E06",
+          "name": "Orders"
+        },
+        {
+          "id": "E07",
+          "name": "Security"
+        },
+        {
+          "id": "E08",
+          "name": "QA"
+        },
+        {
+          "id": "E09",
+          "name": "DevOps"
+        },
+        {
+          "id": "E10",
+          "name": "Handover"
+        },
+        {
+          "id": "E11",
+          "name": "Extras"
+        }
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "name": "Discovery & Design"
+        },
+        {
+          "id": "P2",
+          "name": "Core Build"
+        },
+        {
+          "id": "P3",
+          "name": "Integration & QA"
+        },
+        {
+          "id": "P4",
+          "name": "Deployment & Handover"
+        }
+      ],
+      "features": [
+        {
+          "id": "ET-01",
+          "epic": "Discovery",
+          "name": "Kickoff & requirement workshop",
+          "implementation": "One session on needs, content and priorities, then a written scope",
+          "deliverable": "Signed-off requirement brief",
+          "priority": "Must",
+          "hours": 2,
+          "phase": "Discovery & Design",
+          "baselineHours": 2,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-02",
+          "epic": "Foundation",
+          "name": "API foundation & data model",
+          "implementation": "FastAPI, PostgreSQL schema, migrations, settings, test setup",
+          "deliverable": "Service skeleton + migrations",
+          "priority": "Must",
+          "hours": 1.95,
+          "phase": "Discovery & Design",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "Shared project starter",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-03",
+          "epic": "Events",
+          "name": "Events & ticket types",
+          "implementation": "Events, ticket types, prices, quotas, sale dates",
+          "deliverable": "Events with ticket types, quotas and sale dates",
+          "priority": "Must",
+          "hours": 2.6,
+          "phase": "Core Build",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-04",
+          "epic": "Events",
+          "name": "Event pages",
+          "implementation": "Responsive server-rendered event list and detail pages",
+          "deliverable": "Event list and event pages that work on a phone",
+          "priority": "Must",
+          "hours": 2.6,
+          "phase": "Core Build",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-05",
+          "epic": "Checkout",
+          "name": "Ticket checkout",
+          "implementation": "Guest details, quota hold with row locks, expiry",
+          "deliverable": "Checkout that never oversells",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-06",
+          "epic": "Checkout",
+          "name": "Payment gateway integration",
+          "implementation": "Payment creation, signed callbacks, idempotency, expiry",
+          "deliverable": "QRIS, bank transfer and e-wallet payments",
+          "priority": "Must",
+          "hours": 4.55,
+          "phase": "Core Build",
+          "baselineHours": 7,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-07",
+          "epic": "Tickets",
+          "name": "QR e-tickets",
+          "implementation": "Signed QR codes, ticket page, email delivery",
+          "deliverable": "QR tickets sent by email after payment",
+          "priority": "Must",
+          "hours": 2.6,
+          "phase": "Core Build",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-08",
+          "epic": "Tickets",
+          "name": "Door check-in",
+          "implementation": "Camera scan in the phone browser, server-side verification, one-time use",
+          "deliverable": "Phone page that scans tickets at the door",
+          "priority": "Must",
+          "hours": 2.6,
+          "phase": "Core Build",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-09",
+          "epic": "Orders",
+          "name": "Order admin & Excel export",
+          "implementation": "Order list, sales per ticket type, resend ticket, Excel export",
+          "deliverable": "Admin for events, orders and guests",
+          "priority": "Must",
+          "hours": 3.9,
+          "phase": "Core Build",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-10",
+          "epic": "Security",
+          "name": "Login & staff roles",
+          "implementation": "Organizer and door staff login, role checks",
+          "deliverable": "Organizer and door staff accounts",
+          "priority": "Must",
+          "hours": 1.56,
+          "phase": "Core Build",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "Shared project starter",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-11",
+          "epic": "QA",
+          "name": "Order & payment tests",
+          "implementation": "Checkout, quota races, repeated callbacks, double scans",
+          "deliverable": "Automated test suite",
+          "priority": "Must",
+          "hours": 1.95,
+          "phase": "Integration & QA",
+          "baselineHours": 3,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-12",
+          "epic": "QA",
+          "name": "UAT support",
+          "implementation": "One guided test round with the client's team",
+          "deliverable": "UAT sign-off record",
+          "priority": "Must",
+          "hours": 2,
+          "phase": "Integration & QA",
+          "baselineHours": 2,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-13",
+          "epic": "QA",
+          "name": "Bug fixing & hardening",
+          "implementation": "Fix test-round findings, security headers, rate limits",
+          "deliverable": "Resolved defect log",
+          "priority": "Must",
+          "hours": 1.95,
+          "phase": "Integration & QA",
+          "baselineHours": 3,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-14",
+          "epic": "DevOps",
+          "name": "Staging & production deployment",
+          "implementation": "Docker Compose behind Nginx with TLS, GitHub Actions, backups, restore test",
+          "deliverable": "Test and live environments with daily backups",
+          "priority": "Must",
+          "hours": 2.34,
+          "phase": "Deployment & Handover",
+          "baselineHours": 6,
+          "aiEligible": true,
+          "reuse": "Shared project starter",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-15",
+          "epic": "Handover",
+          "name": "Documentation & handover",
+          "implementation": "User guide, runbook, source code transfer, walkthrough",
+          "deliverable": "Handover pack",
+          "priority": "Must",
+          "hours": 1.3,
+          "phase": "Deployment & Handover",
+          "baselineHours": 2,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-16",
+          "epic": "Extras",
+          "name": "Seat selection",
+          "implementation": "Seat map per venue, seat hold during checkout",
+          "deliverable": "Guests pick their seat on a map",
+          "priority": "Could",
+          "hours": 7.8,
+          "phase": "Core Build",
+          "baselineHours": 12,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "ET-17",
+          "epic": "Extras",
+          "name": "Promo codes",
+          "implementation": "Discount codes with limits and dates",
+          "deliverable": "Discount codes with a limit and an end date",
+          "priority": "Could",
+          "hours": 3.25,
+          "phase": "Core Build",
+          "baselineHours": 5,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        }
+      ],
+      "schedule": [
+        {
+          "id": "ET-01",
+          "allocation": 1,
+          "start": 0.0,
+          "duration": 0.7407,
+          "finish": 0.7407
+        },
+        {
+          "id": "ET-02",
+          "allocation": 1,
+          "start": 0.7407,
+          "duration": 0.7222,
+          "finish": 1.463
+        },
+        {
+          "id": "ET-03",
+          "allocation": 1,
+          "start": 1.463,
+          "duration": 0.963,
+          "finish": 2.4259
+        },
+        {
+          "id": "ET-04",
+          "allocation": 1,
+          "start": 2.4259,
+          "duration": 0.963,
+          "finish": 3.3889
+        },
+        {
+          "id": "ET-05",
+          "allocation": 1,
+          "start": 3.3889,
+          "duration": 1.4444,
+          "finish": 4.8333
+        },
+        {
+          "id": "ET-06",
+          "allocation": 1,
+          "start": 4.8333,
+          "duration": 1.6852,
+          "finish": 6.5185
+        },
+        {
+          "id": "ET-07",
+          "allocation": 1,
+          "start": 6.5185,
+          "duration": 0.963,
+          "finish": 7.4815
+        },
+        {
+          "id": "ET-08",
+          "allocation": 1,
+          "start": 7.4815,
+          "duration": 0.963,
+          "finish": 8.4444
+        },
+        {
+          "id": "ET-09",
+          "allocation": 1,
+          "start": 8.4444,
+          "duration": 1.4444,
+          "finish": 9.8889
+        },
+        {
+          "id": "ET-10",
+          "allocation": 1,
+          "start": 9.8889,
+          "duration": 0.5778,
+          "finish": 10.4667
+        },
+        {
+          "id": "ET-11",
+          "allocation": 1,
+          "start": 10.4667,
+          "duration": 0.7222,
+          "finish": 11.1889
+        },
+        {
+          "id": "ET-12",
+          "allocation": 1,
+          "start": 11.1889,
+          "duration": 0.7407,
+          "finish": 11.9296
+        },
+        {
+          "id": "ET-13",
+          "allocation": 1,
+          "start": 11.9296,
+          "duration": 0.7222,
+          "finish": 12.6519
+        },
+        {
+          "id": "ET-14",
+          "allocation": 1,
+          "start": 12.6519,
+          "duration": 0.8667,
+          "finish": 13.5185
+        },
+        {
+          "id": "ET-15",
+          "allocation": 1,
+          "start": 13.5185,
+          "duration": 0.4815,
+          "finish": 14
+        }
+      ],
+      "milestones": [
+        {
+          "name": "Scope agreed",
+          "anchor": "ET-02",
+          "finish": 1.463
+        },
+        {
+          "name": "Core implementation complete",
+          "anchor": "ET-10",
+          "finish": 10.4667
+        },
+        {
+          "name": "Client test round complete",
+          "anchor": "ET-13",
+          "finish": 12.6519
+        },
+        {
+          "name": "Final handover",
+          "anchor": "ET-15",
+          "finish": 14
+        }
+      ],
+      "calendarDays": 14,
+      "weeks": 2,
+      "infra": [
+        {
+          "type": "Required",
+          "category": "Compute",
+          "component": "Application server (site + API + admin)",
+          "note": "",
+          "provider": "Biznet Gio NEO Lite (Jakarta)",
+          "configuration": "4 vCPU / 8 GB; 8 vCPU / 16 GB (Large)",
+          "purpose": "Site, API, reverse proxy",
+          "lean": 245000,
+          "standard": 245000,
+          "production": 410000
+        },
+        {
+          "type": "Required",
+          "category": "Database",
+          "component": "PostgreSQL (orders, tickets)",
+          "note": "",
+          "provider": "Biznet Gio volume / DigitalOcean Managed",
+          "configuration": "On the application server; managed with a standby (Large)",
+          "purpose": "Application data",
+          "lean": 75000,
+          "standard": 75000,
+          "production": 1104000
+        },
+        {
+          "type": "Required",
+          "category": "Storage",
+          "component": "Object storage (event images)",
+          "note": "",
+          "provider": "DigitalOcean Spaces",
+          "configuration": "Object storage with CDN",
+          "purpose": "Uploaded files",
+          "lean": 92000,
+          "standard": 92000,
+          "production": 184000
+        },
+        {
+          "type": "Required",
+          "category": "Storage",
+          "component": "Backup storage",
+          "note": "",
+          "provider": "Biznet Gio / DigitalOcean",
+          "configuration": "Daily backups",
+          "purpose": "Recovery",
+          "lean": 90000,
+          "standard": 90000,
+          "production": 300000
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Domain & DNS",
+          "note": "",
+          "provider": "Cloudflare",
+          "configuration": "One domain",
+          "purpose": "Address",
+          "lean": 20833.33,
+          "standard": 20833.33,
+          "production": 20833.33
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "SSL / TLS certificate",
+          "note": "",
+          "provider": "Let's Encrypt",
+          "configuration": "Automatic renewal",
+          "purpose": "Encryption",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Monitoring & logging",
+          "note": "",
+          "provider": "Grafana Cloud",
+          "configuration": "Free tier; paid plan (Large)",
+          "purpose": "Uptime, errors, logs",
+          "lean": null,
+          "standard": null,
+          "production": 184000
+        }
+      ],
+      "setup": [
+        {
+          "item": "Build-period hosting (staging environment)",
+          "basis": "Two weeks of the monthly hosting",
+          "lean": 241000,
+          "standard": 241000,
+          "production": 241000
+        }
+      ],
+      "usage": {
+        "unit": "orders",
+        "volumes": {
+          "lean": 150,
+          "standard": 600,
+          "production": 3000
+        }
+      },
+      "maintenance": {
+        "lean": "Light",
+        "standard": "Light",
+        "production": "Basic"
+      },
+      "payments": [
+        {
+          "name": "Initial payment",
+          "trigger": "Contract signature / kickoff",
+          "week": "W1",
+          "share": 0.3
+        },
+        {
+          "name": "Development milestone",
+          "trigger": "Core implementation complete and UAT started",
+          "week": "W2",
+          "share": 0.4
+        },
+        {
+          "name": "Final delivery",
+          "trigger": "Final acceptance, production deployment and handover",
+          "week": "W2",
+          "share": 0.3
+        }
+      ],
+      "assumptions": [
+        "Payment provider fees are taken from each sale."
+      ]
+    },
+    {
       "slug": "online-store",
       "tier": "Online store",
       "brief": {
