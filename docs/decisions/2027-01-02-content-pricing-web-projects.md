@@ -1,0 +1,5 @@
+# Content: Pricing
+
+- Date: 2027-01-02
+
+The pricing page sold only AI projects, while the portfolio also shows many back-end and front-end projects without AI. It now has a second group, "Web Projects", with three fixed-price examples, each under 12 million IDR: Company Website with Admin (8.5 million), Online Store (11.5) and Internal Approval App (11.3), two weeks each. They use the same public rate and contingency as the AI projects; the small scope keeps the price down, and event tickets, pre-orders, booking, vendor access and company login are priced extras. Their hours are written by hand in `content/pricing-web.json`, because the workbook has no such projects and its sync would overwrite them. They never ask the client for an AI subscription, and a new Light care package (2 hours a month) is only for them. Kickoff and the client test round are shorter than in the AI projects (2 to 3 hours and 2 hours). The "Projects from" line on About and Quick view now shows the website's price.
