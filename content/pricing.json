@@ -1,12 +1,12 @@
 {
-  "$comment": "Pricing pages (/[locale]/pricing; owner decisions 2026-12-15, 2026-12-16 and 2026-12-31). Page copy, public rates and the public scope of each offering (`scope`: optional extras, borrowed or dropped features, fixed hours, weeks), applied by resolveScope in src/content/pricing.ts on top of content/generated/pricing-offerings.json (bun run pricing:sync <workbook.xlsx>). Every price is computed at build time. Offering ids are the sync slugs.",
+  "$comment": "Pricing pages (/[locale]/pricing; owner decisions 2026-12-15, 2026-12-16, 2026-12-31 and 2027-01-02). Page copy, public rates and the public scope of each offering (`scope`: optional extras, borrowed or dropped features, fixed hours, weeks), applied by resolveScope in src/content/pricing.ts on top of content/generated/pricing-offerings.json (bun run pricing:sync <workbook.xlsx>). Every price is computed at build time. Offering ids are the sync slugs; `group` web marks the projects without AI, whose data is in content/pricing-web.json.",
   "title": {
     "en": "Pricing",
     "id": "Harga"
   },
   "kicker": {
-    "en": "Fixed-price AI projects, ready for production",
-    "id": "Proyek AI dengan harga tetap, siap production"
+    "en": "Fixed-price web and AI projects, ready for production",
+    "id": "Proyek web dan AI dengan harga tetap, siap production"
   },
   "published": "2026-12-15",
   "lead": {
@@ -58,7 +58,538 @@
   ],
   "offerings": [
     {
+      "id": "one-page-website",
+      "group": "web",
+      "staticSite": true,
+      "title": {
+        "en": "One-Page Website",
+        "id": "Website Satu Halaman"
+      },
+      "summary": {
+        "en": "One fast page that presents your business and sends visitors straight to your WhatsApp or email.",
+        "id": "Satu halaman cepat yang memperkenalkan bisnis Anda dan mengarahkan pengunjung langsung ke WhatsApp atau email Anda."
+      },
+      "bestFor": {
+        "en": "New businesses, campaigns and events.",
+        "id": "Bisnis baru, kampanye, dan acara."
+      },
+      "includes": [
+        {
+          "en": "One page with up to 7 sections, such as services, prices and reviews",
+          "id": "Satu halaman dengan sampai 7 bagian, misalnya layanan, harga, dan ulasan"
+        },
+        {
+          "en": "English and Indonesian",
+          "id": "Bahasa Indonesia dan Inggris"
+        },
+        {
+          "en": "A contact form and a WhatsApp button",
+          "id": "Formulir kontak dan tombol WhatsApp"
+        },
+        {
+          "en": "Search engine setup and visit statistics",
+          "id": "Setup mesin pencari dan statistik kunjungan"
+        },
+        {
+          "en": "Your own domain, one feedback round and the source code",
+          "id": "Domain sendiri, satu putaran revisi, dan source code"
+        }
+      ],
+      "notIncluded": [
+        {
+          "en": "An admin to edit the page yourself (see Company Website with Admin)",
+          "id": "Admin untuk mengubah halaman sendiri (lihat Website Perusahaan dengan Admin)"
+        },
+        {
+          "en": "Online payments and customer accounts",
+          "id": "Pembayaran online dan akun pelanggan"
+        },
+        {
+          "en": "Copywriting, photography and logo design",
+          "id": "Penulisan teks, fotografi, dan desain logo"
+        }
+      ],
+      "clientProvides": [
+        {
+          "en": "Your logo, photos and text on day 1",
+          "id": "Logo, foto, dan teks Anda di hari pertama"
+        },
+        {
+          "en": "One person who can approve the page",
+          "id": "Satu orang yang bisa menyetujui halaman"
+        },
+        {
+          "en": "Your domain name, or a name to register",
+          "id": "Nama domain Anda, atau nama yang akan didaftarkan"
+        }
+      ],
+      "stack": [
+        "Next.js",
+        "Tailwind CSS",
+        "Cloudflare Pages",
+        "GitHub Actions"
+      ],
+      "scope": {
+        "largeServers": 2
+      },
+      "proof": []
+    },
+    {
+      "id": "company-website",
+      "group": "web",
+      "title": {
+        "en": "Company Website with Admin",
+        "id": "Website Perusahaan dengan Admin"
+      },
+      "summary": {
+        "en": "A fast website in English and Indonesian that your own team can edit, without calling a developer.",
+        "id": "Website cepat dalam bahasa Indonesia dan Inggris yang bisa diubah sendiri oleh tim Anda, tanpa memanggil developer."
+      },
+      "bestFor": {
+        "en": "Companies that want a professional site they control.",
+        "id": "Perusahaan yang ingin situs profesional yang dikelola sendiri."
+      },
+      "includes": [
+        {
+          "en": "Up to 8 pages in English and Indonesian",
+          "id": "Sampai 8 halaman dalam bahasa Indonesia dan Inggris"
+        },
+        {
+          "en": "News and a product or service catalogue",
+          "id": "Berita dan katalog produk atau layanan"
+        },
+        {
+          "en": "An admin to edit text, images and products",
+          "id": "Admin untuk mengubah teks, gambar, dan produk"
+        },
+        {
+          "en": "A contact form that sends messages to your email",
+          "id": "Formulir kontak yang mengirim pesan ke email Anda"
+        },
+        {
+          "en": "Search engine setup and visit statistics",
+          "id": "Setup mesin pencari dan statistik kunjungan"
+        },
+        {
+          "en": "Test and live environments, daily backups, source code and a user guide",
+          "id": "Environment uji dan live, backup harian, source code, dan panduan pengguna"
+        }
+      ],
+      "notIncluded": [
+        {
+          "en": "Online payments",
+          "id": "Pembayaran online"
+        },
+        {
+          "en": "Copywriting, photography and logo design",
+          "id": "Penulisan teks, fotografi, dan desain logo"
+        },
+        {
+          "en": "Moving content from an old website",
+          "id": "Pemindahan konten dari website lama"
+        }
+      ],
+      "clientProvides": [
+        {
+          "en": "Your logo, photos and text in week 1",
+          "id": "Logo, foto, dan teks Anda di minggu 1"
+        },
+        {
+          "en": "One person who can approve the design",
+          "id": "Satu orang yang bisa menyetujui desain"
+        },
+        {
+          "en": "Your domain name, or a name to register",
+          "id": "Nama domain Anda, atau nama yang akan didaftarkan"
+        }
+      ],
+      "stack": [
+        "Next.js",
+        "Tailwind CSS",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Nginx",
+        "GitHub Actions"
+      ],
+      "scope": {
+        "addOns": [
+          {
+            "id": "CW-13",
+            "title": {
+              "en": "Online Booking",
+              "id": "Booking Online"
+            },
+            "text": {
+              "en": "Visitors pick a free time and get an email confirmation.",
+              "id": "Pengunjung memilih waktu yang tersedia dan menerima konfirmasi lewat email."
+            }
+          }
+        ],
+        "largeServers": 2
+      },
+      "proof": [
+        "solutions-marketing-site",
+        "university-alumni-platforms"
+      ]
+    },
+    {
+      "id": "event-ticketing-website",
+      "group": "web",
+      "title": {
+        "en": "Event Ticketing Website",
+        "id": "Situs Tiket Acara"
+      },
+      "summary": {
+        "en": "Your own ticket site where guests buy online, get a QR ticket by email and are scanned in at the door.",
+        "id": "Situs tiket milik Anda sendiri tempat tamu membeli online, menerima tiket QR lewat email, dan dipindai di pintu masuk."
+      },
+      "bestFor": {
+        "en": "Organizers who still sell tickets by chat and bank transfer.",
+        "id": "Penyelenggara yang masih menjual tiket lewat chat dan transfer bank."
+      },
+      "includes": [
+        {
+          "en": "Event pages with up to 5 ticket types, each with its own quota and sale dates",
+          "id": "Halaman acara dengan sampai 5 jenis tiket, masing-masing dengan kuota dan tanggal penjualan sendiri"
+        },
+        {
+          "en": "Payments by QRIS, bank transfer and e-wallet through one provider",
+          "id": "Pembayaran lewat QRIS, transfer bank, dan e-wallet melalui satu penyedia"
+        },
+        {
+          "en": "Quota protection, so the last ticket is never sold twice",
+          "id": "Perlindungan kuota, sehingga tiket terakhir tidak terjual dua kali"
+        },
+        {
+          "en": "QR tickets sent by email right after payment",
+          "id": "Tiket QR terkirim lewat email segera setelah pembayaran"
+        },
+        {
+          "en": "A check-in page that scans tickets with a phone camera and accepts each one once",
+          "id": "Halaman check-in yang memindai tiket dengan kamera ponsel dan menerima setiap tiket satu kali"
+        },
+        {
+          "en": "An admin for events, orders and guests, with Excel export",
+          "id": "Admin untuk acara, pesanan, dan tamu, dengan ekspor Excel"
+        },
+        {
+          "en": "Test and live environments, daily backups, source code and a user guide",
+          "id": "Environment uji dan live, backup harian, source code, dan panduan pengguna"
+        }
+      ],
+      "notIncluded": [
+        {
+          "en": "Payment and email provider fees",
+          "id": "Biaya penyedia pembayaran dan email"
+        },
+        {
+          "en": "Several organizers on one site",
+          "id": "Beberapa penyelenggara dalam satu situs"
+        },
+        {
+          "en": "Ticket resale and automatic refunds",
+          "id": "Penjualan kembali tiket dan refund otomatis"
+        },
+        {
+          "en": "Scanning without an internet connection",
+          "id": "Pemindaian tanpa koneksi internet"
+        }
+      ],
+      "clientProvides": [
+        {
+          "en": "An approved payment provider account by the end of week 1",
+          "id": "Akun penyedia pembayaran yang sudah disetujui di akhir minggu 1"
+        },
+        {
+          "en": "Event details, ticket types, prices and quotas in week 1",
+          "id": "Detail acara, jenis tiket, harga, dan kuota di minggu 1"
+        },
+        {
+          "en": "Your refund policy and ticket terms",
+          "id": "Kebijakan refund dan ketentuan tiket Anda"
+        }
+      ],
+      "stack": [
+        "Next.js",
+        "Tailwind CSS",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Nginx",
+        "GitHub Actions",
+        "iPaymu"
+      ],
+      "scope": {
+        "addOns": [
+          {
+            "id": "ET-16",
+            "title": {
+              "en": "Seat Selection",
+              "id": "Pilih Kursi"
+            },
+            "text": {
+              "en": "Guests pick their own seat on a map of the venue.",
+              "id": "Tamu memilih kursi sendiri di denah tempat acara."
+            }
+          },
+          {
+            "id": "ET-17",
+            "title": {
+              "en": "Promo Codes",
+              "id": "Kode Promo"
+            },
+            "text": {
+              "en": "Discount codes with a usage limit and an end date.",
+              "id": "Kode diskon dengan batas pemakaian dan tanggal berakhir."
+            }
+          }
+        ],
+        "largeServers": 2
+      },
+      "proof": [
+        "limited-quota-event-ticketing",
+        "event-ticketing-platform",
+        "ticket-marketplace-backend"
+      ]
+    },
+    {
+      "id": "online-store",
+      "group": "web",
+      "title": {
+        "en": "Online Store",
+        "id": "Toko Online"
+      },
+      "summary": {
+        "en": "Your own shop where customers order, pay and see shipping costs by themselves, with one place to handle every order.",
+        "id": "Toko milik Anda sendiri tempat pelanggan memesan, membayar, dan melihat ongkos kirim sendiri, dengan satu tempat untuk mengelola semua pesanan."
+      },
+      "bestFor": {
+        "en": "Shops that still take orders by chat.",
+        "id": "Toko yang masih menerima pesanan lewat chat."
+      },
+      "includes": [
+        {
+          "en": "Products with variants, stock and search",
+          "id": "Produk dengan varian, stok, dan pencarian"
+        },
+        {
+          "en": "Payments by QRIS, bank transfer and e-wallet through one provider",
+          "id": "Pembayaran lewat QRIS, transfer bank, dan e-wallet melalui satu penyedia"
+        },
+        {
+          "en": "Live shipping rates from the main couriers",
+          "id": "Ongkos kirim langsung dari kurir utama"
+        },
+        {
+          "en": "Stock protection, so the last item is never sold twice",
+          "id": "Perlindungan stok, sehingga barang terakhir tidak terjual dua kali"
+        },
+        {
+          "en": "Order emails for your customers",
+          "id": "Email pesanan untuk pelanggan Anda"
+        },
+        {
+          "en": "An admin for orders, products and stock, with Excel export",
+          "id": "Admin untuk pesanan, produk, dan stok, dengan ekspor Excel"
+        },
+        {
+          "en": "Test and live environments, daily backups, source code and a user guide",
+          "id": "Environment uji dan live, backup harian, source code, dan panduan pengguna"
+        }
+      ],
+      "notIncluded": [
+        {
+          "en": "Payment, courier and email provider fees",
+          "id": "Biaya penyedia pembayaran, kurir, dan email"
+        },
+        {
+          "en": "Several sellers in one store",
+          "id": "Beberapa penjual dalam satu toko"
+        },
+        {
+          "en": "Sync with Tokopedia, Shopee or other marketplaces",
+          "id": "Sinkronisasi dengan Tokopedia, Shopee, atau marketplace lain"
+        },
+        {
+          "en": "A phone app",
+          "id": "Aplikasi ponsel"
+        }
+      ],
+      "clientProvides": [
+        {
+          "en": "An approved payment provider account by the end of week 1",
+          "id": "Akun penyedia pembayaran yang sudah disetujui di akhir minggu 1"
+        },
+        {
+          "en": "Product names, prices, weights and photos in week 1",
+          "id": "Nama, harga, berat, dan foto produk di minggu 1"
+        },
+        {
+          "en": "Your shipping address and return policy",
+          "id": "Alamat pengiriman dan kebijakan retur Anda"
+        }
+      ],
+      "stack": [
+        "Next.js",
+        "Tailwind CSS",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Nginx",
+        "GitHub Actions",
+        "iPaymu",
+        "RajaOngkir"
+      ],
+      "scope": {
+        "addOns": [
+          {
+            "id": "OS-16",
+            "title": {
+              "en": "Event Tickets with QR Check-in",
+              "id": "Tiket Acara dengan Check-in QR"
+            },
+            "text": {
+              "en": "Sell tickets with limited quotas and scan them at the door.",
+              "id": "Jual tiket dengan kuota terbatas dan pindai di pintu masuk."
+            }
+          },
+          {
+            "id": "OS-17",
+            "title": {
+              "en": "Pre-Orders and Deposits",
+              "id": "Pre-Order dan Uang Muka"
+            },
+            "text": {
+              "en": "Customers pay a deposit now and the rest before shipping.",
+              "id": "Pelanggan membayar uang muka sekarang dan sisanya sebelum pengiriman."
+            }
+          }
+        ],
+        "largeServers": 2
+      },
+      "proof": [
+        "anime-figure-ecommerce",
+        "digital-products-ecommerce"
+      ]
+    },
+    {
+      "id": "internal-approval-app",
+      "group": "web",
+      "title": {
+        "en": "Internal Approval App",
+        "id": "Aplikasi Persetujuan Internal"
+      },
+      "summary": {
+        "en": "One place for your team to submit requests, approve them and see the status, instead of chats and spreadsheets.",
+        "id": "Satu tempat bagi tim Anda untuk mengirim permintaan, menyetujuinya, dan melihat statusnya, menggantikan chat dan spreadsheet."
+      },
+      "bestFor": {
+        "en": "Purchase, leave or expense requests that need approval.",
+        "id": "Permintaan pembelian, cuti, atau biaya yang perlu persetujuan."
+      },
+      "includes": [
+        {
+          "en": "One request type with your own form and attachments",
+          "id": "Satu jenis permintaan dengan formulir dan lampiran sesuai kebutuhan Anda"
+        },
+        {
+          "en": "Two approval steps with email notifications",
+          "id": "Dua tahap persetujuan dengan notifikasi email"
+        },
+        {
+          "en": "3 roles: requester, approver and admin",
+          "id": "3 role: pemohon, penyetuju, dan admin"
+        },
+        {
+          "en": "A status dashboard with Excel export",
+          "id": "Dashboard status dengan ekspor Excel"
+        },
+        {
+          "en": "A full history of who approved or changed what",
+          "id": "Riwayat lengkap siapa yang menyetujui atau mengubah apa"
+        },
+        {
+          "en": "Excel import for your departments, items or vendors",
+          "id": "Impor Excel untuk departemen, item, atau vendor Anda"
+        },
+        {
+          "en": "Test and live environments, daily backups, source code and a user guide",
+          "id": "Environment uji dan live, backup harian, source code, dan panduan pengguna"
+        }
+      ],
+      "notIncluded": [
+        {
+          "en": "More request types or workflows",
+          "id": "Jenis permintaan atau alur tambahan"
+        },
+        {
+          "en": "Connections to your ERP or accounting system",
+          "id": "Koneksi ke ERP atau sistem akuntansi Anda"
+        },
+        {
+          "en": "E-Meterai and digital signatures",
+          "id": "e-Meterai dan tanda tangan digital"
+        }
+      ],
+      "clientProvides": [
+        {
+          "en": "The form fields and approval rules in week 1",
+          "id": "Field formulir dan aturan persetujuan di minggu 1"
+        },
+        {
+          "en": "A list of users with their roles",
+          "id": "Daftar pengguna beserta role-nya"
+        },
+        {
+          "en": "One test round with your team before launch",
+          "id": "Satu putaran uji bersama tim Anda sebelum peluncuran"
+        }
+      ],
+      "stack": [
+        "Next.js",
+        "Tailwind CSS",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Nginx",
+        "GitHub Actions"
+      ],
+      "scope": {
+        "addOns": [
+          {
+            "id": "IA-17",
+            "title": {
+              "en": "Outside Vendor Access",
+              "id": "Akses Vendor Luar"
+            },
+            "text": {
+              "en": "Vendors sign in to send documents and follow their status.",
+              "id": "Vendor masuk untuk mengirim dokumen dan memantau statusnya."
+            }
+          },
+          {
+            "id": "IA-18",
+            "title": {
+              "en": "Company Login",
+              "id": "Login Perusahaan"
+            },
+            "text": {
+              "en": "Your team signs in with Microsoft or Google.",
+              "id": "Tim Anda masuk dengan Microsoft atau Google."
+            }
+          }
+        ],
+        "largeServers": 2
+      },
+      "proof": [
+        "vendor-management-portal",
+        "multi-tenant-saas-platform"
+      ]
+    },
+    {
       "id": "document-qa-chatbot",
+      "group": "ai",
       "title": {
         "en": "Document Q&A Chatbot",
         "id": "Chatbot Tanya Jawab Dokumen"
@@ -208,6 +739,7 @@
     },
     {
       "id": "enterprise-knowledge-assistant",
+      "group": "ai",
       "title": {
         "en": "Enterprise Knowledge Assistant",
         "id": "Asisten Pengetahuan Enterprise"
@@ -353,6 +885,7 @@
     },
     {
       "id": "multi-agent-workflow",
+      "group": "ai",
       "title": {
         "en": "Multi-Agent Workflow Automation",
         "id": "Otomasi Workflow Multi-Agent"
@@ -467,6 +1000,7 @@
     },
     {
       "id": "document-processing",
+      "group": "ai",
       "title": {
         "en": "Document Processing Pipeline",
         "id": "Pipeline Pemrosesan Dokumen"
@@ -578,6 +1112,7 @@
     },
     {
       "id": "voice-agent",
+      "group": "ai",
       "title": {
         "en": "Voice Agent for Inbound Calls",
         "id": "Voice Agent untuk Panggilan Masuk"

@@ -57,15 +57,15 @@ export const OfferingDataSchema = z.strictObject({
     z.strictObject({ type: Text, category: Text, component: Text, note: Text, provider: Text, configuration: Text, purpose: Text, lean: z.number().nullable(), standard: z.number().nullable(), production: z.number().nullable() }),
   ),
   setup: z.array(z.strictObject({ item: Text, basis: Text, ...Scenarios.shape })),
-  /** Monthly volumes and LLM tokens per unit (question, run, document, call minute): no prices. */
+  /** Monthly volumes and LLM tokens per unit (question, run, document, call minute): no prices. A web project has no tokens. */
   usage: z.strictObject({
-    unit: z.enum(["queries", "workflow runs", "documents", "call minutes"]),
+    unit: z.enum(["queries", "workflow runs", "documents", "call minutes", "visits", "orders", "requests"]),
     volumes: z.strictObject({ lean: z.number().positive(), standard: z.number().positive(), production: z.number().positive() }),
-    inputTokens: z.number().positive(),
-    outputTokens: z.number().positive(),
+    inputTokens: z.number().positive().optional(),
+    outputTokens: z.number().positive().optional(),
     /** The calls run through a background (batch) API at a lower price. */
-    background: z.boolean(),
-    planner: z.strictObject({ inputTokens: z.number().positive(), outputTokens: z.number().positive() }).nullable(),
+    background: z.boolean().default(false),
+    planner: z.strictObject({ inputTokens: z.number().positive(), outputTokens: z.number().positive() }).nullable().default(null),
   }),
   maintenance: z.strictObject({ lean: Text, standard: Text, production: Text }),
   payments: z.array(z.strictObject({ name: Text, trigger: Text, week: Text, share: z.number().positive() })).min(1),
@@ -80,7 +80,29 @@ export const PricingOfferingsSchema = z.strictObject({
   inclusions: z.array(z.strictObject({ service: Text, basic: Text, standard: Text, extended: Text, definition: Text })),
   offerings: z.array(OfferingDataSchema).min(1),
 });
-export type PricingOfferings = z.infer<typeof PricingOfferingsSchema>;
+type Synced = z.infer<typeof PricingOfferingsSchema>;
+/** The synced model joined with the web projects: each care service also says what the Light package covers. */
+export type PricingOfferings = Omit<Synced, "inclusions"> & { inclusions: (Synced["inclusions"][number] & { light?: string })[] };
+
+/** Shape of content/pricing-web.json: the projects without AI, written by hand (owner decision 2027-01-02). */
+export const PricingWebSchema = z.strictObject({
+  $comment: z.string(),
+  /** The smallest care package, for these projects only. */
+  package: PricingOfferingsSchema.shape.packages.element,
+  /** What that package covers, by service name of the synced model. */
+  coverage: z.record(z.string(), Text),
+  offerings: z.array(OfferingDataSchema).min(1),
+});
+
+/** The synced model plus the web projects; throws when a care service has no Light coverage. */
+export function joinWebProjects(model: Synced, web: z.infer<typeof PricingWebSchema>): PricingOfferings {
+  const light = (service: string) => {
+    const text = web.coverage[service];
+    if (!text) throw new Error(`content/pricing-web.json has no coverage for "${service}"`);
+    return text;
+  };
+  return { ...model, packages: [web.package, ...model.packages], inclusions: model.inclusions.map((i) => ({ ...i, light: light(i.service) })), offerings: [...web.offerings, ...model.offerings] };
+}
 
 /**
  * Every string of the data, for the safety lint; with `translatable`, only the prose the pages show in the reader's
@@ -92,7 +114,7 @@ export function offeringTexts(data: PricingOfferings, options: { translatable?: 
   const add = (...texts: string[]) => out.push(...texts.filter((t) => t && t !== "N/A"));
   add(data.packageNote);
   for (const p of data.packages) add(p.response, p.bestFor);
-  for (const i of data.inclusions) add(i.service, i.basic, i.standard, i.extended, i.definition);
+  for (const i of data.inclusions) add(i.service, i.light ?? "", i.basic, i.standard, i.extended, i.definition);
   for (const o of data.offerings) {
     add(o.brief.architecture, o.brief.acceptance, ...o.epics.map((e) => e.name), ...o.phases.map((p) => p.name));
     for (const f of o.features) add(f.name, f.deliverable);

@@ -6,7 +6,7 @@ import { SectionSplit } from "@/components/page/Layout";
 import { CurrencySwitch } from "@/components/pricing/CurrencySwitch";
 import { CURRENCY_SCOPE_ID, each, Money } from "@/components/pricing/Money";
 import { ScrollTable } from "@/components/pricing/ScrollTable";
-import { buildFrom, defaultCurrency, formatCompact, formatExact, getOfferings, getPricing, getPricingData, paymentSplit, runningFrom, tr } from "@/content/pricing";
+import { buildFrom, defaultCurrency, formatCompact, formatExact, getOfferings, getPricing, getPricingData, GROUPS, paymentSplit, runningFrom, tr } from "@/content/pricing";
 import type { Locale } from "@/content/schema";
 import { assertLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
@@ -49,42 +49,52 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
           </h2>
           <CurrencySwitch target={CURRENCY_SCOPE_ID} initial={defaultCurrency(locale)} label={t("currency")} />
         </div>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="offering-cards">
-          {getOfferings().map((o) => (
-            <li key={o.id} id={o.id} className={`${card} border-line bg-surface`}>
-              <h3 className="pv-h3">
-                <Link href={`/pricing/${o.id}`} className="pv-stretch">
-                  {o.title[locale]}
-                </Link>
+        <div data-testid="offering-cards">
+          {GROUPS.map((group) => (
+            <section key={group} id={`${group}-projects`} aria-labelledby={`${group}-projects-title`} className="mt-8">
+              <h3 id={`${group}-projects-title`} className="pv-num text-2xl text-ink">
+                {t(`group.${group}.title`)}
               </h3>
-              <p className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="pv-num text-4xl text-ink">
-                  <Money amounts={each((c) => formatCompact(buildFrom(page, o, c), c, locale))} />
-                </span>
-                <span className="pv-meta">{t("weeks", { count: o.data.weeks })}</span>
-              </p>
-              <p className="pv-small mt-1 text-ink-2">
-                <Money amounts={each((c) => t("thenMonthly", { amount: formatCompact(runningFrom(page, o, c, data), c, locale) }))} />
-              </p>
-              <p className="pv-small mt-4 text-ink-2">{o.summary[locale]}</p>
-              <p className="pv-small mt-3">
-                <span className="text-ink">{t("bestFor")}</span> {o.bestFor[locale]}
-              </p>
-              <div className="mt-auto pt-5">
-                <TechLogoRow items={o.stack} max={7} />
-              </div>
-            </li>
+              <p className="pv-small mt-1 text-ink-2">{t(`group.${group}.text`)}</p>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {getOfferings().filter((o) => o.group === group).map((o) => (
+                  <li key={o.id} id={o.id} className={`${card} border-line bg-surface`}>
+                    <h4 className="pv-h3">
+                      <Link href={`/pricing/${o.id}`} className="pv-stretch">
+                        {o.title[locale]}
+                      </Link>
+                    </h4>
+                    <p className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3">
+                      <span className="pv-num text-4xl text-ink">
+                        <Money amounts={each((c) => formatCompact(buildFrom(page, o, c), c, locale))} />
+                      </span>
+                      <span className="pv-meta">{t("weeks", { count: o.data.weeks })}</span>
+                    </p>
+                    <p className="pv-small mt-1 text-ink-2">
+                      <Money amounts={each((c) => t("thenMonthly", { amount: formatCompact(runningFrom(page, o, c, data), c, locale) }))} />
+                    </p>
+                    <p className="pv-small mt-4 text-ink-2">{o.summary[locale]}</p>
+                    <p className="pv-small mt-3">
+                      <span className="text-ink">{t("bestFor")}</span> {o.bestFor[locale]}
+                    </p>
+                    <div className="mt-auto pt-5">
+                      <TechLogoRow items={o.stack} max={7} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-          <li className={`${card} justify-between border-dashed border-line-2`} data-testid="custom-scope">
-            <div>
-              <h3 className="pv-h3">{t("customTitle")}</h3>
-              <p className="pv-small mt-3 text-ink-2">{t("customText")}</p>
-            </div>
-            <Link href="/contact" className="pv-go pv-stretch mt-6">
-              {t("cta")}
-            </Link>
-          </li>
-        </ul>
+        </div>
+        <div className={`${card} mt-4 border-dashed border-line-2 sm:flex-row sm:items-center sm:justify-between sm:gap-8`} data-testid="custom-scope">
+          <div>
+            <h3 className="pv-h3">{t("customTitle")}</h3>
+            <p className="pv-small mt-2 text-ink-2">{t("customText")}</p>
+          </div>
+          <Link href="/contact" className="pv-go pv-stretch mt-5 shrink-0 sm:mt-0">
+            {t("cta")}
+          </Link>
+        </div>
       </section>
 
       <SectionSplit id="how" title={t("howTitle")}>
@@ -147,6 +157,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
                     {tr(row.service, locale)}
                     <span className="mt-1 block font-normal text-ink-3">{tr(row.definition, locale)}</span>
                   </th>
+                  <td>{tr(row.light ?? "N/A", locale)}</td>
                   <td>{tr(row.basic, locale)}</td>
                   <td>{tr(row.standard, locale)}</td>
                   <td>{tr(row.extended, locale)}</td>

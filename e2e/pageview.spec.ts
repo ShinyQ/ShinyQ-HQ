@@ -183,10 +183,11 @@ test("the pricing page: projects lead with a price, the switch flips every amoun
   await expect(usd(rate)).toHaveText("$30 / hour");
   await expect(usd(rate)).toBeInViewport();
   const cards = page.getByTestId("offering-cards").locator("li[id]");
-  await expect(cards).toHaveCount(5);
-  await expect(usd(cards.first()).first()).toHaveText("$1.8K");
+  await expect(cards).toHaveCount(10);
+  await expect(page.locator("#web-projects li[id]")).toHaveCount(5);
+  await expect(usd(cards.first()).first()).toHaveText("$530");
   await expect(usd(cards.first()).first()).toBeInViewport();
-  await expect(cards.first().getByRole("link")).toHaveAttribute("href", "/en/pricing/document-qa-chatbot");
+  await expect(cards.first().getByRole("link")).toHaveAttribute("href", "/en/pricing/one-page-website");
   await expect(page.getByTestId("custom-scope").getByRole("link")).toHaveAttribute("href", "/en/contact");
 
   await page.getByRole("group", { name: en.pricing.currency }).getByRole("button", { name: "IDR" }).click();
@@ -202,7 +203,7 @@ test("the pricing page: projects lead with a price, the switch flips every amoun
   const plain = await noScript.newPage();
   await plain.goto(staticTier("/id/pricing"));
   await expect(plain.locator("#pricing")).toHaveAttribute("data-currency", "idr");
-  await expect(idr(plain.getByTestId("offering-cards")).first()).toHaveText(/^Rp\s15\sjt$/);
+  await expect(idr(plain.getByTestId("offering-cards")).first()).toHaveText(/^Rp\s4,4\sjt$/);
   await expect(usd(plain.locator("#pricing")).first()).toBeHidden();
   await expect(idr(plain.getByTestId("hourly-rate"))).toHaveText(/^Rp\s250\.000 \/ jam$/);
   await noScript.close();
@@ -277,10 +278,34 @@ test("the setup picker: two questions and one closed fold change the totals, and
   await noScript.close();
 });
 
+test("the one-page website: one price and one monthly figure, no setup to choose", async ({ page }) => {
+  await openPage(page, staticTier("/en/pricing/one-page-website"));
+  await expect(page.getByTestId("build-price").locator('[data-cur="usd"]')).toHaveText("$530");
+  await expect(page.getByTestId("setup-picker")).toHaveCount(0);
+  await page.locator("#costs summary").click();
+  await expect(page.locator("#costs table")).toHaveCount(1);
+  await expect(page.locator("#costs thead th")).toHaveCount(2);
+  await expectNoSeriousViolations(page);
+});
+
+test("a web project page: no AI choice, and an extra adds to the price", async ({ page }) => {
+  await openPage(page, staticTier("/en/pricing/online-store"));
+  const total = (key: string) => page.locator(`[data-total="${key}"] [data-cur="usd"]`);
+  await expect(page.getByTestId("build-price").locator('[data-cur="usd"]')).toHaveText("$1.4K");
+  await page.getByTestId("setup-customize").locator("summary").click();
+  await expect(page.locator('input[name="setup-model"], input[name="setup-vector"]')).toHaveCount(0);
+  await page.getByRole("checkbox", { name: /^Event Tickets/ }).check();
+  await expect(total("build")).toHaveText("$1.6K");
+  const small = await total("monthly").innerText();
+  await page.getByTestId("setup-picker").getByRole("radio", { name: /^Large/ }).check();
+  await expect(total("monthly")).not.toHaveText(small);
+  await expectNoSeriousViolations(page);
+});
+
 test("pricing entry points: the About card, the Quick view line and a case study's similar-scope link", async ({ page }) => {
   await openPage(page, staticTier("/en/contact"));
   await expect(page.getByTestId("pricing-teaser").getByRole("link")).toHaveAttribute("href", "/en/pricing");
-  await expect(page.getByTestId("pricing-teaser")).toContainText("$1.8K");
+  await expect(page.getByTestId("pricing-teaser")).toContainText("$530");
   await openPage(page, staticTier("/id/quick"));
   await expect(page.getByTestId("quick-pricing")).toHaveAttribute("href", "/id/pricing");
   await expect(page.getByTestId("quick-pricing")).toContainText("Rp");
