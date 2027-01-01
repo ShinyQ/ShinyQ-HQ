@@ -317,7 +317,23 @@
     "usageQueries": "About {count, number} questions a month",
     "usageRuns": "About {count, number} tasks a month",
     "usageDocuments": "About {count, number} documents a month",
-    "usageMinutes": "About {count, number} call minutes a month"
+    "usageMinutes": "About {count, number} call minutes a month",
+    "group": {
+      "ai": {
+        "title": "AI Projects",
+        "text": "Assistants, agents and document reading built on AI."
+      },
+      "web": {
+        "title": "Web Projects",
+        "text": "Websites and business apps without AI, for a smaller budget."
+      }
+    },
+    "setupCustomizeHintExtras": "Optional: extras",
+    "largerNoteWeb": "Every line behind the Medium and Large setups on a VPS. Large uses a managed database with a standby. Hosting is billed at cost.",
+    "usageVisits": "About {count, number} visits a month",
+    "usageOrders": "About {count, number} orders a month",
+    "usageRequests": "About {count, number} requests a month",
+    "firstYearNoteWeb": "Per month covers hosting and a maintenance package. The first year adds the build, the setup and 12 months of running, with maintenance starting after the {days}-day warranty. These are planning estimates from list prices checked on {date}, before tax."
   },
   "journey": {
     "title": "Career journey: 2019 to 2026",
@@ -1225,7 +1241,7 @@
     "buildDescription": "How {name} builds ShinyQ HQ with AI coding agents: written specs and plans, small pull requests and automated gates on every merge.",
     "securityTitle": "Application and AI security by {name}",
     "securityDescription": "How {name} secures software and AI apps: keyless Azure, least privilege, LLM defenses and CI security gates.",
-    "pricingTitle": "Pricing for AI engineering by {name}",
+    "pricingTitle": "Pricing for AI and web projects by {name}",
     "pricingOfferingTitle": "{title}: pricing by {name}",
     "pricingOfferingTails": {
       "1": "Fixed price, timeline and monthly costs, in USD or IDR.",
@@ -1233,7 +1249,7 @@
       "3": "In USD or IDR."
     },
     "pricingOfferingShort": "Pricing.",
-    "pricingDescription": "Fixed-price AI projects by {name}, ready for production: what you get, the timeline and the monthly cost, in USD or IDR.",
+    "pricingDescription": "Fixed-price AI and web projects by {name}, ready for production: what you get, the timeline and the monthly cost, in USD or IDR.",
     "podTitle": "{title} by {name}",
     "postTitle": "{title} by {name}",
     "feedTitle": "Articles by {name}",
@@ -1344,8 +1360,8 @@
         },
         "pricing": {
           "title": "Pricing",
-          "subtitle": "Fixed-price AI projects, ready for production",
-          "eyebrow": "Freelance AI engineering"
+          "subtitle": "Fixed-price AI and web projects, ready for production",
+          "eyebrow": "Freelance AI and web engineering"
         }
       }
     }

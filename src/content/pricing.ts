@@ -1,18 +1,20 @@
 import raw from "../../content/pricing.json";
 import generated from "../../content/generated/pricing-offerings.json";
+import webRaw from "../../content/pricing-web.json";
 import translations from "../../content/pricing-id.json";
 import techRaw from "../../content/pricing-tech.json";
-import { PricingOfferingsSchema, type OfferingData, type PricingOfferings } from "./pricing-data";
+import { joinWebProjects, PricingOfferingsSchema, PricingWebSchema, type OfferingData, type PricingOfferings } from "./pricing-data";
 import { IsoDateSchema, LocalizedTextSchema, SlugSchema, type Locale } from "./schema";
 import { z } from "zod";
 import { computeSetup, defaultChoice, SIZES, type SetupModel, type Size } from "@/lib/pricing-setup";
 import { CURRENCIES, formatCompact, formatExact, formatTable, type Currency } from "@/lib/pricing-format";
 
 /**
- * The pricing pages (/[locale]/pricing and /[locale]/pricing/[offering]; owner decisions 2026-12-15 and 2026-12-31).
+ * The pricing pages (/[locale]/pricing and /[locale]/pricing/[offering]; owner decisions 2026-12-15, 2026-12-31 and 2027-01-02).
  * - `content/pricing.json`: page copy, public rates, and each offering's plain-language copy and public scope.
  * - `content/generated/pricing-offerings.json` (`bun run pricing:sync`): hours, schedule and at-cost figures from the
  *   owner's financial model, English text; `content/pricing-id.json` translates the text the pages show.
+ * - `content/pricing-web.json`: the same data for the projects without AI, written by hand.
  * `getOfferings` applies the public scope (`resolveScope`), so every price uses the same features. Every price is computed
  * here at build time from hours and the public rate of the currency; the pages show one fixed price, never hours. At-cost
  * items (IDR in the model) are converted to USD at `fxIdrPerUsd`. No money amount is a content string. Server-side only.
@@ -45,8 +47,13 @@ const ScopeSchema = z.strictObject({
   paymentWeeks: z.array(z.string().regex(/^W\d+$/)).optional(),
 });
 
+/** The overview's groups, in page order. */
+export const GROUPS = ["ai", "web"] as const;
+
 const OfferingCopySchema = z.strictObject({
   id: SlugSchema,
+  /** `web`: a project without AI, so its page never mentions AI models or AI costs. */
+  group: z.enum(GROUPS),
   title: LocalizedTextSchema,
   summary: LocalizedTextSchema,
   bestFor: LocalizedTextSchema,
@@ -229,13 +236,15 @@ const isGatewayLine = (component: string) => component.startsWith("LLM gateway")
 function llmCost(page: PricingPage, o: Offering, modelId: string, size: Size): number {
   const tech = getPricingTech();
   const { usage } = o.data;
+  const { inputTokens, outputTokens } = usage;
+  if (!inputTokens || !outputTokens) throw new Error(`${o.id} has no AI usage`);
   const price = (id: string, input: number, output: number) => {
     const m = tech.models.find((x) => x.id === id);
     if (!m) throw new Error(`content/pricing-tech.json has no model "${id}"`);
     const { usdPerMillion: p } = m;
     return (input * (p.input * (1 - tech.cacheHitShare) + p.cached * tech.cacheHitShare) + output * p.output) / 1e6;
   };
-  const perUnit = price(modelId, usage.inputTokens, usage.outputTokens) * (usage.background ? tech.backgroundFactor : 1) + (usage.planner ? price(tech.plannerModel, usage.planner.inputTokens, usage.planner.outputTokens) : 0);
+  const perUnit = price(modelId, inputTokens, outputTokens) * (usage.background ? tech.backgroundFactor : 1) + (usage.planner ? price(tech.plannerModel, usage.planner.inputTokens, usage.planner.outputTokens) : 0);
   return Math.max(tech.aiFloorIdr, usage.volumes[SIZE_SCENARIO[size]] * perUnit * page.fxIdrPerUsd);
 }
 
@@ -263,7 +272,7 @@ export function setupModel(page: PricingPage, data: PricingOfferings, o: Offerin
       return { id: h.id, idr, vectorIdr: bySize(() => 0) };
     }),
     vectors: usesVectors ? tech.vectors.map((v) => ({ id: v.id, hosts: v.hosts ?? null, ownNode: v.id === "qdrant", idr: bySize((s) => v.monthlyUsd[s] * page.fxIdrPerUsd) })) : [],
-    models: tech.models.map((m) => ({ id: m.id, idr: bySize((s) => llmCost(page, o, m.id, s)) })),
+    models: o.group === "web" ? [] : tech.models.map((m) => ({ id: m.id, idr: bySize((s) => llmCost(page, o, m.id, s)) })),
     extras: o.addOns.map((a) => ({ id: a.id, build: each((c) => addOnPrice(page, o, a, c)), idr: a.monthlyIdr })),
   };
 }
@@ -297,9 +306,9 @@ export function getPricing(): PricingPage {
   return cachedPage;
 }
 
-/** The parsed model data (`bun run pricing:sync`). */
+/** The parsed model data (`bun run pricing:sync`) joined with the web projects (`content/pricing-web.json`). */
 export function getPricingData(): PricingOfferings {
-  cachedData ??= PricingOfferingsSchema.parse(generated);
+  cachedData ??= joinWebProjects(PricingOfferingsSchema.parse(generated), PricingWebSchema.parse(webRaw));
   return cachedData;
 }
 

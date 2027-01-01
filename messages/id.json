@@ -317,7 +317,23 @@
     "usageQueries": "Sekitar {count, number} pertanyaan per bulan",
     "usageRuns": "Sekitar {count, number} tugas per bulan",
     "usageDocuments": "Sekitar {count, number} dokumen per bulan",
-    "usageMinutes": "Sekitar {count, number} menit panggilan per bulan"
+    "usageMinutes": "Sekitar {count, number} menit panggilan per bulan",
+    "group": {
+      "ai": {
+        "title": "Proyek AI",
+        "text": "Asisten, agent, dan pembacaan dokumen berbasis AI."
+      },
+      "web": {
+        "title": "Proyek Web",
+        "text": "Website dan aplikasi bisnis tanpa AI, dengan anggaran lebih kecil."
+      }
+    },
+    "setupCustomizeHintExtras": "Opsional: tambahan",
+    "largerNoteWeb": "Setiap baris di balik setup Sedang dan Besar di VPS. Besar memakai database terkelola dengan cadangan. Hosting ditagih sesuai biaya aktual.",
+    "usageVisits": "Sekitar {count, number} kunjungan per bulan",
+    "usageOrders": "Sekitar {count, number} pesanan per bulan",
+    "usageRequests": "Sekitar {count, number} permintaan per bulan",
+    "firstYearNoteWeb": "Per bulan mencakup hosting dan paket maintenance. Tahun pertama menambahkan build, setup, dan 12 bulan operasional, dengan maintenance mulai setelah garansi {days} hari. Ini estimasi perencanaan dari harga resmi yang dicek pada {date}, belum termasuk pajak."
   },
   "journey": {
     "title": "Perjalanan karier: 2019 hingga 2026",
@@ -1225,7 +1241,7 @@
     "buildDescription": "Cara {name} membangun ShinyQ HQ bersama AI coding agent: spec dan rencana tertulis, pull request kecil, dan gate otomatis di setiap merge.",
     "securityTitle": "Keamanan aplikasi dan AI oleh {name}",
     "securityDescription": "Cara {name} mengamankan aplikasi software dan AI: Azure tanpa key, least privilege, pertahanan LLM, dan gate keamanan CI.",
-    "pricingTitle": "Harga AI engineering oleh {name}",
+    "pricingTitle": "Harga proyek AI dan web oleh {name}",
     "pricingOfferingTitle": "{title}: harga oleh {name}",
     "pricingOfferingTails": {
       "1": "Harga tetap, durasi, dan biaya bulanan, dalam USD atau IDR.",
@@ -1233,7 +1249,7 @@
       "3": "Dalam USD atau IDR."
     },
     "pricingOfferingShort": "Harga.",
-    "pricingDescription": "Proyek AI dengan harga tetap oleh {name}, siap production: yang Anda dapatkan, durasi, dan biaya bulanan, dalam USD atau IDR.",
+    "pricingDescription": "Proyek AI dan web dengan harga tetap oleh {name}, siap production: yang Anda dapatkan, durasi, dan biaya bulanan, dalam USD atau IDR.",
     "podTitle": "{title} oleh {name}",
     "postTitle": "{title} oleh {name}",
     "feedTitle": "Artikel oleh {name}",
@@ -1344,8 +1360,8 @@
         },
         "pricing": {
           "title": "Harga",
-          "subtitle": "Proyek AI dengan harga tetap, siap production",
-          "eyebrow": "Freelance AI engineering"
+          "subtitle": "Proyek AI dan web dengan harga tetap, siap production",
+          "eyebrow": "Freelance AI dan web engineering"
         }
       }
     }

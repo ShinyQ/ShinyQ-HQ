@@ -124,9 +124,11 @@ export function SetupPicker({ model, locale, hosts, sizes, vectors, models, extr
               ))}
             </Group>
           )}
-          <Group legend={labels.model} columns="sm:grid-cols-2">
-            {radios("setup-model", models, choice.model, (id) => change({ ...choice, model: id }))}
-          </Group>
+          {models.length > 0 && (
+            <Group legend={labels.model} columns="sm:grid-cols-2">
+              {radios("setup-model", models, choice.model, (id) => change({ ...choice, model: id }))}
+            </Group>
+          )}
           {vectors.length > 0 && (
             <Group legend={labels.vector} columns="sm:grid-cols-2">
               {radios(

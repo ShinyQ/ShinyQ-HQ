@@ -74,7 +74,7 @@ function Points({ id, title, items, locale }: { id: string; title: string; items
   );
 }
 
-const USAGE_KEYS = { queries: "usageQueries", "workflow runs": "usageRuns", documents: "usageDocuments", "call minutes": "usageMinutes" } as const;
+const USAGE_KEYS = { queries: "usageQueries", "workflow runs": "usageRuns", documents: "usageDocuments", "call minutes": "usageMinutes", visits: "usageVisits", orders: "usageOrders", requests: "usageRequests" } as const;
 
 /** One closed fold of the full breakdown. Folds never contain another fold. */
 function Fold({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -102,6 +102,7 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
   const page = getPricing();
   const data = getPricingData();
   const d = o.data;
+  const web = o.group === "web";
   const money = (fn: (c: Currency) => number, format = formatTable, suffix?: string) => <Money amounts={each((c) => format(fn(c), c, locale))} suffix={suffix} />;
   const proof = o.proof.map((s) => getPod(s)).filter((pod) => pod !== undefined);
   const lines = d.infra.filter((l) => SHOWN_SCENARIOS.some((s) => l[s] !== null));
@@ -202,7 +203,7 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
           hosts={tech.hosts.map(option)}
           sizes={sizes}
           vectors={model.vectors.length > 0 ? tech.vectors.map(option) : []}
-          models={tech.models.map(option)}
+          models={web ? [] : tech.models.map(option)}
           extras={o.addOns.map((a) => ({
             id: a.id,
             label: a.title[locale],
@@ -214,14 +215,14 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
             host: t("setupHost"),
             size: t("setupSize"),
             customize: t("setupCustomize"),
-            customizeHint: t(model.vectors.length > 0 ? "setupCustomizeHint" : "setupCustomizeHintNoSearch"),
+            customizeHint: t(web ? "setupCustomizeHintExtras" : model.vectors.length > 0 ? "setupCustomizeHint" : "setupCustomizeHintNoSearch"),
             vector: t("setupVector"),
             model: t("setupModel"),
             extras: t("extrasTitle"),
             build: t("build"),
             monthly: t("setupMonthly"),
             firstYear: t("firstYear"),
-            firstYearNote: t("firstYearNote", { days: page.warrantyDays, date: checked }),
+            firstYearNote: t(web ? "firstYearNoteWeb" : "firstYearNote", { days: page.warrantyDays, date: checked }),
             result: t("setupResult"),
             perMonth: t("perMonthShort"),
           }}
@@ -287,7 +288,7 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
             <p className="pv-body mt-2">{o.architecture?.[locale] ?? tr(d.brief.architecture, locale)}</p>
           </Fold>
           <Fold id="costs" title={t("costsTitle")}>
-            <p className="pv-body">{t("largerNote")}</p>
+            <p className="pv-body">{t(web ? "largerNoteWeb" : "largerNote")}</p>
             <ScrollTable label={t("costsTitle")} className="mt-6">
               {scenarioHead}
               {categories.map((cat) => (

@@ -47,7 +47,7 @@ function files(dir: string): string[] {
   });
 }
 
-/** Pricing (owner decisions 2026-12-15, 2026-12-16 and 2026-12-31): money only as numbers, computed at build time at the public rates. */
+/** Pricing (owner decisions 2026-12-15, 2026-12-16, 2026-12-31 and 2027-01-02): money only as numbers, computed at build time at the public rates. */
 describe("pricing pages", () => {
   const page = getPricing();
   const data = getPricingData();
@@ -72,7 +72,7 @@ describe("pricing pages", () => {
   });
 
   it("stores money only as numbers: no string of the copy, the model data or the translations passes the money lint", () => {
-    const strings = [...["pricing.json", "pricing-tech.json"].flatMap((f) => collectStrings(JSON.parse(read("content", f))).map((s) => s.value)), ...offeringTexts(data), ...Object.values(translations)];
+    const strings = [...["pricing.json", "pricing-tech.json", "pricing-web.json"].flatMap((f) => collectStrings(JSON.parse(read("content", f))).map((s) => s.value)), ...offeringTexts(data), ...Object.values(translations)];
     const hits = strings.flatMap((s) => findForbiddenPatterns(s).map((name) => `${name}: ${s}`));
     expect(hits).toEqual([]);
     expect(safetyProblems(data)).toEqual([]);
@@ -80,7 +80,7 @@ describe("pricing pages", () => {
 
   it("publishes the owner's public rates, never the private negotiated or list rates", () => {
     expect(page.rates).toEqual({ usd: 30, idr: 250000 });
-    for (const file of [read("content", "pricing.json"), read("content", "generated", "pricing-offerings.json"), read("content", "pricing-id.json")]) {
+    for (const file of [read("content", "pricing.json"), read("content", "pricing-web.json"), read("content", "generated", "pricing-offerings.json"), read("content", "pricing-id.json")]) {
       for (const rate of PRIVATE_RATES) expect(file).not.toMatch(new RegExp(`(?<![\\d.])${rate}(?![\\d.])`));
     }
   });
@@ -113,10 +113,10 @@ describe("pricing pages", () => {
 
   it("prices the public scope: fixed kickoff and UAT hours, extras apart", () => {
     const hours = Object.fromEntries(offerings.map((o) => [o.id, Math.round(totalHours(o) * 10) / 10]));
-    expect(hours).toEqual({ "document-qa-chatbot": 54.3, "enterprise-knowledge-assistant": 146.5, "multi-agent-workflow": 99.9, "document-processing": 94.7, "voice-agent": 106.9 });
-    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "idr"), "idr", "en").replace(/\s/g, " "))).toEqual(["IDR 15M", "IDR 40M", "IDR 27M", "IDR 26M", "IDR 29M"]);
-    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "usd"), "usd", "en"))).toEqual(["$1.8K", "$4.8K", "$3.3K", "$3.1K", "$3.5K"]);
-    expect(lowestBuild("usd")).toBeCloseTo(buildFrom(page, chatbot, "usd"), 6);
+    expect(hours).toEqual({ "document-qa-chatbot": 54.3, "enterprise-knowledge-assistant": 146.5, "multi-agent-workflow": 99.9, "document-processing": 94.7, "voice-agent": 106.9, "company-website": 31, "online-store": 41.7, "internal-approval-app": 41 });
+    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "idr"), "idr", "en").replace(/\s/g, " "))).toEqual(["IDR 15M", "IDR 40M", "IDR 27M", "IDR 26M", "IDR 29M", "IDR 8.5M", "IDR 11M", "IDR 11M"]);
+    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "usd"), "usd", "en"))).toEqual(["$1.8K", "$4.8K", "$3.3K", "$3.1K", "$3.5K", "$1K", "$1.4K", "$1.4K"]);
+    expect(lowestBuild("usd")).toBeCloseTo(buildFrom(page, offerings.find((o) => o.id === "company-website")!, "usd"), 6);
     expect(formatCompact(buildFrom(page, chatbot, "idr"), "idr", "id")).toMatch(/^Rp\s15\sjt$/);
     expect(formatExact(page.rates.idr, "idr", "id")).toMatch(/^Rp\s250\.000$/);
     expect(defaultCurrency("en")).toBe("usd");
@@ -160,11 +160,45 @@ describe("pricing pages", () => {
       expect(view.phases.every((p) => p.finish > p.start && p.finish <= view.days), o.id).toBe(true);
       for (const p of o.data.payments) expect(Number(p.week.slice(1)), o.id).toBeLessThanOrEqual(view.weeks);
     }
-    expect(offerings.map((o) => o.data.weeks)).toEqual([3, 5, 4, 4, 4]);
+    expect(offerings.map((o) => o.data.weeks)).toEqual([3, 5, 4, 4, 4, 2, 2, 2]);
   });
 
   it("never promises more than one engineer's weekly hours", () => {
     for (const o of offerings) expect(totalHours(o) / o.data.weeks, o.id).toBeLessThanOrEqual(WEEKLY_HOURS);
+  });
+
+  describe("web projects without AI", () => {
+    const web = offerings.filter((o) => o.group === "web");
+
+    it("keeps each of the three under 12 million IDR and away from the workbook sync", () => {
+      expect(web.map((o) => o.id)).toEqual(["company-website", "online-store", "internal-approval-app"]);
+      const synced = (JSON.parse(read("content", "generated", "pricing-offerings.json")) as { offerings: { slug: string }[] }).offerings.map((o) => o.slug);
+      for (const o of web) {
+        expect(buildFrom(page, o, "idr"), o.id).toBeLessThan(12_000_000);
+        expect(synced).not.toContain(o.id);
+      }
+      expect(synced).toEqual(offerings.filter((o) => o.group === "ai").map((o) => o.id));
+    });
+
+    it("never mentions AI: no model choice, no AI cost line, no AI subscription, no AI tool in the copy", () => {
+      for (const o of web) {
+        expect(setupModel(page, data, o).models).toEqual([]);
+        expect(defaultChoice(setupModel(page, data, o)).model).toBeNull();
+        expect(monthly(page, data, o, "production", "idr").ai).toBe(0);
+        const shown = [...collectStrings({ ...o, data: undefined, proof: undefined }).map((s) => s.value), ...o.data.features.flatMap((f) => [f.name, f.deliverable]), ...o.data.infra.map((i) => i.component), ...o.data.setup.map((s) => s.item)];
+        expect(shown.filter((s) => /\b(AI|LLM|Claude|OpenAI)\b/.test(s)), o.id).toEqual([]);
+      }
+      for (const l of LOCALES) {
+        const ui = JSON.parse(read("messages", `${l}.json`)).pricing as Record<string, string>;
+        for (const key of ["largerNoteWeb", "firstYearNoteWeb", "setupCustomizeHintExtras"]) expect(ui[key], key).not.toMatch(/\bAI\b/);
+      }
+    });
+
+    it("keeps the Light care package to these projects, with coverage for every service", () => {
+      expect(data.packages[0]).toMatchObject({ name: "Light", hours: 2 });
+      expect(data.inclusions.every((i) => i.light)).toBe(true);
+      for (const o of offerings) expect(Object.values(o.data.maintenance).includes("Light"), o.id).toBe(o.group === "web");
+    });
   });
 
   it("redirects the retired offering URLs to pages that exist", () => {
@@ -211,7 +245,7 @@ describe("pricing pages", () => {
         for (const h of m.hosts) {
           const vectors = m.vectors.length ? vectorsFor(m, h.id).map((v) => v.id) : [null];
           for (const vector of vectors) {
-            for (const { id: model } of m.models) {
+            for (const model of m.models.length ? m.models.map((x) => x.id) : [null]) {
               const at = SIZES.map((size) => computeSetup(m, { host: h.id, size, vector, model, extras: m.extras.map((e) => e.id) }));
               const name = `${o.id} ${h.id} ${vector} ${model}`;
               for (const c of ["usd", "idr"] as const) {
@@ -279,7 +313,7 @@ describe("pricing pages", () => {
       "scripts/pricing-sync.ts",
     ]);
     const importers = [...files(path.join(root, "src")), ...files(path.join(root, "functions")), ...files(path.join(root, "scripts"))]
-      .filter((file) => /@\/content\/pricing|content\/pricing(-data|-id|-tech)?(\.json)?["']|generated\/pricing-offerings/.test(readFileSync(file, "utf8")))
+      .filter((file) => /@\/content\/pricing|content\/pricing(-data|-id|-tech|-web)?(\.json)?["']|generated\/pricing-offerings/.test(readFileSync(file, "utf8")))
       .map((file) => path.relative(root, file).split(path.sep).join("/"));
     expect(importers.filter((f) => !allowed.has(f) && !f.startsWith("src/components/pricing/"))).toEqual([]);
     expect(importers.some((f) => f.startsWith("functions/") || f.startsWith("src/ask/"))).toBe(false);
