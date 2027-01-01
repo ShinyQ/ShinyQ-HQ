@@ -101,7 +101,7 @@ export function joinWebProjects(model: Synced, web: z.infer<typeof PricingWebSch
     if (!text) throw new Error(`content/pricing-web.json has no coverage for "${service}"`);
     return text;
   };
-  return { ...model, packages: [web.package, ...model.packages], inclusions: model.inclusions.map((i) => ({ ...i, light: light(i.service) })), offerings: [...model.offerings, ...web.offerings] };
+  return { ...model, packages: [web.package, ...model.packages], inclusions: model.inclusions.map((i) => ({ ...i, light: light(i.service) })), offerings: [...web.offerings, ...model.offerings] };
 }
 
 /**

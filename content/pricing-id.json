@@ -450,5 +450,16 @@
   "Company login": "Login perusahaan",
   "Sign-in with Microsoft or Google": "Masuk dengan Microsoft atau Google",
   "PostgreSQL (requests, history)": "PostgreSQL (permintaan, riwayat)",
-  "Web projects without AI": "Proyek web tanpa AI"
+  "Web projects without AI": "Proyek web tanpa AI",
+  "Next.js exported as static files -> Cloudflare Pages (global CDN and TLS). The contact form posts to one small serverless function that checks for spam and sends an email. No server and no database to maintain. GitHub Actions deploys every change.": "Next.js yang diekspor sebagai file statis -> Cloudflare Pages (CDN global dan TLS). Formulir kontak mengirim ke satu fungsi serverless kecil yang memeriksa spam dan mengirim email. Tidak ada server atau database yang perlu dirawat. GitHub Actions men-deploy setiap perubahan.",
+  "Lighthouse mobile performance score of 90 or higher; the page is available in both languages; contact form messages arrive by email; the WhatsApp button opens a chat with your number; the page works on phone and desktop.": "Skor performa Lighthouse mobile 90 atau lebih; halaman tersedia dalam dua bahasa; pesan formulir kontak masuk lewat email; tombol WhatsApp membuka chat ke nomor Anda; halaman berfungsi di ponsel dan desktop.",
+  "One-page design & build": "Desain dan pembuatan satu halaman",
+  "A responsive page with up to 7 sections": "Halaman responsif dengan sampai 7 bagian",
+  "Two languages": "Dua bahasa",
+  "The page in English and Indonesian": "Halaman dalam bahasa Inggris dan Indonesia",
+  "Contact form & WhatsApp button": "Formulir kontak dan tombol WhatsApp",
+  "Messages sent to your inbox or WhatsApp": "Pesan terkirim ke inbox atau WhatsApp Anda",
+  "Domain & go-live": "Domain dan peluncuran",
+  "Live page on your domain": "Halaman aktif di domain Anda",
+  "Static hosting": "Hosting statis"
 }

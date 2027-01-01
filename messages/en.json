@@ -328,6 +328,9 @@
         "text": "Websites and business apps without AI, for a smaller budget."
       }
     },
+    "monthlyNoteStatic": "hosting and care, starts after launch",
+    "largerNoteStatic": "Hosting for a page like this is free. You pay for the domain at cost and for the care package.",
+    "everyMonth": "Per month",
     "setupCustomizeHintExtras": "Optional: extras",
     "largerNoteWeb": "Every line behind the Medium and Large setups on a VPS. Large uses a managed database with a standby. Hosting is billed at cost.",
     "usageVisits": "About {count, number} visits a month",
@@ -1241,7 +1244,7 @@
     "buildDescription": "How {name} builds ShinyQ HQ with AI coding agents: written specs and plans, small pull requests and automated gates on every merge.",
     "securityTitle": "Application and AI security by {name}",
     "securityDescription": "How {name} secures software and AI apps: keyless Azure, least privilege, LLM defenses and CI security gates.",
-    "pricingTitle": "Pricing for AI and web projects by {name}",
+    "pricingTitle": "Pricing for web and AI projects by {name}",
     "pricingOfferingTitle": "{title}: pricing by {name}",
     "pricingOfferingTails": {
       "1": "Fixed price, timeline and monthly costs, in USD or IDR.",
@@ -1249,7 +1252,7 @@
       "3": "In USD or IDR."
     },
     "pricingOfferingShort": "Pricing.",
-    "pricingDescription": "Fixed-price AI and web projects by {name}, ready for production: what you get, the timeline and the monthly cost, in USD or IDR.",
+    "pricingDescription": "Fixed-price web and AI projects by {name}, ready for production: what you get, the timeline and the monthly cost, in USD or IDR.",
     "podTitle": "{title} by {name}",
     "postTitle": "{title} by {name}",
     "feedTitle": "Articles by {name}",
@@ -1360,8 +1363,8 @@
         },
         "pricing": {
           "title": "Pricing",
-          "subtitle": "Fixed-price AI and web projects, ready for production",
-          "eyebrow": "Freelance AI and web engineering"
+          "subtitle": "Fixed-price web and AI projects, ready for production",
+          "eyebrow": "Freelance web and AI engineering"
         }
       }
     }

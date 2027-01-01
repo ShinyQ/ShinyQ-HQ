@@ -52,7 +52,7 @@ describe("pricing pages", () => {
   const page = getPricing();
   const data = getPricingData();
   const offerings = getOfferings();
-  const chatbot = offerings[0];
+  const chatbot = offerings.find((o) => o.id === "document-qa-chatbot")!;
   /** The model without the public scope, to reconcile with the workbook. */
   const model = (slug: string) => ({ data: data.offerings.find((o) => o.slug === slug)! }) as Offering;
 
@@ -113,10 +113,10 @@ describe("pricing pages", () => {
 
   it("prices the public scope: fixed kickoff and UAT hours, extras apart", () => {
     const hours = Object.fromEntries(offerings.map((o) => [o.id, Math.round(totalHours(o) * 10) / 10]));
-    expect(hours).toEqual({ "document-qa-chatbot": 54.3, "enterprise-knowledge-assistant": 146.5, "multi-agent-workflow": 99.9, "document-processing": 94.7, "voice-agent": 106.9, "company-website": 31, "online-store": 41.7, "internal-approval-app": 41 });
-    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "idr"), "idr", "en").replace(/\s/g, " "))).toEqual(["IDR 15M", "IDR 40M", "IDR 27M", "IDR 26M", "IDR 29M", "IDR 8.5M", "IDR 11M", "IDR 11M"]);
-    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "usd"), "usd", "en"))).toEqual(["$1.8K", "$4.8K", "$3.3K", "$3.1K", "$3.5K", "$1K", "$1.4K", "$1.4K"]);
-    expect(lowestBuild("usd")).toBeCloseTo(buildFrom(page, offerings.find((o) => o.id === "company-website")!, "usd"), 6);
+    expect(hours).toEqual({ "document-qa-chatbot": 54.3, "enterprise-knowledge-assistant": 146.5, "multi-agent-workflow": 99.9, "document-processing": 94.7, "voice-agent": 106.9, "one-page-website": 15.9, "company-website": 31, "online-store": 41.7, "internal-approval-app": 41 });
+    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "idr"), "idr", "en").replace(/\s/g, " "))).toEqual(["IDR 4.4M", "IDR 8.5M", "IDR 11M", "IDR 11M", "IDR 15M", "IDR 40M", "IDR 27M", "IDR 26M", "IDR 29M"]);
+    expect(offerings.map((o) => formatCompact(buildFrom(page, o, "usd"), "usd", "en"))).toEqual(["$530", "$1K", "$1.4K", "$1.4K", "$1.8K", "$4.8K", "$3.3K", "$3.1K", "$3.5K"]);
+    expect(lowestBuild("usd")).toBeCloseTo(buildFrom(page, offerings.find((o) => o.id === "one-page-website")!, "usd"), 6);
     expect(formatCompact(buildFrom(page, chatbot, "idr"), "idr", "id")).toMatch(/^Rp\s15\sjt$/);
     expect(formatExact(page.rates.idr, "idr", "id")).toMatch(/^Rp\s250\.000$/);
     expect(defaultCurrency("en")).toBe("usd");
@@ -146,7 +146,7 @@ describe("pricing pages", () => {
   });
 
   it("refuses a scope that names something the model does not have", () => {
-    const copy = page.offerings[0];
+    const copy = page.offerings.find((o) => o.id === chatbot.id)!;
     const scope = (patch: object) => () => resolveScope({ ...copy, scope: { ...copy.scope, ...patch } }, data);
     expect(scope({ drop: ["POC-99"] })).toThrow(/POC-99/);
     expect(scope({ hours: { "POC-99": 1 } })).toThrow(/POC-99/);
@@ -160,7 +160,7 @@ describe("pricing pages", () => {
       expect(view.phases.every((p) => p.finish > p.start && p.finish <= view.days), o.id).toBe(true);
       for (const p of o.data.payments) expect(Number(p.week.slice(1)), o.id).toBeLessThanOrEqual(view.weeks);
     }
-    expect(offerings.map((o) => o.data.weeks)).toEqual([3, 5, 4, 4, 4, 2, 2, 2]);
+    expect(offerings.map((o) => o.data.weeks)).toEqual([1, 2, 2, 2, 3, 5, 4, 4, 4]);
   });
 
   it("never promises more than one engineer's weekly hours", () => {
@@ -170,8 +170,10 @@ describe("pricing pages", () => {
   describe("web projects without AI", () => {
     const web = offerings.filter((o) => o.group === "web");
 
-    it("keeps each of the three under 12 million IDR and away from the workbook sync", () => {
-      expect(web.map((o) => o.id)).toEqual(["company-website", "online-store", "internal-approval-app"]);
+    it("lists them first, each under 12 million IDR and one under 8 million, away from the workbook sync", () => {
+      expect(web.map((o) => o.id)).toEqual(["one-page-website", "company-website", "online-store", "internal-approval-app"]);
+      expect(offerings.slice(0, web.length)).toEqual(web);
+      expect(buildFrom(page, web[0], "idr")).toBeLessThan(8_000_000);
       const synced = (JSON.parse(read("content", "generated", "pricing-offerings.json")) as { offerings: { slug: string }[] }).offerings.map((o) => o.slug);
       for (const o of web) {
         expect(buildFrom(page, o, "idr"), o.id).toBeLessThan(12_000_000);
@@ -190,7 +192,7 @@ describe("pricing pages", () => {
       }
       for (const l of LOCALES) {
         const ui = JSON.parse(read("messages", `${l}.json`)).pricing as Record<string, string>;
-        for (const key of ["largerNoteWeb", "firstYearNoteWeb", "setupCustomizeHintExtras"]) expect(ui[key], key).not.toMatch(/\bAI\b/);
+        for (const key of ["largerNoteWeb", "largerNoteStatic", "firstYearNoteWeb", "setupCustomizeHintExtras"]) expect(ui[key], key).not.toMatch(/\bAI\b/);
       }
     });
 
@@ -272,7 +274,7 @@ describe("pricing pages", () => {
     });
 
     it("drops a search database the new host cannot run, and offers none where the project has no search", () => {
-      const m = models[0].m;
+      const m = models.find((x) => x.o.id === chatbot.id)!.m;
       const azure = { ...withHost(m, defaultChoice(m), "azure"), vector: "azure-ai-search" };
       expect(withHost(m, azure, "aws").vector).toBe("qdrant");
       expect(withHost(m, { ...azure, vector: "pgvector" }, "aws").vector).toBe("pgvector");

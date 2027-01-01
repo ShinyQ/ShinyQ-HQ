@@ -103,11 +103,12 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
   const data = getPricingData();
   const d = o.data;
   const web = o.group === "web";
+  const shown: readonly (typeof SHOWN_SCENARIOS)[number][] = o.staticSite ? ["standard"] : SHOWN_SCENARIOS;
   const money = (fn: (c: Currency) => number, format = formatTable, suffix?: string) => <Money amounts={each((c) => format(fn(c), c, locale))} suffix={suffix} />;
   const proof = o.proof.map((s) => getPod(s)).filter((pod) => pod !== undefined);
-  const lines = d.infra.filter((l) => SHOWN_SCENARIOS.some((s) => l[s] !== null));
+  const lines = d.infra.filter((l) => shown.some((s) => l[s] !== null));
   const categories = [...new Set(lines.map((l) => l.category))];
-  const setup = d.setup.filter((l) => SHOWN_SCENARIOS.some((s) => l[s] !== null));
+  const setup = d.setup.filter((l) => shown.some((s) => l[s] !== null));
   const terms = [
     ...(["termTax", "termFeedback", "termRates"] as const).map((k) => t(k)),
     t("termWarranty", { days: page.warrantyDays }),
@@ -130,9 +131,9 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
     <thead>
       <tr>
         <th scope="col">{t("colComponent")}</th>
-        {SHOWN_SCENARIOS.map((s) => (
+        {shown.map((s) => (
           <th key={s} scope="col" className="text-right">
-            {t(s === "standard" ? "typical" : "larger")}
+            {t(o.staticSite ? "everyMonth" : s === "standard" ? "typical" : "larger")}
           </th>
         ))}
       </tr>
@@ -143,7 +144,7 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
       <th scope="row" className="text-ink">
         {label}
       </th>
-      {SHOWN_SCENARIOS.map((s) => (
+      {shown.map((s) => (
         <td key={s} className="whitespace-nowrap text-right font-semibold text-ink">
           {money((c) => amount(s, c))}
         </td>
@@ -168,7 +169,13 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
               {money((c) => buildFrom(page, o, c), formatCompact)}
             </dd>
             <dd className="pv-small mt-1">
-              {t("buildOnce")}, <Money amounts={each((c) => t("setupPlus", { amount: formatCompact(setupCost(page, o, "standard", c), c, locale) }))} />
+              {t("buildOnce")}
+              {setup.length > 0 && (
+                <>
+                  {", "}
+                  <Money amounts={each((c) => t("setupPlus", { amount: formatCompact(setupCost(page, o, "standard", c), c, locale) }))} />
+                </>
+              )}
             </dd>
           </div>
           <div>
@@ -178,7 +185,7 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
           <div>
             <dt className="pv-meta">{t("monthly")}</dt>
             <dd className="pv-num mt-1 text-4xl text-ink sm:text-5xl">{money((c) => runningFrom(page, o, c, data), formatCompact)}</dd>
-            <dd className="pv-small mt-1">{t("monthlyNote")}</dd>
+            <dd className="pv-small mt-1">{t(o.staticSite ? "monthlyNoteStatic" : "monthlyNote")}</dd>
           </div>
         </dl>
         <p className="mt-6">
@@ -196,39 +203,41 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
         </div>
       </div>
 
-      <SectionSplit id="setup" title={t("setupTitle")} intro={t("setupIntro")} className="pv-sec-s">
-        <SetupPicker
-          model={model}
-          locale={locale}
-          hosts={tech.hosts.map(option)}
-          sizes={sizes}
-          vectors={model.vectors.length > 0 ? tech.vectors.map(option) : []}
-          models={web ? [] : tech.models.map(option)}
-          extras={o.addOns.map((a) => ({
-            id: a.id,
-            label: a.title[locale],
-            text: a.text[locale],
-            price: each((c) => formatCompact(addOnPrice(page, o, a, c), c, locale)),
-            monthly: a.monthlyIdr > 0 ? each((c) => formatCompact(atCost(page, a.monthlyIdr, c), c, locale)) : null,
-          }))}
-          labels={{
-            host: t("setupHost"),
-            size: t("setupSize"),
-            customize: t("setupCustomize"),
-            customizeHint: t(web ? "setupCustomizeHintExtras" : model.vectors.length > 0 ? "setupCustomizeHint" : "setupCustomizeHintNoSearch"),
-            vector: t("setupVector"),
-            model: t("setupModel"),
-            extras: t("extrasTitle"),
-            build: t("build"),
-            monthly: t("setupMonthly"),
-            firstYear: t("firstYear"),
-            firstYearNote: t(web ? "firstYearNoteWeb" : "firstYearNote", { days: page.warrantyDays, date: checked }),
-            result: t("setupResult"),
-            perMonth: t("perMonthShort"),
-          }}
-          initial={initial}
-        />
-      </SectionSplit>
+      {!o.staticSite && (
+        <SectionSplit id="setup" title={t("setupTitle")} intro={t("setupIntro")} className="pv-sec-s">
+          <SetupPicker
+            model={model}
+            locale={locale}
+            hosts={tech.hosts.map(option)}
+            sizes={sizes}
+            vectors={model.vectors.length > 0 ? tech.vectors.map(option) : []}
+            models={web ? [] : tech.models.map(option)}
+            extras={o.addOns.map((a) => ({
+              id: a.id,
+              label: a.title[locale],
+              text: a.text[locale],
+              price: each((c) => formatCompact(addOnPrice(page, o, a, c), c, locale)),
+              monthly: a.monthlyIdr > 0 ? each((c) => formatCompact(atCost(page, a.monthlyIdr, c), c, locale)) : null,
+            }))}
+            labels={{
+              host: t("setupHost"),
+              size: t("setupSize"),
+              customize: t("setupCustomize"),
+              customizeHint: t(web ? "setupCustomizeHintExtras" : model.vectors.length > 0 ? "setupCustomizeHint" : "setupCustomizeHintNoSearch"),
+              vector: t("setupVector"),
+              model: t("setupModel"),
+              extras: t("extrasTitle"),
+              build: t("build"),
+              monthly: t("setupMonthly"),
+              firstYear: t("firstYear"),
+              firstYearNote: t(web ? "firstYearNoteWeb" : "firstYearNote", { days: page.warrantyDays, date: checked }),
+              result: t("setupResult"),
+              perMonth: t("perMonthShort"),
+            }}
+            initial={initial}
+          />
+        </SectionSplit>
+      )}
 
       <SectionSplit id="timeline" title={t("timelineTitle")} className="pv-sec-s">
         <ScheduleBars view={scheduleView(o)} labels={{ phase: t("phaseCol"), week: (n) => t("weekShort", { n }), range: (a, b) => (a === b ? t("weekOf", { n: a }) : `${t("weekOf", { n: a })} - ${b}`) }} tr={(s) => tr(s, locale)} />
@@ -288,13 +297,13 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
             <p className="pv-body mt-2">{o.architecture?.[locale] ?? tr(d.brief.architecture, locale)}</p>
           </Fold>
           <Fold id="costs" title={t("costsTitle")}>
-            <p className="pv-body">{t(web ? "largerNoteWeb" : "largerNote")}</p>
+            <p className="pv-body">{t(o.staticSite ? "largerNoteStatic" : web ? "largerNoteWeb" : "largerNote")}</p>
             <ScrollTable label={t("costsTitle")} className="mt-6">
               {scenarioHead}
               {categories.map((cat) => (
                 <tbody key={cat}>
                   <tr>
-                    <th colSpan={SHOWN_SCENARIOS.length + 1} scope="colgroup" className="pv-meta pt-4">
+                    <th colSpan={shown.length + 1} scope="colgroup" className="pv-meta pt-4">
                       {tr(cat, locale)}
                     </th>
                   </tr>
@@ -306,7 +315,7 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
                           <span className="text-ink">{tr(l.component, locale)}</span>
                           <span className="block text-ink-3">{l.provider}</span>
                         </th>
-                        {SHOWN_SCENARIOS.map((s) => (
+                        {shown.map((s) => (
                           <td key={s} className="whitespace-nowrap text-right">
                             {l[s] === null ? <span className="text-ink-3">{t("included")}</span> : money((c) => atCost(page, l[s]!, c))}
                           </td>
@@ -318,7 +327,7 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
               <tbody>
                 <tr>
                   <th scope="row">{t("maintenance")}</th>
-                  {SHOWN_SCENARIOS.map((s) => (
+                  {shown.map((s) => (
                     <td key={s} className="whitespace-nowrap text-right">
                       {money((c) => monthly(page, data, o, s, c).maintenance)}
                       <span className="block text-ink-3">{t("maintenanceHours", { name: maintenanceHours(data, o, s).name })}</span>
@@ -328,24 +337,26 @@ export default async function PricingOfferingPage({ params }: PageProps<"/[local
                 {totalRow(t("totalMonthly"), (s, c) => monthly(page, data, o, s, c).total)}
               </tbody>
             </ScrollTable>
-            <ScrollTable label={t("setupTotal")} className="mt-8">
-              {scenarioHead}
-              <tbody>
-                {setup.map((l) => (
-                  <tr key={l.item}>
-                    <th scope="row" className="font-normal text-ink">
-                      {tr(l.item, locale)}
-                    </th>
-                    {SHOWN_SCENARIOS.map((s) => (
-                      <td key={s} className="whitespace-nowrap text-right">
-                        {l[s] === null ? <span className="text-ink-3">{t("na")}</span> : money((c) => atCost(page, l[s]!, c))}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-                {totalRow(t("setupTotal"), (s, c) => setupCost(page, o, s, c))}
-              </tbody>
-            </ScrollTable>
+            {setup.length > 0 && (
+              <ScrollTable label={t("setupTotal")} className="mt-8">
+                {scenarioHead}
+                <tbody>
+                  {setup.map((l) => (
+                    <tr key={l.item}>
+                      <th scope="row" className="font-normal text-ink">
+                        {tr(l.item, locale)}
+                      </th>
+                      {shown.map((s) => (
+                        <td key={s} className="whitespace-nowrap text-right">
+                          {l[s] === null ? <span className="text-ink-3">{t("na")}</span> : money((c) => atCost(page, l[s]!, c))}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                  {totalRow(t("setupTotal"), (s, c) => setupCost(page, o, s, c))}
+                </tbody>
+              </ScrollTable>
+            )}
           </Fold>
           <Fold id="terms" title={t("termsTitle")}>
             <h4 className="pv-meta">{t("acceptance")}</h4>

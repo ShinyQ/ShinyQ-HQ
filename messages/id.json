@@ -328,6 +328,9 @@
         "text": "Website dan aplikasi bisnis tanpa AI, dengan anggaran lebih kecil."
       }
     },
+    "monthlyNoteStatic": "hosting dan perawatan, mulai setelah peluncuran",
+    "largerNoteStatic": "Hosting untuk halaman seperti ini gratis. Anda membayar domain sesuai biaya aktual dan paket maintenance.",
+    "everyMonth": "Per bulan",
     "setupCustomizeHintExtras": "Opsional: tambahan",
     "largerNoteWeb": "Setiap baris di balik setup Sedang dan Besar di VPS. Besar memakai database terkelola dengan cadangan. Hosting ditagih sesuai biaya aktual.",
     "usageVisits": "Sekitar {count, number} kunjungan per bulan",
@@ -1241,7 +1244,7 @@
     "buildDescription": "Cara {name} membangun ShinyQ HQ bersama AI coding agent: spec dan rencana tertulis, pull request kecil, dan gate otomatis di setiap merge.",
     "securityTitle": "Keamanan aplikasi dan AI oleh {name}",
     "securityDescription": "Cara {name} mengamankan aplikasi software dan AI: Azure tanpa key, least privilege, pertahanan LLM, dan gate keamanan CI.",
-    "pricingTitle": "Harga proyek AI dan web oleh {name}",
+    "pricingTitle": "Harga proyek web dan AI oleh {name}",
     "pricingOfferingTitle": "{title}: harga oleh {name}",
     "pricingOfferingTails": {
       "1": "Harga tetap, durasi, dan biaya bulanan, dalam USD atau IDR.",
@@ -1249,7 +1252,7 @@
       "3": "Dalam USD atau IDR."
     },
     "pricingOfferingShort": "Harga.",
-    "pricingDescription": "Proyek AI dan web dengan harga tetap oleh {name}, siap production: yang Anda dapatkan, durasi, dan biaya bulanan, dalam USD atau IDR.",
+    "pricingDescription": "Proyek web dan AI dengan harga tetap oleh {name}, siap production: yang Anda dapatkan, durasi, dan biaya bulanan, dalam USD atau IDR.",
     "podTitle": "{title} oleh {name}",
     "postTitle": "{title} oleh {name}",
     "feedTitle": "Artikel oleh {name}",
@@ -1360,8 +1363,8 @@
         },
         "pricing": {
           "title": "Harga",
-          "subtitle": "Proyek AI dan web dengan harga tetap, siap production",
-          "eyebrow": "Freelance AI dan web engineering"
+          "subtitle": "Proyek web dan AI dengan harga tetap, siap production",
+          "eyebrow": "Freelance web dan AI engineering"
         }
       }
     }

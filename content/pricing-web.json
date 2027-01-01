@@ -18,6 +18,369 @@
   },
   "offerings": [
     {
+      "slug": "one-page-website",
+      "tier": "One-page website",
+      "brief": {
+        "problem": "Customers cannot find the business online or reach it quickly.",
+        "solution": "One fast page that explains the offer and sends visitors to email or WhatsApp.",
+        "users": "New customers.",
+        "architecture": "Next.js exported as static files -> Cloudflare Pages (global CDN and TLS). The contact form posts to one small serverless function that checks for spam and sends an email. No server and no database to maintain. GitHub Actions deploys every change.",
+        "scope": "One page with up to 7 sections, two languages, one contact form.",
+        "assumptions": "Text, photos and logo are ready on day 1.",
+        "deliverables": "Live page, source code, short guide.",
+        "acceptance": "Lighthouse mobile performance score of 90 or higher; the page is available in both languages; contact form messages arrive by email; the WhatsApp button opens a chat with your number; the page works on phone and desktop."
+      },
+      "stack": {
+        "frontend": "Next.js + Tailwind CSS",
+        "backend": "One serverless function",
+        "data": "N/A",
+        "ai": "N/A"
+      },
+      "contingency": 0.1,
+      "savings": {
+        "manualHours": 25,
+        "reuseSavedHours": 0,
+        "aiSavedHours": 9.09,
+        "aiAssisted": true
+      },
+      "epics": [
+        {
+          "id": "E01",
+          "name": "Discovery"
+        },
+        {
+          "id": "E02",
+          "name": "Frontend"
+        },
+        {
+          "id": "E03",
+          "name": "Integration"
+        },
+        {
+          "id": "E04",
+          "name": "QA"
+        },
+        {
+          "id": "E05",
+          "name": "DevOps"
+        },
+        {
+          "id": "E06",
+          "name": "Handover"
+        }
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "name": "Discovery & Design"
+        },
+        {
+          "id": "P2",
+          "name": "Core Build"
+        },
+        {
+          "id": "P3",
+          "name": "Integration & QA"
+        },
+        {
+          "id": "P4",
+          "name": "Deployment & Handover"
+        }
+      ],
+      "features": [
+        {
+          "id": "OP-01",
+          "epic": "Discovery",
+          "name": "Kickoff & requirement workshop",
+          "implementation": "Goal of the page, sections and content list",
+          "deliverable": "Signed-off requirement brief",
+          "priority": "Must",
+          "hours": 1,
+          "phase": "Discovery & Design",
+          "baselineHours": 1,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "OP-02",
+          "epic": "Frontend",
+          "name": "One-page design & build",
+          "implementation": "Brand colours and type, sections, phone and desktop layouts",
+          "deliverable": "A responsive page with up to 7 sections",
+          "priority": "Must",
+          "hours": 6.5,
+          "phase": "Core Build",
+          "baselineHours": 10,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "OP-03",
+          "epic": "Frontend",
+          "name": "Two languages",
+          "implementation": "Language switch and localized addresses",
+          "deliverable": "The page in English and Indonesian",
+          "priority": "Must",
+          "hours": 1.3,
+          "phase": "Core Build",
+          "baselineHours": 2,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "OP-04",
+          "epic": "Integration",
+          "name": "Contact form & WhatsApp button",
+          "implementation": "Validation, spam protection, email delivery, chat link",
+          "deliverable": "Messages sent to your inbox or WhatsApp",
+          "priority": "Must",
+          "hours": 1.3,
+          "phase": "Core Build",
+          "baselineHours": 2,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "OP-05",
+          "epic": "Integration",
+          "name": "SEO & analytics",
+          "implementation": "Metadata, share card, analytics",
+          "deliverable": "Sitemap, search metadata and visit statistics",
+          "priority": "Must",
+          "hours": 1.3,
+          "phase": "Integration & QA",
+          "baselineHours": 2,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "OP-06",
+          "epic": "QA",
+          "name": "Testing & performance",
+          "implementation": "Phones, accessibility, Lighthouse",
+          "deliverable": "Test report",
+          "priority": "Must",
+          "hours": 1.3,
+          "phase": "Integration & QA",
+          "baselineHours": 2,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "OP-07",
+          "epic": "QA",
+          "name": "UAT support",
+          "implementation": "One feedback round",
+          "deliverable": "UAT sign-off record",
+          "priority": "Must",
+          "hours": 1,
+          "phase": "Integration & QA",
+          "baselineHours": 1,
+          "aiEligible": false,
+          "reuse": "None",
+          "dependsOn": []
+        },
+        {
+          "id": "OP-08",
+          "epic": "DevOps",
+          "name": "Domain & go-live",
+          "implementation": "Static hosting, domain, TLS, preview address",
+          "deliverable": "Live page on your domain",
+          "priority": "Must",
+          "hours": 1.56,
+          "phase": "Deployment & Handover",
+          "baselineHours": 4,
+          "aiEligible": true,
+          "reuse": "Shared project starter",
+          "dependsOn": []
+        },
+        {
+          "id": "OP-09",
+          "epic": "Handover",
+          "name": "Documentation & handover",
+          "implementation": "Source code transfer and short guide",
+          "deliverable": "Handover pack",
+          "priority": "Must",
+          "hours": 0.65,
+          "phase": "Deployment & Handover",
+          "baselineHours": 1,
+          "aiEligible": true,
+          "reuse": "None",
+          "dependsOn": []
+        }
+      ],
+      "schedule": [
+        {
+          "id": "OP-01",
+          "allocation": 1,
+          "start": 0.0,
+          "duration": 0.44,
+          "finish": 0.44
+        },
+        {
+          "id": "OP-02",
+          "allocation": 1,
+          "start": 0.44,
+          "duration": 2.8598,
+          "finish": 3.2998
+        },
+        {
+          "id": "OP-03",
+          "allocation": 1,
+          "start": 3.2998,
+          "duration": 0.5719,
+          "finish": 3.8718
+        },
+        {
+          "id": "OP-04",
+          "allocation": 1,
+          "start": 3.8718,
+          "duration": 0.5719,
+          "finish": 4.4437
+        },
+        {
+          "id": "OP-05",
+          "allocation": 1,
+          "start": 4.4437,
+          "duration": 0.5719,
+          "finish": 5.0157
+        },
+        {
+          "id": "OP-06",
+          "allocation": 1,
+          "start": 5.0157,
+          "duration": 0.5719,
+          "finish": 5.5877
+        },
+        {
+          "id": "OP-07",
+          "allocation": 1,
+          "start": 5.5877,
+          "duration": 0.44,
+          "finish": 6.0277
+        },
+        {
+          "id": "OP-08",
+          "allocation": 1,
+          "start": 6.0277,
+          "duration": 0.6864,
+          "finish": 6.714
+        },
+        {
+          "id": "OP-09",
+          "allocation": 1,
+          "start": 6.714,
+          "duration": 0.286,
+          "finish": 7.0
+        }
+      ],
+      "milestones": [
+        {
+          "name": "Scope agreed",
+          "anchor": "OP-01",
+          "finish": 0.44
+        },
+        {
+          "name": "Core implementation complete",
+          "anchor": "OP-04",
+          "finish": 4.4437
+        },
+        {
+          "name": "Client test round complete",
+          "anchor": "OP-07",
+          "finish": 6.0277
+        },
+        {
+          "name": "Final handover",
+          "anchor": "OP-09",
+          "finish": 7.0
+        }
+      ],
+      "calendarDays": 7,
+      "weeks": 1,
+      "infra": [
+        {
+          "type": "Required",
+          "category": "Compute",
+          "component": "Static hosting",
+          "note": "",
+          "provider": "Cloudflare Pages",
+          "configuration": "Free plan",
+          "purpose": "Page files, CDN",
+          "lean": null,
+          "standard": null,
+          "production": null
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "Domain & DNS",
+          "note": "",
+          "provider": "Cloudflare",
+          "configuration": "One domain",
+          "purpose": "Address",
+          "lean": 20833.33,
+          "standard": 20833.33,
+          "production": 20833.33
+        },
+        {
+          "type": "Required",
+          "category": "Operations",
+          "component": "SSL / TLS certificate",
+          "note": "",
+          "provider": "Cloudflare",
+          "configuration": "Automatic renewal",
+          "purpose": "Encryption",
+          "lean": null,
+          "standard": null,
+          "production": null
+        }
+      ],
+      "setup": [],
+      "usage": {
+        "unit": "visits",
+        "volumes": {
+          "lean": 3000,
+          "standard": 15000,
+          "production": 60000
+        }
+      },
+      "maintenance": {
+        "lean": "Light",
+        "standard": "Light",
+        "production": "Basic"
+      },
+      "payments": [
+        {
+          "name": "Initial payment",
+          "trigger": "Contract signature / kickoff",
+          "week": "W1",
+          "share": 0.3
+        },
+        {
+          "name": "Development milestone",
+          "trigger": "Core implementation complete and UAT started",
+          "week": "W1",
+          "share": 0.4
+        },
+        {
+          "name": "Final delivery",
+          "trigger": "Final acceptance, production deployment and handover",
+          "week": "W1",
+          "share": 0.3
+        }
+      ],
+      "assumptions": [
+        "Content is supplied by the client."
+      ]
+    },
+    {
       "slug": "company-website",
       "tier": "Website with a content admin",
       "brief": {

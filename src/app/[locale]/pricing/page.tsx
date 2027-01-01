@@ -56,7 +56,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/prici
                 {t(`group.${group}.title`)}
               </h3>
               <p className="pv-small mt-1 text-ink-2">{t(`group.${group}.text`)}</p>
-              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className={`mt-4 grid gap-4 sm:grid-cols-2 ${group === "web" ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
                 {getOfferings().filter((o) => o.group === group).map((o) => (
                   <li key={o.id} id={o.id} className={`${card} border-line bg-surface`}>
                     <h4 className="pv-h3">

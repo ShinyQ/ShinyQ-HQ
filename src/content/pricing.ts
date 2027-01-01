@@ -48,12 +48,14 @@ const ScopeSchema = z.strictObject({
 });
 
 /** The overview's groups, in page order. */
-export const GROUPS = ["ai", "web"] as const;
+export const GROUPS = ["web", "ai"] as const;
 
 const OfferingCopySchema = z.strictObject({
   id: SlugSchema,
   /** `web`: a project without AI, so its page never mentions AI models or AI costs. */
   group: z.enum(GROUPS),
+  /** Static files on free hosting: no setup to choose, one monthly figure. */
+  staticSite: z.boolean().default(false),
   title: LocalizedTextSchema,
   summary: LocalizedTextSchema,
   bestFor: LocalizedTextSchema,
@@ -88,7 +90,7 @@ export const PricingPageSchema = z
     /** Planning rate for at-cost items (IDR in the model) shown in USD. */
     fxIdrPerUsd: positive,
     steps: z.array(item).min(2).max(4),
-    offerings: z.array(OfferingCopySchema).min(1).max(8),
+    offerings: z.array(OfferingCopySchema).min(1).max(12),
     excludes: z.array(LocalizedTextSchema).min(1).max(8),
   })
   .refine((p) => Math.abs(p.payments.reduce((a, b) => a + b, 0) - 1) < 1e-9, { message: "payments must sum to 1", path: ["payments"] })
